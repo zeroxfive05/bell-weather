@@ -102,11 +102,14 @@ wallet, transaction, or spend is required to use it.
   pool price and cheapest-to-dearest gap in dollars per token, an
   after-hours gap versus the reference, a NYSE open/close countdown from the
   scheduled calendar, purchase-size pressure estimate with $100/$500/$1,000/$5,000/
-  $25,000/$100,000 presets, a logarithmic $10–$100,000 slider and a custom
-  dollar amount, all kept in sync (labelled rough, not a quote),
+  $25,000/$100,000 presets, a logarithmic $10–$100,000 quick slider and an uncapped custom
+  dollar amount (amounts outside the slider stay exact and are labelled;
+  oversized orders warn that the pool cannot fill them near the shown price;
+  labelled rough, not a quote), clickable pool rows linking to the official
+  GeckoTerminal pool page,
   interactive 7-day and 30-day charts with price/date axes, crosshair tooltip
   and keyboard scrubbing, a labelled static 30-day low–today–high range, a
-  tabular pool table, copy-token-address with visible feedback, skeleton /
+  labelled pool rows, copy-token-address with visible feedback, skeleton /
   error / stale states, and refresh that keeps your asset and scroll position,
   prominent data age, a traffic-light summary above the fold on phones, the
   four prices in order (main, reference, middle price elsewhere, cheapest

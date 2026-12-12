@@ -103,6 +103,37 @@ export function summarizePools(pools,referencePrice=null,market=marketStatus()){
   bestPool:best,worstPool:worst,bestVsMainUsd:main.price-best.price,poolRangeUsd:worst.price-best.price,
   afterHours:market.open?null:{premiumPct:deviationPct,premiumUsd:main.price-ref},weightedPrice:weighted,referencePrice:ref,referenceKind:referencePrice>0?'coingecko_rwa_aggregate':'solana_liquidity_weighted',deviationPct,spreadPct,totalReserve,volume24h,points,maxPoints:7,verdict,reasons};
 }
+// Custom simulator amounts have no product cap, like an exchange amount
+// field. The only ceiling is what a JS number can represent safely.
+// Locale grouping/decimal marks are honoured: id-ID "20.00000" and
+// "2.000.000,50", en-US "2,000,000.50". Returns null for empty, zero,
+// negative, malformed, Infinity, or values past Number.MAX_SAFE_INTEGER.
+export function parseCustomAmount(raw,locale='en-US'){
+ let v=String(raw??'').trim().replace(/^\$\s*/,'').replace(/[\s\u00a0\u202f]/g,'');
+ if(!v||!/^[0-9.,]+$/.test(v)||!/[0-9]/.test(v)) return null;
+ const parts=new Intl.NumberFormat(locale).formatToParts(12345.6);
+ const dec=parts.find(p=>p.type==='decimal')?.value||'.';
+ const grp=parts.find(p=>p.type==='group')?.value||',';
+ if(v.includes(dec)&&v.includes(grp)){
+  const d=v.lastIndexOf(dec),g=v.lastIndexOf(grp);
+  const decimal=d>g?dec:grp, group=decimal===dec?grp:dec;
+  v=v.split(group).join('');
+  if(v.split(decimal).length>2) return null;
+  v=v.replace(decimal,'.');
+ } else if(v.includes(grp)){
+  const bits=v.split(grp);if(bits.length>2&&!bits.slice(1).every(b=>b.length===3))return null;v=bits.join('');
+ } else if(v.includes(dec)){
+  const bits=v.split(dec);
+  if(bits.length>2){
+   // Repeated marks in valid 3-digit groups are grouping typed the other way.
+   if(!bits.slice(1).every(b=>b.length===3)) return null;
+   v=bits.join('');
+  } else v=bits.join('.');
+ }
+ if(!/^[0-9]+(\.[0-9]*)?$|^\.[0-9]+$/.test(v)) return null;
+ const n=Number(v);
+ return Number.isFinite(n)&&n>0&&n<=Number.MAX_SAFE_INTEGER?n:null;
+}
 export function sizePressure(amount,reserve){ if(!(amount>0&&reserve>0))return null; return amount/(reserve/2+amount)*100; }
 export function median(values){
  const clean=values.filter(v=>Number.isFinite(v)&&v>0).sort((a,b)=>a-b);
@@ -137,4 +168,9 @@ export function summarizeChart(prices){
   change30dPct:(last-first)/first*100,
   rangePositionPct:high>low?(last-low)/(high-low)*100:50,
   from:new Date(clean[0][0]).toISOString(),to:new Date(clean.at(-1)[0]).toISOString()};
+}
+// Official GeckoTerminal pool page, only for a plausible Solana base58 address.
+export function geckoTerminalPoolUrl(address){
+ const a=String(address??'');
+ return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)?`https://www.geckoterminal.com/solana/pools/${a}`:null;
 }
