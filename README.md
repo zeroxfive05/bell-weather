@@ -1,0 +1,130 @@
+# Bell Weather — a 30-second traffic light before you swap a tokenized stock
+
+A consumer traffic light, not an analytics dashboard: one light — calm, choppy, or wait — before any swap of a tokenized stock or ETF on Solana, with the seven open checks behind it for anyone who wants them.
+The name is the idea: stock tokens keep trading after the closing bell, so
+Bell Weather reports the conditions as they are right now — calm, a little
+choppy, or better to wait. It is a conditions check, not a forecast. The
+interface is in **English by default**, with Bahasa Indonesia,
+Español, Português and Tiếng Việt available from the language selector.
+Every screen — verdicts, reasons, errors, disclaimer and attribution — is
+translated, not just the headline. Built during the Superteam × CoinGecko **Long
+Tail** hackathon (Consumer Apps), December 2026.
+
+Stock tokens keep trading while the US market sleeps. Bell Weather turns that hidden
+risk into one answer a non-crypto person can use in 30 seconds: **calm right
+now, a little choppy, or better to wait** — plus the reasons: how far the main Solana
+pool is from its reference price, how deep its liquidity is, whether Solana
+pools agree with each other, and whether the home market is open.
+
+![Bell Weather home, English](screenshots/home-en.png)
+
+![Bell Weather on a phone: the light, score and cheapest pool above the fold](screenshots/mobile-en.png)
+
+![Bell Weather in Bahasa Indonesia](screenshots/home-id.png)
+
+## Run it
+
+Requires Node 20+. No dependencies.
+
+```bash
+cp .env.example .env   # optional; add COINGECKO_API_KEY for Analyst mode
+npm test
+npm start              # http://localhost:4173
+```
+
+Without a key the server uses the public GeckoTerminal API and the UI labels
+itself **public data mode**. With a key it uses CoinGecko Analyst endpoints.
+The key is read only by `server.mjs` from the environment; it is never sent to
+the browser or committed.
+
+Locally the server loads a gitignored `.env` beside `server.mjs`; on a host,
+set `COINGECKO_API_KEY` in the host's environment settings instead. An
+existing environment value always wins.
+
+## How CoinGecko API is used
+
+CoinGecko data is the product, not decoration:
+
+| Endpoint | Plan (per CoinGecko docs / Long Tail Builder Kit) | Use in Bell Weather |
+|---|---|---|
+| `GET /rwas/markets?asset_type=stock\|etf` | All plans incl. Demo | Aggregated tokenized reference price, 24h range/volume/market cap and 7-day sparkline for the eight curated symbols |
+| `GET /rwas/{id}` | All plans incl. Demo | Verified RWA identity/metadata for the curated assets |
+| `GET /rwas/{id}/tickers` | Basic and above (Analyst included) | "Solana vs. everywhere else": median price across live venues/chains after removing CoinGecko-flagged anomalies, stale rows and broken pairs |
+| `GET /rwas/{id}/market_chart?days=30` | Basic and above (Analyst included) | 30-day aggregated token chart, low–high, and where today sits in that range |
+| `GET /onchain/networks/solana/tokens/{address}/pools?include=dex` | All | Solana pools per mint: price, reserves, 24h volume/change, DEX names. The UI shows up to the 8 deepest base-token pools with at least $1k reserve, and states how many are shown, how many clear $1k, and how many base-token pools the API returned for the mint |
+| Public fallback: `GET https://api.geckoterminal.com/api/v2/networks/solana/tokens/{mint}/pools` | Keyless, rate-limited | Same onchain pool fields before an Analyst key exists |
+
+**Honesty constraint found in the docs:** CoinGecko states
+`tokenized_market_data` is the aggregated onchain tokenized market, *not* the
+underlying asset's spot market. Bell Weather therefore never claims a live
+underlying-stock price. It compares the main Solana pool with (a) the
+CoinGecko aggregated tokenized price in Analyst mode, or (b) a
+liquidity-weighted Solana pool average in public mode, and labels which one
+is on screen.
+
+Scores and labels are computed by Bell Weather from transparent rules in `lib.mjs`
+(price distance, liquidity depth, cross-pool spread, regular US market
+hours). They are not CoinGecko fields and not investment advice. The venue
+median and 30-day range position are likewise Bell Weather calculations over
+CoinGecko rows, with the filtering rules in `lib.mjs` and unit tests.
+
+Verified live with the hackathon Analyst key on 2026-12-12: all eight assets
+returned an aggregated reference, Solana pools, 57–88 live venues each,
+and a 30-day chart, with no upstream errors. Pool data is cached two minutes;
+tickers and charts thirty minutes.
+
+**Data by CoinGecko API.** Solana onchain pool data via GeckoTerminal.
+
+## How Solana is used
+
+Every number in the verdict comes from Solana onchain DEX pools for eight
+real token mints (TSLAx, AAPLx, NVDAx, GOOGLx, AMZNx, MSTRx, SPYx, QQQx),
+filtered so the asset is the pool's base token. The app shows the mint
+address, main pool, competing pools and DEXes, reserves and 24h volume. No
+wallet, transaction, or spend is required to use it.
+
+## Architecture
+
+- `lib.mjs` — framework-free assets, market-hours and verdict logic, reusable
+  by another client.
+- `server.mjs` — zero-dependency Node server; caches upstream data for two
+  minutes, coalesces concurrent refreshes, paces keyless requests, stops a
+  refresh on HTTP 429 with a cooldown, labels any in-memory last-good data
+  as stale, and keeps the API key server-side.
+- `public/` — consumer UI in English by default, with a five-language selector (English, Bahasa Indonesia, Español, Português, Tiếng Việt): daily check, explicit watchlist tab in local
+  storage, the seven score points shown one by one with pass/fail, lowest
+  pool price and cheapest-to-dearest gap in dollars per token, an
+  after-hours gap versus the reference, a NYSE open/close countdown from the
+  scheduled calendar, purchase-size pressure estimate with $100/$500/$1,000/
+  $5,000 presets and a custom amount (labelled rough, not a quote), copy-token-address,
+  prominent data age, a traffic-light summary above the fold on phones, the
+  four prices in order (main, reference, middle price elsewhere, cheapest
+  pool), New York event times always labelled ET, and a Jupiter deep link
+  beside the pool conclusion that preselects the token
+  (`jup.ag/swap?sell=<USDC mint>&buy=<mint>`) — Jupiter may route through a
+  different pool, and Bell Weather itself shows no quote and executes
+  nothing. CoinGecko and GeckoTerminal attribution with links is permanent
+  in the footer.
+
+## Limits
+
+- Regular New York hours plus scheduled NYSE holidays and 13:00 early closes
+  for 2026–2028; unscheduled halts/closures and later years are not covered.
+- Curated eight assets, chosen for recognisable names and real Solana liquidity.
+- A stock token is not an ordinary share; issuer, rights and regional rules
+  may differ. Bell Weather does not sell anything, and it describes current
+  conditions only — it never predicts where a price will go.
+
+Sources: Long Tail Builder Kit (https://faint-thicket-5vqq.here.now/KIT.md),
+CoinGecko RWA docs (https://docs.coingecko.com/reference/rwas-markets),
+CoinGecko changelog (https://docs.coingecko.com/changelog?page=3).
+
+## Deployment
+
+`render.yaml` defines a free Render Node web service with `/api/health` and
+declares `COINGECKO_API_KEY` with `sync: false`, so the value is entered only
+in the host dashboard and never stored in Git. Render's free web services
+spin down after 15 minutes without traffic, so the first judge visit may have
+a cold start. Analyst responses are verified; the remaining publish steps are
+in `DEPLOY.md`: public GitHub repository, connect Render, enter the secret in
+Render's dashboard, test the live URL, record the demo.
