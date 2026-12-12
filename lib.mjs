@@ -13,13 +13,14 @@ export const ASSETS=[
  {id:'meta',symbol:'META',token:'METAx',name:'Meta',type:'stock',mint:'Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu',hue:220,blurb:{id:'Facebook, Instagram, dan WhatsApp',en:'Facebook, Instagram, and WhatsApp',es:'Facebook, Instagram y WhatsApp',pt:'Facebook, Instagram e WhatsApp',vi:'Facebook, Instagram và WhatsApp'}},
  {id:'crcl',symbol:'CRCL',token:'CRCLx',name:'Circle',type:'stock',mint:'XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1',hue:190,blurb:{id:'Penerbit stablecoin USDC',en:'Issuer of the USDC stablecoin',es:'Emisor de la stablecoin USDC',pt:'Emissora da stablecoin USDC',vi:'Nhà phát hành stablecoin USDC'}},
  {id:'coin',symbol:'COIN',token:'COINx',name:'Coinbase',type:'stock',mint:'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu',hue:225,blurb:{id:'Bursa crypto AS',en:'US crypto exchange',es:'Bolsa de criptomonedas de EE. UU.',pt:'Corretora de cripto dos EUA',vi:'Sàn giao dịch tiền mã hóa của Mỹ'}},
+ {id:'slv',symbol:'SLV',token:'SLVx',name:'iShares Silver Trust',type:'etf',mint:'XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm',hue:210,blurb:{id:'ETF perak AS — pool Solana sangat tipis',en:'US silver ETF — very thin Solana pools',es:'ETF de plata de EE. UU.: pools de Solana muy finos',pt:'ETF de prata dos EUA — pools da Solana muito finas',vi:'ETF bạc của Mỹ — pool Solana rất mỏng'}},
  {id:'gld',symbol:'GLD',token:'GLDx',name:'SPDR Gold Shares',type:'etf',mint:'Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re',hue:45,blurb:{id:'ETF emas AS',en:'US gold ETF',es:'ETF de oro de EE. UU.',pt:'ETF de ouro dos EUA',vi:'ETF vàng của Mỹ'}},
 ];
 // Catalog note: US stocks/ETFs only, so the New York session check stays
 // truthful. MSFT/META/CRCL/COIN/GLD pools were verified live on public
-// GeckoTerminal 2026-12-12 (6-9 eligible pools each); thinner or non-US
-// listings are deliberately not padded in.
-export const num=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
+// GeckoTerminal 2026-12-12 (6-9 eligible pools each); SLVx is monitored despite a ~$3k main pool
+// (very-thin badge, honest light); empty pools and incoherent data stay out.
+export const num=v=>{if(v==null||v==='')return null;const n=Number(v);return Number.isFinite(n)?n:null};
 // Scheduled NYSE full closures and 13:00 early closes. This deliberately
 // covers only the published 2026-2028 calendar; unscheduled halts/closures
 // and years outside that range are reported as not covered, not guessed.
@@ -82,10 +83,10 @@ export function marketStatus(now=new Date()){
 }
 export function summarizePools(pools,referencePrice=null,market=marketStatus()){
  const clean=pools.filter(p=>p.price>0&&p.reserve>=1000).sort((a,b)=>b.reserve-a.reserve).slice(0,8);
- // Curation gate: a real mint and price are not enough — the main Solana
- // pool must hold at least $10k, or the asset is shown as unavailable
- // rather than given a confident-looking light.
- if(clean[0]&&clean[0].reserve<10000) return null;
+ // This is a monitor, not a place to buy: a curated asset whose main pool
+ // is under $10k (SLVx, about $3k on 2026-12-12) stays visible with a
+ // very-thin flag and whatever honest light the rules give it. Pools under
+ // $1k are still dropped, so an empty/$0 asset has no summary at all.
  if(!clean.length) return null;
  const totalReserve=clean.reduce((s,p)=>s+p.reserve,0);
  const weighted=clean.reduce((s,p)=>s+p.price*p.reserve,0)/totalReserve;
@@ -114,7 +115,7 @@ export function summarizePools(pools,referencePrice=null,market=marketStatus()){
  const worst=[...clean].sort((a,b)=>b.price-a.price)[0];
  return {main,pools:clean,poolsIndexed:pools.length,poolsEligible:pools.filter(p=>p.price>0&&p.reserve>=1000).length,checks,
   bestPool:best,worstPool:worst,bestVsMainUsd:main.price-best.price,poolRangeUsd:worst.price-best.price,
-  afterHours:market.open?null:{premiumPct:deviationPct,premiumUsd:main.price-ref},weightedPrice:weighted,referencePrice:ref,referenceKind:referencePrice>0?'coingecko_rwa_aggregate':'solana_liquidity_weighted',deviationPct,spreadPct,totalReserve,volume24h,points,maxPoints:7,verdict,reasons};
+  afterHours:market.open?null:{premiumPct:deviationPct,premiumUsd:main.price-ref},weightedPrice:weighted,referencePrice:ref,referenceKind:referencePrice>0?'coingecko_rwa_aggregate':'solana_liquidity_weighted',deviationPct,spreadPct,totalReserve,volume24h,points,maxPoints:7,verdict,reasons,veryThin:main.reserve<10000};
 }
 // Custom simulator amounts have no product cap, like an exchange amount
 // field. The only ceiling is what a JS number can represent safely.
@@ -171,12 +172,17 @@ export function summarizeVenues(tickers,aggregatePrice=null){
 }
 // 30-day aggregated token chart: where today's price sits inside the range.
 // Descriptive only — a position in a past range is not a forecast.
-export function summarizeChart(prices){
+export function summarizeChart(prices,volumes=[],minPoints=8){
  const clean=(Array.isArray(prices)?prices:[]).filter(p=>Array.isArray(p)&&num(p[1])>0);
- if(clean.length<8) return null; // dense real history only; never an empty-looking chart
+ if(clean.length<minPoints) return null; // dense real history only; never an empty-looking chart
+ // tokenized_total_volumes is the rolling 24h volume at each timestamp,
+ // documented in the same market_chart response. Matched by timestamp,
+ // never invented: a point without a volume row simply carries null.
+ const vol=new Map((Array.isArray(volumes)?volumes:[]).filter(p=>Array.isArray(p)&&num(p[1])>=0).map(p=>[p[0],num(p[1])]));
  const values=clean.map(p=>num(p[1])), low=Math.min(...values), high=Math.max(...values);
  const first=values[0], last=values.at(-1), step=Math.max(1,Math.floor(clean.length/240));
- return {points:clean.filter((_,i)=>i%step===0||i===clean.length-1).map(p=>[p[0],num(p[1])]),
+ return {points:clean.filter((_,i)=>i%step===0||i===clean.length-1).map(p=>[p[0],num(p[1]),vol.get(p[0])??null]),
+  hasVolume:clean.some(p=>vol.get(p[0])>0),
   low,high,low30d:low,high30d:high,lastPrice:last,pointCount:clean.length,
   changePct:(last-first)/first*100,change30dPct:(last-first)/first*100,
   rangePositionPct:high>low?(last-low)/(high-low)*100:50,
@@ -229,4 +235,171 @@ export function compareDailySnapshot(snapshot,assets,ids,at=Date.now()){
    verdictChanged:old.verdict!==s.verdict,pointsDelta:s.points-old.points,
    pricePct:(s.main.price-old.price)/old.price*100}];});
  return {state:'ready',baseline:base,elapsedMs,rows};
+}
+
+// Simulator input display: converted amounts must not expose float noise.
+// Zero-decimal currencies (IDR/JPY/VND) are whole units; ordinary fiat is
+// cents; only sub-unit amounts and SOL keep extra places so small custom
+// amounts stay usable. Internal USD math is untouched.
+export function formatCurrencyInput(value,currency='USD',locale='en-US'){
+ const v=Number(value);if(!Number.isFinite(v))return '';
+ const zero=['IDR','JPY','VND','KRW','CLP','HUF','TWD','UGX'].includes(currency), a=Math.abs(v);
+ // Magnitude rules so BTC/XAU keep real digits and SATS/VND stay whole:
+ const digits=zero||a>=10000?0:a>=1000?2:a>=1?4:a>=0.0001?8:12;
+ return v.toLocaleString(locale,{maximumFractionDigits:digits});
+}
+// Countdown units in the five UI languages (not English d/h/m everywhere).
+const COUNTDOWN_UNITS={en:['d','h','m'],id:['hari','jam','mnt'],es:['d','h','min'],pt:['d','h','min'],vi:['ngày','giờ','phút']};
+export function formatCountdown(mins,lang='en'){
+ if(mins==null||!Number.isFinite(Number(mins)))return '';
+ const total=Math.max(0,Math.round(Number(mins))),d=Math.floor(total/1440),h=Math.floor(total%1440/60),m=total%60;
+ const [du,hu,mu]=COUNTDOWN_UNITS[lang]||COUNTDOWN_UNITS.en;
+ const part=(n,u)=>u.length>1?`${n} ${u}`:`${n}${u}`;
+ return [d?part(d,du):'',h?part(h,hu):'',(m||(!d&&!h))?part(m,mu):''].filter(Boolean).join(' ');
+}
+
+// Read-only public wallet check. An address is accepted only if it is
+// base58 and decodes to exactly 32 bytes; no connect, no signature, and
+// the caller must not store it.
+export function validSolanaAddress(value){
+ const a=String(value??'').trim();
+ if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a))return null;
+ const alpha='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+ let n=0n;for(const c of a)n=n*58n+BigInt(alpha.indexOf(c));
+ let bytes=0;for(let x=n;x>0n;x>>=8n)bytes++;
+ const leading=a.length-a.replace(/^1+/,'').length;
+ return leading+bytes===32?a:null;
+}
+// Honest sell/exit math for ONE balanced pool, constant-product, before
+// fees: quote side is about reserve/2, so selling paper value V returns
+// roughly Q*V/(Q+V) from that pool alone. Not a quote; routers may split.
+export function exitEstimate(balance,price,reserve){
+ if(!(balance>0&&price>0&&reserve>0))return null;
+ const paper=balance*price,q=reserve/2,rough=q*paper/(q+paper);
+ return {paper,rough,haircutPct:(1-rough/paper)*100,pressurePct:paper/(q+paper)*100};
+}
+
+// CoinGecko onchain token OHLCV: [unix seconds, open, high, low, close,
+// volume] from the token's most liquid pool. Volume here IS per-interval
+// (unlike market_chart's rolling 24h figure). Rows arrive newest-first and
+// intervals without swaps are skipped upstream; we sort, validate and keep
+// the gaps honest instead of filling them.
+export function summarizeCandles(rows,minCandles=8){
+ const seen=new Map();
+ for(const r of Array.isArray(rows)?rows:[]){
+  if(!Array.isArray(r)||r.length<6)continue;
+  const [ts,o,h,l,c,v]=r.map(num);
+  if(!(ts>0&&o>0&&h>0&&l>0&&c>0&&v>=0&&h>=l&&h>=Math.max(o,c)*0.999999&&l<=Math.min(o,c)*1.000001))continue;
+  seen.set(ts,[ts*1000,o,h,l,c,v]);
+ }
+ const candles=[...seen.values()].sort((a,b)=>a[0]-b[0]);
+ if(candles.length<minCandles)return null;
+ return {candles,pointCount:candles.length,lastPrice:candles.at(-1)[4],
+  high:Math.max(...candles.map(c=>c[2])),low:Math.min(...candles.map(c=>c[3])),
+  changePct:(candles.at(-1)[4]-candles[0][1])/candles[0][1]*100,
+  from:new Date(candles[0][0]).toISOString(),to:new Date(candles.at(-1)[0]).toISOString()};
+}
+export function movingAverage(values,period){
+ if(!Array.isArray(values)||period<2||values.length<period)return values.map(()=>null);
+ let sum=0;return values.map((v,i)=>{sum+=v;if(i>=period)sum-=values[i-period];return i>=period-1?sum/period:null});
+}
+
+// Optional analysis indicators, computed here from real OHLCV only.
+// Sparse data returns nulls; the UI disables what it cannot support.
+// Descriptive math, never a buy/sell signal.
+export function ema(values,period){
+ if(!Array.isArray(values)||values.length<period)return (values||[]).map(()=>null);
+ const k=2/(period+1);let prev=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ return values.map((v,i)=>{if(i<period-1)return null;if(i===period-1)return prev;prev=v*k+prev*(1-k);return prev});}
+export function rsi(values,period=14){
+ if(!Array.isArray(values)||values.length<=period)return (values||[]).map(()=>null);
+ let gain=0,loss=0;
+ for(let i=1;i<=period;i++){const d=values[i]-values[i-1];gain+=Math.max(d,0);loss+=Math.max(-d,0)}
+ gain/=period;loss/=period;
+ return values.map((v,i)=>{if(i<period)return null;
+  if(i>period){const d=v-values[i-1];gain=(gain*(period-1)+Math.max(d,0))/period;loss=(loss*(period-1)+Math.max(-d,0))/period}
+  return loss===0?100:100-100/(1+gain/loss)});}
+export function macd(values){
+ const f=ema(values,12),sl=ema(values,26);
+ const line=values.map((_,i)=>f[i]!=null&&sl[i]!=null?f[i]-sl[i]:null);
+ const valid=line.filter(v=>v!=null),sig=ema(valid,9);let j=0;
+ const signal=line.map(v=>v==null?null:sig[j++]);
+ return {line,signal};}
+export function bollinger(values,period=20,mult=2){
+ const ma=movingAverage(values,period);
+ const band=sign=>values.map((_,i)=>{if(ma[i]==null)return null;
+  const w=values.slice(i-period+1,i+1),sd=Math.sqrt(w.reduce((a,v)=>a+(v-ma[i])**2,0)/period);
+  return ma[i]+sign*mult*sd});
+ return {upper:band(1),lower:band(-1)};}
+export function vwap(candles){let pv=0,vv=0;
+ return (candles||[]).map(c=>{const vol=Number(c[5])||0;pv+=(c[2]+c[3]+c[4])/3*vol;vv+=vol;return vv>0?pv/vv:null});}
+
+// Market agenda from official sources only, checked 2026-12-12:
+// - FOMC: federalreserve.gov/monetarypolicy/fomccalendars.htm plus the
+//   2026-11-12 revised tentative 2027 schedule. Policy decisions on the
+//   second meeting day, statements released 14:00 ET (2026 statements).
+//   Every future date is tentative until confirmed at the preceding
+//   meeting. The 2027-10-26/27 strategy meeting has no policy decision,
+//   so it is not listed as one. Coverage: through 2028-01-26.
+// - CPI: bls.gov/schedule/news_release/cpi.htm, 08:30 ET, releases
+//   2027-01-13 .. 2027-12-10.
+// - Employment Situation: bls.gov/schedule/news_release/empsit.htm,
+//   08:30 ET, releases 2027-01-08 .. 2027-12-03.
+// - NYSE holidays/early closes: the 2026-2028 table above.
+// No forecast/actual/previous numbers and no prediction: dates only.
+export const AGENDA_SOURCES={
+ fomc:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
+ cpi:'https://www.bls.gov/schedule/news_release/cpi.htm',
+ nfp:'https://www.bls.gov/schedule/news_release/empsit.htm'};
+const FOMC_DECISIONS=['2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-11-17','2028-01-26'];
+const CPI_RELEASES=['2027-01-13','2027-02-11','2027-03-10','2027-04-13','2027-05-12','2027-06-10','2027-07-14','2027-08-11','2027-09-14','2027-10-14','2027-11-10','2027-12-10'];
+const NFP_RELEASES=['2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-05-07','2027-06-04','2027-07-02','2027-08-06','2027-09-03','2027-10-08','2027-11-05','2027-12-03'];
+export function upcomingAgenda(now=new Date(),limit=6){
+ const at=(date,h,mi)=>{const [y,mo,d]=date.split('-').map(Number);return nyToUtc(y,mo,d,h,mi)};
+ const events=[
+  ...FOMC_DECISIONS.map(date=>({kind:'fomc',date,at:at(date,14,0),et:'14:00',tentative:true,source:AGENDA_SOURCES.fomc})),
+  ...CPI_RELEASES.map(date=>({kind:'cpi',date,at:at(date,8,30),et:'08:30',source:AGENDA_SOURCES.cpi})),
+  ...NFP_RELEASES.map(date=>({kind:'nfp',date,at:at(date,8,30),et:'08:30',source:AGENDA_SOURCES.nfp})),
+  ...[...NYSE_HOLIDAYS].map(date=>({kind:'holiday',date,at:at(date,0,0),et:null})),
+  ...[...NYSE_EARLY_CLOSES].map(date=>({kind:'early',date,at:at(date,13,0),et:'13:00'}))];
+ return events.filter(e=>e.at>now).sort((a,b)=>a.at-b.at).slice(0,limit)
+  .map(e=>({...e,at:e.at.toISOString(),inMinutes:Math.max(0,Math.round((e.at-now)/60000))}));
+}
+
+// Most recent scheduled NYSE close at or before `now` (holidays and early
+// closes honoured), or null outside the covered calendar window.
+export function lastSessionClose(now=new Date()){
+ const p=nyParts(now);
+ for(let back=0;back<14;back++){
+  const base=new Date(Date.UTC(p.year,p.month-1,p.day-back));
+  const ses=sessionOn(base.getUTCFullYear(),base.getUTCMonth()+1,base.getUTCDate());
+  if(ses&&ses.closeAt<=now) return ses.closeAt;
+ }
+ return null;
+}
+// "Weekend drift", descriptive and evidence-bound: CoinGecko's combined
+// token price at the real history point nearest the last scheduled US
+// close versus the latest real point. No Friday price is invented — if no
+// point sits within four hours of that close (30-day history is hourly,
+// downsampled), or the market is open, there is no line at all. The actual
+// point timestamp travels with the result so the UI can label it exactly.
+export function sinceLastCloseDrift(points,now=new Date()){
+ if(marketStatus(now).open) return null;
+ const close=lastSessionClose(now); if(!close) return null;
+ const clean=(Array.isArray(points)?points:[]).filter(q=>Array.isArray(q)&&Number.isFinite(q[0])&&q[1]>0)
+  .sort((a,b)=>a[0]-b[0]);
+ if(clean.length<2) return null;
+ const near=clean.reduce((best,q)=>Math.abs(q[0]-close)<Math.abs(best[0]-close)?q:best,clean[0]);
+ if(Math.abs(near[0]-close)>4*3600000) return null;
+ const last=clean.at(-1);
+ if(last[0]<=near[0]) return null;
+ return {closeAt:close.toISOString(),pointAt:new Date(near[0]).toISOString(),
+  lastAt:new Date(last[0]).toISOString(),closePrice:near[1],lastPrice:last[1],
+  driftPct:(last[1]-near[1])/near[1]*100};
+}
+// Cheapest-to-dearest pool gap translated into paper dollars on $1,000 of
+// tokens at the cheapest shown price. Arithmetic only, never a quote.
+export function poolGapPer1000(summary){
+ if(!(summary?.bestPool?.price>0)||!(summary.poolRangeUsd>=0)) return null;
+ return 1000*summary.poolRangeUsd/summary.bestPool.price;
 }

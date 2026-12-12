@@ -10,7 +10,7 @@ try{process.loadEnvFile(fileURLToPath(new URL('./.env',import.meta.url)))}catch{
 const root=fileURLToPath(new URL('./public/',import.meta.url));
 const PORT=Number(process.env.PORT||4173);
 const api=createApi({key:process.env.COINGECKO_API_KEY||''});
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 http.createServer(async(req,res)=>{
   try{
     const u=new URL(req.url,'http://x');
