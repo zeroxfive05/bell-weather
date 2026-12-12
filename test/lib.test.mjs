@@ -58,3 +58,8 @@ test('DEX names lose mechanism jargon',()=>{
  assert.equal(plainDexName('Orca'),'Orca');
  assert.equal(plainDexName('Meteora DLMM'),'Meteora');
 });
+test('closed US market caps the score at 6 of 7',()=>{
+ const perfect=summarizePools([{price:100,reserve:1000000,volume24h:5}],100,{open:false});
+ assert.equal(perfect.points,6);
+ assert.equal(perfect.checks.find(c=>c.id==='market_open_check').pass,false);
+});
