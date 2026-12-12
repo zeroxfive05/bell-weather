@@ -9,7 +9,16 @@ export const ASSETS=[
  {id:'mstr',symbol:'MSTR',token:'MSTRx',name:'Strategy',type:'stock',mint:'XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ',hue:265,blurb:{id:'Perusahaan dengan cadangan Bitcoin besar',en:'Company with a large Bitcoin treasury',es:'Empresa con una gran tesorería de Bitcoin',pt:'Empresa com uma grande tesouraria de Bitcoin',vi:'Công ty nắm giữ lượng lớn Bitcoin'}},
  {id:'spy',symbol:'SPY',token:'SPYx',name:'S&P 500 ETF',type:'etf',mint:'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W',hue:170,blurb:{id:'500 perusahaan besar AS dalam satu keranjang',en:'500 large US companies in one basket',es:'500 grandes empresas de EE. UU. en una cesta',pt:'500 grandes empresas dos EUA numa cesta',vi:'500 công ty lớn của Mỹ trong một rổ'}},
  {id:'qqq',symbol:'QQQ',token:'QQQx',name:'Nasdaq-100 ETF',type:'etf',mint:'Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ',hue:245,blurb:{id:'100 perusahaan teknologi dan pertumbuhan',en:'100 technology and growth companies',es:'100 empresas de tecnología y crecimiento',pt:'100 empresas de tecnologia e crescimento',vi:'100 công ty công nghệ và tăng trưởng'}},
+ {id:'msft',symbol:'MSFT',token:'MSFTx',name:'Microsoft',type:'stock',mint:'XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX',hue:205,blurb:{id:'Windows, cloud, dan AI',en:'Windows, cloud, and AI',es:'Windows, la nube e IA',pt:'Windows, nuvem e IA',vi:'Windows, đám mây và AI'}},
+ {id:'meta',symbol:'META',token:'METAx',name:'Meta',type:'stock',mint:'Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu',hue:220,blurb:{id:'Facebook, Instagram, dan WhatsApp',en:'Facebook, Instagram, and WhatsApp',es:'Facebook, Instagram y WhatsApp',pt:'Facebook, Instagram e WhatsApp',vi:'Facebook, Instagram và WhatsApp'}},
+ {id:'crcl',symbol:'CRCL',token:'CRCLx',name:'Circle',type:'stock',mint:'XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1',hue:190,blurb:{id:'Penerbit stablecoin USDC',en:'Issuer of the USDC stablecoin',es:'Emisor de la stablecoin USDC',pt:'Emissora da stablecoin USDC',vi:'Nhà phát hành stablecoin USDC'}},
+ {id:'coin',symbol:'COIN',token:'COINx',name:'Coinbase',type:'stock',mint:'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu',hue:225,blurb:{id:'Bursa crypto AS',en:'US crypto exchange',es:'Bolsa de criptomonedas de EE. UU.',pt:'Corretora de cripto dos EUA',vi:'Sàn giao dịch tiền mã hóa của Mỹ'}},
+ {id:'gld',symbol:'GLD',token:'GLDx',name:'SPDR Gold Shares',type:'etf',mint:'Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re',hue:45,blurb:{id:'ETF emas AS',en:'US gold ETF',es:'ETF de oro de EE. UU.',pt:'ETF de ouro dos EUA',vi:'ETF vàng của Mỹ'}},
 ];
+// Catalog note: US stocks/ETFs only, so the New York session check stays
+// truthful. MSFT/META/CRCL/COIN/GLD pools were verified live on public
+// GeckoTerminal 2026-12-12 (6-9 eligible pools each); thinner or non-US
+// listings are deliberately not padded in.
 export const num=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
 // Scheduled NYSE full closures and 13:00 early closes. This deliberately
 // covers only the published 2026-2028 calendar; unscheduled halts/closures
@@ -73,6 +82,10 @@ export function marketStatus(now=new Date()){
 }
 export function summarizePools(pools,referencePrice=null,market=marketStatus()){
  const clean=pools.filter(p=>p.price>0&&p.reserve>=1000).sort((a,b)=>b.reserve-a.reserve).slice(0,8);
+ // Curation gate: a real mint and price are not enough — the main Solana
+ // pool must hold at least $10k, or the asset is shown as unavailable
+ // rather than given a confident-looking light.
+ if(clean[0]&&clean[0].reserve<10000) return null;
  if(!clean.length) return null;
  const totalReserve=clean.reduce((s,p)=>s+p.reserve,0);
  const weighted=clean.reduce((s,p)=>s+p.price*p.reserve,0)/totalReserve;
@@ -160,12 +173,12 @@ export function summarizeVenues(tickers,aggregatePrice=null){
 // Descriptive only — a position in a past range is not a forecast.
 export function summarizeChart(prices){
  const clean=(Array.isArray(prices)?prices:[]).filter(p=>Array.isArray(p)&&num(p[1])>0);
- if(clean.length<2) return null;
+ if(clean.length<8) return null; // dense real history only; never an empty-looking chart
  const values=clean.map(p=>num(p[1])), low=Math.min(...values), high=Math.max(...values);
- const first=values[0], last=values.at(-1), step=Math.max(1,Math.floor(clean.length/120));
+ const first=values[0], last=values.at(-1), step=Math.max(1,Math.floor(clean.length/240));
  return {points:clean.filter((_,i)=>i%step===0||i===clean.length-1).map(p=>[p[0],num(p[1])]),
-  low30d:low,high30d:high,lastPrice:last,
-  change30dPct:(last-first)/first*100,
+  low,high,low30d:low,high30d:high,lastPrice:last,pointCount:clean.length,
+  changePct:(last-first)/first*100,change30dPct:(last-first)/first*100,
   rangePositionPct:high>low?(last-low)/(high-low)*100:50,
   from:new Date(clean[0][0]).toISOString(),to:new Date(clean.at(-1)[0]).toISOString()};
 }
@@ -173,4 +186,47 @@ export function summarizeChart(prices){
 export function geckoTerminalPoolUrl(address){
  const a=String(address??'');
  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)?`https://www.geckoterminal.com/solana/pools/${a}`:null;
+}
+
+// Daily-return loop, deliberately local and descriptive. A snapshot is the
+// visitor's own previous Bell Weather reading (verdict, score and main-pool
+// USD price), never a forecast or a server-side user record. Comparisons need
+// a four-hour gap so a two-minute auto-refresh cannot manufacture a "change";
+// after a comparison is shown the caller stores the fresh snapshot as the
+// next baseline while keeping the old one in memory for that visit.
+export const DAILY_GAP_MS=4*60*60*1000;
+export const DEFAULT_DAILY_IDS=['tsla','nvda','spy'];
+const VERDICTS=new Set(['calm','careful','wait']);
+export function dailyAssetIds(watchIds,assets){
+ const known=new Set((assets||[]).map(a=>a.id));
+ const watched=[...new Set(Array.isArray(watchIds)?watchIds:[])].filter(id=>known.has(id));
+ return watched.length?watched:DEFAULT_DAILY_IDS.filter(id=>known.has(id));
+}
+export function makeDailySnapshot(assets,at=Date.now()){
+ const rows={};
+ for(const a of assets||[]){const s=a.summary;
+  if(s&&VERDICTS.has(s.verdict)&&Number.isFinite(s.points)&&s.main?.price>0)
+   rows[a.id]={verdict:s.verdict,points:s.points,price:s.main.price};}
+ return {version:1,at:Number(at),assets:rows};
+}
+export function validDailySnapshot(value){
+ if(!value||value.version!==1||!Number.isFinite(value.at)||!value.assets||typeof value.assets!=='object')return null;
+ const assets={};
+ for(const [id,r] of Object.entries(value.assets))
+  if(/^[a-z]{2,8}$/.test(id)&&r&&VERDICTS.has(r.verdict)&&Number.isFinite(r.points)&&r.price>0)
+   assets[id]={verdict:r.verdict,points:r.points,price:r.price};
+ return Object.keys(assets).length?{version:1,at:value.at,assets}:null;
+}
+export function compareDailySnapshot(snapshot,assets,ids,at=Date.now()){
+ const base=validDailySnapshot(snapshot);
+ if(!base)return {state:'first',baseline:null,elapsedMs:null,rows:[]};
+ const elapsedMs=Number(at)-base.at;
+ if(!(elapsedMs>=DAILY_GAP_MS))return {state:'tooSoon',baseline:base,elapsedMs:Math.max(0,elapsedMs),rows:[]};
+ const byId=new Map((assets||[]).map(a=>[a.id,a]));
+ const rows=(ids||[]).flatMap(id=>{const a=byId.get(id),s=a?.summary,old=base.assets[id];
+  if(!a||!s||!old||!(s.main?.price>0))return [];
+  return [{id,asset:a,before:old,now:{verdict:s.verdict,points:s.points,price:s.main.price},
+   verdictChanged:old.verdict!==s.verdict,pointsDelta:s.points-old.points,
+   pricePct:(s.main.price-old.price)/old.price*100}];});
+ return {state:'ready',baseline:base,elapsedMs,rows};
 }

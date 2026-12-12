@@ -18,11 +18,32 @@ now, a little choppy, or better to wait** — plus the reasons: how far the main
 pool is from its reference price, how deep its liquidity is, whether Solana
 pools agree with each other, and whether the home market is open.
 
+Screenshots below are the earlier live eight-asset version (real data at
+capture time), kept until final screenshots are retaken from the deployed
+13-asset app — mocked test screenshots are never presented as live.
+
 ![Bell Weather home, English](screenshots/home-en.png)
 
 ![Bell Weather on a phone: the light, score and cheapest pool above the fold](screenshots/mobile-en.png)
 
 ![Bell Weather in Bahasa Indonesia](screenshots/home-id.png)
+
+## Why open it again tomorrow?
+
+The top of the app is a daily ritual, not a static dashboard:
+
+- **Today’s session briefing** — whether the regular US session is open,
+  New York time, the next scheduled open/close, and market breadth across
+  all 13 tokens (how many are calm, choppy, or better to wait).
+- **Since your last check** — the browser locally saves each asset’s
+  verdict, score and main-pool USD price. A comparison is shown only after
+  at least four hours, so auto-refresh cannot manufacture a daily change;
+  then the fresh reading becomes the next baseline. It follows the
+  watchlist, or TSLA/NVDA/SPY when the watchlist is empty. Nothing is sent
+  to a server.
+- **Pinned until Calm** — pin an asset and it stays in the briefing with its
+  current light and score until it turns Calm. This is explicitly a local
+  reminder, not a push notification.
 
 ## Run it
 
@@ -49,10 +70,10 @@ CoinGecko data is the product, not decoration:
 
 | Endpoint | Plan (per CoinGecko docs / Long Tail Builder Kit) | Use in Bell Weather |
 |---|---|---|
-| `GET /rwas/markets?asset_type=stock\|etf` | All plans incl. Demo | Aggregated tokenized reference price, 24h range/volume/market cap and 7-day sparkline for the eight curated symbols |
-| `GET /rwas/{id}` | All plans incl. Demo | Verified RWA identity/metadata for the curated assets |
+| `GET /rwas/markets?asset_type=stock\|etf` | All plans incl. Demo | Aggregated tokenized reference price, 24h range/volume/market cap and 7-day sparkline for the 13 curated symbols |
 | `GET /rwas/{id}/tickers` | Basic and above (Analyst included) | "Solana vs. everywhere else": median price across live venues/chains after removing CoinGecko-flagged anomalies, stale rows and broken pairs |
-| `GET /rwas/{id}/market_chart?days=30` | Basic and above (Analyst included) | 30-day aggregated token chart, low–high, and where today sits in that range |
+| `GET /rwas/{id}/market_chart?days=1\|7\|30\|90\|365\|max` | Basic and above (Analyst included) | 24H/7D/30D/90D/1Y/All aggregated token chart, fetched lazily one asset/range at a time and cached (5m–6h); shorter real histories are labelled with their start date, never stretched |
+| `GET /exchange_rates` + `GET /simple/price` | Analyst | Display currencies USD/IDR/EUR/GBP/JPY/BRL/VND/SOL/USDC, cached 15 minutes. All scoring stays USD; conversion is display-only and falls back to USD without a rate |
 | `GET /onchain/networks/solana/tokens/{address}/pools?include=dex` | All | Solana pools per mint: price, reserves, 24h volume/change, DEX names. The UI shows up to the 8 deepest base-token pools with at least $1k reserve, and states how many are shown, how many clear $1k, and how many base-token pools the API returned for the mint |
 | Public fallback: `GET https://api.geckoterminal.com/api/v2/networks/solana/tokens/{mint}/pools` | Keyless, rate-limited | Same onchain pool fields before an Analyst key exists |
 
@@ -70,17 +91,24 @@ hours). They are not CoinGecko fields and not investment advice. The venue
 median and 30-day range position are likewise Bell Weather calculations over
 CoinGecko rows, with the filtering rules in `lib.mjs` and unit tests.
 
-Verified live with the hackathon Analyst key on 2026-12-12: all eight assets
-returned an aggregated reference, Solana pools, 57–88 live venues each,
-and a 30-day chart, with no upstream errors. Pool data is cached two minutes;
-tickers and charts thirty minutes.
+Verified live with the hackathon Analyst key on 2026-12-12 for the first
+eight assets: each returned an aggregated reference, Solana pools, 57–88
+live venues, and a 30-day chart, with no upstream errors. The five assets
+added later that day were checked against real public Solana pools and their
+on-chain issuer metadata, and the whole 13-asset UI is covered by unit tests
+plus a local Chromium run against mocked responses; their Analyst responses
+and the new chart ranges/currencies still need the post-deploy live check, so
+this README does not claim them as live-verified yet. Pool data is cached two
+minutes; tickers thirty minutes; charts five minutes to six hours by range.
 
 **Data by CoinGecko API.** Solana onchain pool data via GeckoTerminal.
 
 ## How Solana is used
 
-Every number in the verdict comes from Solana onchain DEX pools for eight
-real token mints (TSLAx, AAPLx, NVDAx, GOOGLx, AMZNx, MSTRx, SPYx, QQQx),
+Every number in the verdict comes from Solana onchain DEX pools for 13
+real xStocks token mints (TSLAx, AAPLx, NVDAx, GOOGLx, AMZNx, MSTRx, SPYx,
+QQQx, MSFTx, METAx, CRCLx, COINx, GLDx — US stocks/ETFs only, so the New York
+session check stays truthful),
 filtered so the asset is the pool's base token. The app shows the mint
 address, main pool, competing pools and DEXes, reserves and 24h volume. No
 wallet, transaction, or spend is required to use it.
@@ -107,8 +135,8 @@ wallet, transaction, or spend is required to use it.
   oversized orders warn that the pool cannot fill them near the shown price;
   labelled rough, not a quote), clickable pool rows linking to the official
   GeckoTerminal pool page,
-  interactive 7-day and 30-day charts with price/date axes, crosshair tooltip
-  and keyboard scrubbing, a labelled static 30-day low–today–high range, a
+  searchable, filterable (all/stocks/ETFs/watchlist), sortable market table with 7-day CoinGecko sparklines, a price header and stats rail, flag-and-full-name language and currency menus, shareable asset links (`?asset=&lang=&currency=`), a two-way currency ↔ token estimate, and interactive 24H/7D/30D/90D/1Y/All charts with price/date axes, crosshair tooltip
+  and keyboard scrubbing, a labelled low–today–high range for the active timeframe, a
   labelled pool rows, copy-token-address with visible feedback, skeleton /
   error / stale states, and refresh that keeps your asset and scroll position,
   prominent data age, a traffic-light summary above the fold on phones, the
@@ -123,15 +151,20 @@ wallet, transaction, or spend is required to use it.
   plus a GitHub link are permanent in the footer, per CoinGecko's
   attribution guide.
 
-Token logos in `public/logos/` are the unmodified images returned by the
-CoinGecko API for these eight assets, cached locally so a slow image CDN
-cannot leave blanks in the demo; initials remain the fallback.
+Token logos in `public/logos/` are unmodified official images cached locally
+so a slow image CDN cannot leave blanks in the demo; initials remain the
+fallback. The first eight are the images returned by the CoinGecko API. The
+five added assets (MSFTx, METAx, CRCLx, COINx, GLDx) use the PNG named in each
+mint's own on-chain Token-2022 metadata, hosted by the issuer at
+`xstocks-metadata.backed.fi` (mint → metadata JSON → `image`, checked
+2026-12-12; nothing was redrawn).
 
 ## Limits
 
 - Regular New York hours plus scheduled NYSE holidays and 13:00 early closes
   for 2026–2028; unscheduled halts/closures and later years are not covered.
-- Curated eight assets, chosen for recognisable names and real Solana liquidity.
+- Curated 13 US stock/ETF tokens with real Solana liquidity. Thinner or
+  non-US listings are deliberately excluded rather than padded in.
 - A stock token is not an ordinary share; issuer, rights and regional rules
   may differ. Bell Weather does not sell anything, and it describes current
   conditions only — it never predicts where a price will go.

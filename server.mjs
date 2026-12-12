@@ -14,7 +14,7 @@ const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/ja
 http.createServer(async(req,res)=>{
   try{
     const u=new URL(req.url,'http://x');
-    const apiResponse=await api.handle(u.pathname);
+    const apiResponse=await api.handle(u.pathname,u.searchParams);
     if(apiResponse){res.writeHead(apiResponse.statusCode,apiResponse.headers);return res.end(apiResponse.body)}
     if(u.pathname==='/lib.mjs'){const body=await readFile(fileURLToPath(new URL('./lib.mjs',import.meta.url)));res.writeHead(200,{'content-type':'text/javascript','x-content-type-options':'nosniff'});return res.end(body)} // shared logic, no secrets
     const rel=u.pathname==='/'?'index.html':normalize(decodeURIComponent(u.pathname)).replace(/^\/+/, '');
