@@ -101,3 +101,109 @@ test('daily check needs four hours, defaults empty watchlist, compares verdict s
  assert.equal(validDailySnapshot({version:1,at:1,assets:{tsla:{verdict:'moon',points:9,price:-1}}}),null);
  assert.equal(compareDailySnapshot(null,assets,['tsla'],5000).state,'first');
 });
+import {formatCurrencyInput,formatCountdown} from '../lib.mjs';
+test('simulator input has no float-noise decimals per currency',()=>{
+ assert.equal(formatCurrencyInput(1665000.0000000002,'IDR','id-ID'),'1.665.000');
+ assert.equal(formatCurrencyInput(1664999.6,'IDR','id-ID'),'1.665.000');
+ assert.equal(formatCurrencyInput(15500.4,'JPY','en-US'),'15,500');
+ assert.equal(formatCurrencyInput(2630000.9,'VND','vi-VN'),'2.630.001');
+ assert.equal(formatCurrencyInput(92.00000001,'EUR','en-US'),'92');
+ assert.equal(formatCurrencyInput(1234.5678,'USD','en-US'),'1,234.57');
+ assert.equal(formatCurrencyInput(0.12345678,'USD','en-US'),'0.12345678');
+ assert.equal(formatCurrencyInput(0.5,'SOL','en-US'),'0.5');
+ assert.equal(formatCurrencyInput(NaN,'IDR','id-ID'),'');
+});
+test('countdown units are localized in five languages',()=>{
+ assert.equal(formatCountdown(2*1440+3*60+4,'en'),'2d 3h 4m');
+ assert.equal(formatCountdown(2*1440+3*60+4,'id'),'2 hari 3 jam 4 mnt');
+ assert.equal(formatCountdown(2*1440+3*60+4,'es'),'2d 3h 4 min');
+ assert.equal(formatCountdown(2*1440+3*60+4,'pt'),'2d 3h 4 min');
+ assert.equal(formatCountdown(2*1440+3*60+4,'vi'),'2 ngày 3 giờ 4 phút');
+ assert.equal(formatCountdown(0,'id'),'0 mnt');
+ assert.equal(formatCountdown(60,'vi'),'1 giờ');
+ assert.equal(formatCountdown(null,'en'),'');
+});
+import {validSolanaAddress,exitEstimate,ASSETS} from '../lib.mjs';
+import {createApi} from '../api-core.mjs';
+test('wallet address must be base58 32 bytes; exit math is one-pool honest',()=>{
+ assert.equal(validSolanaAddress(ASSETS[0].mint),ASSETS[0].mint);
+ assert.equal(validSolanaAddress('1'.repeat(32)),'1'.repeat(32));
+ for(const bad of ['',null,'hello','0'.repeat(40),'z'.repeat(44),ASSETS[0].mint+'x'])assert.equal(validSolanaAddress(bad),null,String(bad));
+ const e=exitEstimate(10,100,100000); // paper 1000, quote side 50000
+ assert.equal(e.paper,1000);assert.ok(Math.abs(e.rough-50000*1000/51000)<1e-9);
+ assert.ok(e.haircutPct>1.9&&e.haircutPct<2);assert.equal(exitEstimate(0,100,1),null);
+});
+test('wallet endpoint is read-only, filters to curated mints, no-store',async()=>{
+ const calls=[];
+ const fetchImpl=async(url,opts)=>{calls.push([url,JSON.parse(opts.body)]);
+  const prog=JSON.parse(opts.body).params[1].programId;
+  const rows=prog.startsWith('Tokenz')?[
+   {account:{data:{parsed:{info:{mint:ASSETS[0].mint,tokenAmount:{uiAmount:2.5,amount:'2500000',decimals:6}}}}}},
+   {account:{data:{parsed:{info:{mint:ASSETS[1].mint,tokenAmount:{uiAmount:null,amount:'3000000',decimals:6}}}}}},
+   {account:{data:{parsed:{info:{mint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',tokenAmount:{uiAmount:999}}}}}}]:[];
+  return {ok:true,status:200,headers:{get:()=>null},json:async()=>({result:{value:rows}})};};
+ const api=createApi({fetchImpl});
+ const r=await api.handle('/api/wallet',new URLSearchParams({address:ASSETS[2].mint}));
+ assert.equal(r.statusCode,200);assert.equal(r.headers['cache-control'],'no-store');
+ assert.deepEqual(JSON.parse(r.body).holdings,{tsla:2.5,aapl:3});
+ assert.equal(calls.length,2);assert.ok(calls.every(c=>c[1].method==='getTokenAccountsByOwner'));
+ assert.equal((await api.handle('/api/wallet',new URLSearchParams({address:'nope'}))).statusCode,400);
+ const down=createApi({fetchImpl:async()=>({ok:false,status:503,headers:{get:()=>null},json:async()=>({})})});
+ assert.equal((await down.handle('/api/wallet',new URLSearchParams({address:ASSETS[2].mint}))).statusCode,502);
+});
+
+test('currency input keeps BTC/XAU digits and SATS/VND whole',()=>{
+ assert.equal(formatCurrencyInput(0.00123456,'BTC','en-US'),'0.00123456');
+ assert.equal(formatCurrencyInput(0.0875,'XAU','en-US'),'0.0875');
+ assert.equal(formatCurrencyInput(461538.4,'SATS','en-US'),'461,538');
+ assert.equal(formatCurrencyInput(2630000.9,'VND','en-US'),'2,630,001');
+ assert.equal(formatCurrencyInput(138000.6,'KRW','en-US'),'138,001');
+});
+
+import {upcomingAgenda} from '../lib.mjs';
+test('agenda: official dates, DST-safe ET conversion, tentative FOMC',()=>{
+ // Winter (EST, UTC-5): NFP 2027-01-08 08:30 ET = 13:30Z
+ const winter=upcomingAgenda(new Date('2026-12-12T09:00:00Z'),10);
+ const nfp=winter.find(e=>e.kind==='nfp');
+ assert.equal(nfp.date,'2027-01-08');assert.equal(nfp.at,'2027-01-08T13:30:00.000Z');
+ const early=winter.find(e=>e.kind==='early');
+ assert.equal(early.date,'2026-12-24');assert.equal(early.at,'2026-12-24T18:00:00.000Z');
+ // Summer (EDT, UTC-4): CPI 2027-06-10 08:30 ET = 12:30Z; FOMC 14:00 = 18:00Z
+ const summer=upcomingAgenda(new Date('2027-06-01T00:00:00Z'),10);
+ assert.equal(summer.find(e=>e.kind==='cpi').at,'2027-06-10T12:30:00.000Z');
+ const fomc=summer.find(e=>e.kind==='fomc');
+ assert.equal(fomc.date,'2027-06-09');assert.equal(fomc.at,'2027-06-09T18:00:00.000Z');
+ assert.equal(fomc.tentative,true);
+ // No October 2027 FOMC decision (strategy meeting), sorted, future only
+ const all=upcomingAgenda(new Date('2026-12-12T00:00:00Z'),100);
+ assert.ok(!all.some(e=>e.kind==='fomc'&&e.date.startsWith('2027-10')));
+ assert.ok(all.every((e,i)=>i===0||all[i-1].at<=e.at));
+});
+
+import {sinceLastCloseDrift,lastSessionClose,poolGapPer1000} from '../lib.mjs';
+test('SLVx is monitored very thin with an honest light; empty pools have none',()=>{
+  assert.equal(ASSETS.length,14);assert.ok(ASSETS.find(a=>a.id==='slv'));
+  assert.ok(!ASSETS.find(a=>['btc','vti','tqqq'].includes(a.id)));
+  const s=summarizePools([{price:42.31,reserve:3078,volume24h:0},{price:54.06,reserve:2740,volume24h:0},{price:39.76,reserve:1410,volume24h:13}],39.59,{open:false});
+  assert.equal(s.veryThin,true);assert.equal(s.points,0);assert.equal(s.verdict,'wait');
+  assert.equal(summarizePools([{price:100,reserve:0,volume24h:0}],100,{open:false}),null);
+  assert.ok(Math.abs(poolGapPer1000(s)-1000*(54.06-39.76)/39.76)<1e-9);
+});
+test('since-last-close drift needs a real point near the scheduled close',()=>{
+  const sat=new Date('2026-12-12T15:00:00Z');
+  assert.equal(lastSessionClose(sat).toISOString(),'2026-12-11T21:00:00.000Z');
+  const pts=[[Date.parse('2026-12-11T20:00:00Z'),100],[Date.parse('2026-12-12T14:00:00Z'),102]];
+  assert.equal(sinceLastCloseDrift(pts,sat).driftPct,2);
+  assert.equal(sinceLastCloseDrift([[Date.parse('2026-12-10T20:00:00Z'),100],[Date.parse('2026-12-12T14:00:00Z'),102]],sat),null);
+  assert.equal(sinceLastCloseDrift(pts,new Date('2026-12-14T15:00:00Z')),null); // open
+  assert.ok(upcomingAgenda(new Date('2026-12-23T12:00:00Z'),6).some(e=>e.inMinutes<=2880));
+});
+
+test('analysis indicators are honest on sparse data',async()=>{
+  const {ema,rsi,macd,bollinger,vwap}=await import('../lib.mjs');
+  assert.deepEqual(ema([1,2],12),[null,null]);
+  assert.equal(rsi(Array.from({length:30},(_,i)=>100+i)).at(-1),100);
+  assert.equal(macd([1,2,3]).line.filter(v=>v!=null).length,0);
+  assert.ok(bollinger(Array.from({length:30},(_,i)=>100+Math.sin(i))).upper.at(-1)>100);
+  assert.equal(vwap([[0,1,2,1,2,0]])[0],null);
+});
