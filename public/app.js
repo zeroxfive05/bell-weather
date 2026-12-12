@@ -1,4 +1,4 @@
-import {formatNewYorkEvent,plainDexName,parseCustomAmount,geckoTerminalPoolUrl} from '/lib.mjs';
+import {formatNewYorkEvent,plainDexName,parseCustomAmount,geckoTerminalPoolUrl,dailyAssetIds,makeDailySnapshot,validDailySnapshot,compareDailySnapshot} from '/lib.mjs';
 const T={
 id:{eyebrow:'Lampu lalu lintas 30 detik untuk saham token di Solana',title:'Harganya <span>masuk akal</span><br>atau lagi melenceng?',lede:'Token saham tetap diperdagangkan setelah bursa AS tutup. Sebelum swap, Bell Weather memberi satu lampu — tenang, bergejolak, atau tunggu — dari tujuh cek terbuka soal harga, uang di pool, dan jam pasar. Bukan ramalan, tanpa wallet.',ritualTitle:'Cek 30 detik setiap hari',ritual:'Pilih sahamnya. Baca lampunya. Lihat ketujuh ceknya.',refresh:'Perbarui',pick:'Mau cek apa hari ini?',learnTitle:'Kenapa harga token bisa beda?',l1t:'Bursa tutup, token jalan terus',l1:'Saat New York tutup, harga token bergerak tanpa harga saham asli yang aktif sebagai jangkar.',l2t:'Pool-nya bisa dangkal',l2:'Likuiditas kecil berarti pembelian biasa pun dapat menggeser harga lebih jauh.',l3t:'Tiap tempat punya harga',l3:'Beberapa pool Solana dapat menunjukkan harga berbeda pada menit yang sama. Kami membandingkannya.',fine:'Bell Weather membaca kondisi harga saat ini; ini bukan ramalan, bukan saran investasi, dan bukan tempat membeli. Skor dan label dihitung oleh Bell Weather dari aturan terbuka di kode, bukan bidang CoinGecko. Jadwal pasar memakai jam reguler New York serta hari libur dan penutupan awal NYSE terjadwal 2026–2028; penutupan tak terjadwal tidak termasuk. Token saham bukan saham biasa; hak, penerbit, dan aturan wilayahnya bisa berbeda.',open:'Bursa AS buka',closed:'Bursa AS tutup',updated:'Data diambil',loading:'Mengambil pool Solana…',error:'Data belum bisa diambil. Coba perbarui lagi.',calm:'Sedang tenang.',careful:'Agak bergejolak — pelan-pelan.',wait:'Lebih baik tunggu.',score:'dari 7 poin cek Bell Weather',price:'Harga pool utama',refRwa:'dibanding harga token gabungan CoinGecko',refPool:'dibanding rata-rata pool Solana, pool besar dihitung lebih berat',liquidity:'Uang di pool utama',agreement:'Selisih antar-pool',market:'Pasar aslinya',amount:'Kalau beli sebesar…',pressure:'tekanan ukuran terhadap pool utama',pressureNote:'Perkiraan kasar dari ukuran pool, bukan kutipan harga dan bukan slippage pasti.',pools:'Harga di tempat lain',watch:'Pantau tiap hari',watching:'Sedang dipantau ✓',mint:'Alamat token Solana',volume:'volume 24 jam semua pool yang ditampilkan',public:'Mode data publik',analyst:'Mode CoinGecko Analyst',docTitle:'Bell Weather — cek harga saham token sebelum beli',attribution:'Data dari CoinGecko API · Data pool Solana onchain via GeckoTerminal',stock:'SAHAM',etf:'ETF',h24:'24 jam',unavailable:'Data belum tersedia',language:'Bahasa',stale:'data baik terakhir',tokenRange:'Rentang harga token gabungan 24 jam',sparkline:'Harga token gabungan CoinGecko, 7 hari',chart30:'30 hari terakhir, harga token gabungan',range30:'Terendah–tertinggi 30 hari',rangeToday:'posisi hari ini di rentang itu',change30:'dalam 30 hari',venuesTitle:'Solana dibanding tempat lain',venuesMedian:'harga tengah dari {n} tempat aktif',vsMedian:'pool utama Solana dibanding harga tengah itu',venuesNote:'Harga CoinGecko dari banyak chain; tempat rusak dan basi dibuang.',
 reasons:{price_close:'Harga pool utama dekat dengan pembandingnya.',price_watch:'Harga pool utama mulai menjauh dari pembandingnya.',price_far:'Harga pool utama jauh dari pembandingnya.',liquidity_deep:'Pool utama cukup dalam untuk pembelian harian biasa.',liquidity_ok:'Likuiditas ada, tetapi jangan masuk terlalu besar sekaligus.',liquidity_thin:'Pool utama dangkal; harga mudah tergeser.',pools_agree:'Pool-pool Solana hampir sepakat soal harga.',pools_mixed:'Harga antar-pool belum sepenuhnya sepakat.',pools_disagree:'Pool-pool Solana berbeda harga cukup jauh.',market_open:'Bursa AS sedang buka, jadi ada jangkar harga aktif.',market_closed:'Bursa AS tutup; token bergerak tanpa jangkar harga aktif.'}},
@@ -53,15 +53,107 @@ for(const k of Object.keys(PASS4)) Object.assign(T[k],PASS4[k]);
 const PASS5={en:{viewPool:'View this pool on GeckoTerminal'},id:{viewPool:'Lihat pool ini di GeckoTerminal'},es:{viewPool:'Ver este pool en GeckoTerminal'},pt:{viewPool:'Ver esta pool no GeckoTerminal'},vi:{viewPool:'Xem pool này trên GeckoTerminal'}};
 for(const k of Object.keys(PASS5)) Object.assign(T[k],PASS5[k]);
 
+const PASS6={
+en:{stocksTab:'Stocks',etfsTab:'ETFs',searchAssets:'Search name or ticker',noResults:'No asset matches that search.',assetCol:'Asset',lightCol:'Light',gapCol:'Pool gap',sortBy:'Sort by',range24h:'24H',range7d:'7D',range30d:'30D',range90d:'90D',range1y:'1Y',rangeAll:'All',chartTitle:'Combined token price',inRange:'in this range',rangeLow:'Range low',rangeHigh:'Range high',chartLoading:'Loading this range…',chartError:'That range could not be loaded. The 30-day chart is still here.',historySince:'CoinGecko history for this asset starts {d}, so this is everything available — nothing was stretched to fill the range.',poolsCount:'Solana pools',referenceGap:'vs reference'},
+id:{stocksTab:'Saham',etfsTab:'ETF',searchAssets:'Cari nama atau ticker',noResults:'Tidak ada aset yang cocok.',assetCol:'Aset',lightCol:'Lampu',gapCol:'Selisih pool',sortBy:'Urutkan',range24h:'24J',range7d:'7H',range30d:'30H',range90d:'90H',range1y:'1T',rangeAll:'Semua',chartTitle:'Harga token gabungan',inRange:'di rentang ini',rangeLow:'Terendah rentang',rangeHigh:'Tertinggi rentang',chartLoading:'Memuat rentang ini…',chartError:'Rentang itu belum bisa dimuat. Chart 30 hari tetap ditampilkan.',historySince:'Riwayat CoinGecko aset ini mulai {d}, jadi inilah semua yang tersedia — tidak ada yang diregangkan untuk mengisi rentang.',poolsCount:'Pool Solana',referenceGap:'vs pembanding'},
+es:{stocksTab:'Acciones',etfsTab:'ETF',searchAssets:'Buscar nombre o ticker',noResults:'Ningún activo coincide.',assetCol:'Activo',lightCol:'Luz',gapCol:'Brecha de pools',sortBy:'Ordenar por',range24h:'24H',range7d:'7D',range30d:'30D',range90d:'90D',range1y:'1A',rangeAll:'Todo',chartTitle:'Precio combinado del token',inRange:'en este rango',rangeLow:'Mínimo del rango',rangeHigh:'Máximo del rango',chartLoading:'Cargando este rango…',chartError:'No se pudo cargar ese rango. El gráfico de 30 días sigue aquí.',historySince:'El historial de CoinGecko para este activo empieza el {d}: esto es todo lo disponible, sin estirar nada.',poolsCount:'Pools de Solana',referenceGap:'vs. referencia'},
+pt:{stocksTab:'Ações',etfsTab:'ETFs',searchAssets:'Buscar nome ou ticker',noResults:'Nenhum ativo corresponde.',assetCol:'Ativo',lightCol:'Luz',gapCol:'Diferença das pools',sortBy:'Ordenar por',range24h:'24H',range7d:'7D',range30d:'30D',range90d:'90D',range1y:'1A',rangeAll:'Tudo',chartTitle:'Preço combinado do token',inRange:'neste período',rangeLow:'Mínima do período',rangeHigh:'Máxima do período',chartLoading:'Carregando este período…',chartError:'Não foi possível carregar esse período. O gráfico de 30 dias continua aqui.',historySince:'O histórico da CoinGecko deste ativo começa em {d}: é tudo o que existe, sem esticar nada.',poolsCount:'Pools da Solana',referenceGap:'vs. referência'},
+vi:{stocksTab:'Cổ phiếu',etfsTab:'ETF',searchAssets:'Tìm tên hoặc mã',noResults:'Không có tài sản nào khớp.',assetCol:'Tài sản',lightCol:'Đèn',gapCol:'Chênh lệch pool',sortBy:'Sắp xếp theo',range24h:'24G',range7d:'7N',range30d:'30N',range90d:'90N',range1y:'1 năm',rangeAll:'Tất cả',chartTitle:'Giá token gộp',inRange:'trong khoảng này',rangeLow:'Thấp nhất khoảng',rangeHigh:'Cao nhất khoảng',chartLoading:'Đang tải khoảng này…',chartError:'Không tải được khoảng đó. Biểu đồ 30 ngày vẫn ở đây.',historySince:'Lịch sử CoinGecko của tài sản này bắt đầu từ {d}: đây là toàn bộ dữ liệu có sẵn, không có gì bị kéo giãn.',poolsCount:'Pool Solana',referenceGap:'so với tham chiếu'}};
+for(const k of Object.keys(PASS6)) Object.assign(T[k],PASS6[k]);
+const LANGUAGES=[['en','English','EN','us'],['id','Bahasa Indonesia','ID','id'],['es','Español','ES','es'],['pt','Português','PT','br'],['vi','Tiếng Việt','VI','vn']];
+const CURRENCIES=[['USD','us'],['IDR','id'],['EUR','eu'],['GBP','gb'],['JPY','jp'],['BRL','br'],['VND','vn'],['SOL',null],['USDC',null]];
+const flagImg=f=>f?`<img class="flag" src="/flags/${f}.svg" alt="" width="22" height="15" decoding="async">`:'';
+const PASS8={
+en:{currency:'Currency',share:'Copy link to this asset',linkCopied:'Link copied ✓',spark7:'7 days',fxNote:'Rates by CoinGecko',swapUnits:'Swap currency and token amounts',check_liquidity_present:'At least {x} in the main pool',check_liquidity_deep_check:'At least {x} — deep',poolsShown:'{n} pools shown · {e} with at least {x} · {i} found for this token',amountHint:'Custom amount has no {b} cap. The slider is just a quick {a}–{b} control.'},
+id:{currency:'Mata uang',share:'Salin link aset ini',linkCopied:'Link disalin ✓',spark7:'7 hari',fxNote:'Kurs dari CoinGecko',swapUnits:'Tukar nominal mata uang dan token',check_liquidity_present:'Minimal {x} di pool utama',check_liquidity_deep_check:'Minimal {x} — dalam',poolsShown:'{n} pool ditampilkan · {e} minimal {x} · {i} ditemukan untuk token ini',amountHint:'Nominal custom tidak mentok {b}. Slider cuma alat cepat {a}–{b}.'},
+es:{currency:'Moneda',share:'Copiar enlace de este activo',linkCopied:'Enlace copiado ✓',spark7:'7 días',fxNote:'Tipos de cambio de CoinGecko',swapUnits:'Intercambiar moneda y tokens',check_liquidity_present:'Al menos {x} en el pool principal',check_liquidity_deep_check:'Al menos {x}: profundo',poolsShown:'{n} pools mostrados · {e} con al menos {x} · {i} encontrados para este token',amountHint:'La cantidad personalizada no tiene tope de {b}. El control es solo un atajo de {a}–{b}.'},
+pt:{currency:'Moeda',share:'Copiar link deste ativo',linkCopied:'Link copiado ✓',spark7:'7 dias',fxNote:'Câmbio da CoinGecko',swapUnits:'Trocar moeda e tokens',check_liquidity_present:'Pelo menos {x} na pool principal',check_liquidity_deep_check:'Pelo menos {x} — profunda',poolsShown:'{n} pools mostradas · {e} com pelo menos {x} · {i} encontradas para este token',amountHint:'O valor personalizado não tem teto de {b}. O controle é só um atalho de {a}–{b}.'},
+vi:{currency:'Tiền tệ',share:'Sao chép liên kết tài sản này',linkCopied:'Đã sao chép liên kết ✓',spark7:'7 ngày',fxNote:'Tỷ giá từ CoinGecko',swapUnits:'Đổi tiền tệ và token',check_liquidity_present:'Ít nhất {x} trong pool chính',check_liquidity_deep_check:'Ít nhất {x} — sâu',poolsShown:'{n} pool hiển thị · {e} có ít nhất {x} · {i} tìm thấy cho token này',amountHint:'Số tiền tùy chỉnh không bị chặn ở {b}. Thanh trượt chỉ là lối tắt {a}–{b}.'}};
+for(const k of Object.keys(PASS8)) Object.assign(T[k],PASS8[k]);
+const CHART_RANGES=['24h','7d','30d','90d','1y','all'];
+const LOCAL_LOGOS=new Set(['tsla','aapl','nvda','googl','amzn','mstr','spy','qqq','msft','meta','crcl','coin','gld']);
+
+const PASS7={
+en:{youPay:'You pay (estimate)',youGet:'You get (estimate)',swapUnits:'Swap USD and token amounts',mintSource:'xStocks Solana mint used for the CoinGecko pool data above. Check the full address before any swap — same-name tokens exist.',viewExplorer:'Solana explorer ↗',viewJupiter:'Jupiter ↗'},
+id:{youPay:'Kamu bayar (estimasi)',youGet:'Kamu dapat (estimasi)',swapUnits:'Tukar nominal USD dan token',mintSource:'Mint Solana xStocks yang dipakai untuk data pool CoinGecko di atas. Cek alamat lengkapnya sebelum swap — token bernama sama itu ada.',viewExplorer:'Explorer Solana ↗',viewJupiter:'Jupiter ↗'},
+es:{youPay:'Pagas (estimación)',youGet:'Recibes (estimación)',swapUnits:'Intercambiar USD y tokens',mintSource:'Mint de xStocks en Solana usado para los datos de pools de CoinGecko. Revisa la dirección completa antes de cambiar: existen tokens con el mismo nombre.',viewExplorer:'Explorador de Solana ↗',viewJupiter:'Jupiter ↗'},
+pt:{youPay:'Você paga (estimativa)',youGet:'Você recebe (estimativa)',swapUnits:'Trocar USD e tokens',mintSource:'Mint xStocks na Solana usado nos dados de pools da CoinGecko. Confira o endereço completo antes de trocar — existem tokens com o mesmo nome.',viewExplorer:'Explorador da Solana ↗',viewJupiter:'Jupiter ↗'},
+vi:{youPay:'Bạn trả (ước tính)',youGet:'Bạn nhận (ước tính)',swapUnits:'Đổi USD và token',mintSource:'Mint xStocks trên Solana dùng cho dữ liệu pool CoinGecko ở trên. Hãy kiểm tra toàn bộ địa chỉ trước khi hoán đổi — token trùng tên có tồn tại.',viewExplorer:'Trình khám phá Solana ↗',viewJupiter:'Jupiter ↗'}};
+for(const k of Object.keys(PASS7)) Object.assign(T[k],PASS7[k]);
+
+const PASS9={
+en:{jupiterNote:'Jupiter may split the order across several pools or route elsewhere, so its price can differ from any single pool above. Bell Weather shows no quote — check the price there before any swap.',actual:'now'},
+id:{jupiterNote:'Jupiter bisa membagi order ke beberapa pool atau lewat jalur lain, jadi harganya bisa beda dari pool mana pun di atas. Bell Weather tidak menampilkan quote — cek harga di sana sebelum swap.',actual:'sekarang'},
+es:{jupiterNote:'Jupiter puede dividir la orden entre varios pools o usar otra ruta, así que su precio puede diferir de cualquier pool de arriba. Bell Weather no muestra cotización: revisa el precio allí antes de cambiar.',actual:'ahora'},
+pt:{jupiterNote:'O Jupiter pode dividir a ordem entre várias pools ou usar outra rota, então o preço pode diferir de qualquer pool acima. O Bell Weather não mostra cotação — confira o preço lá antes de trocar.',actual:'agora'},
+vi:{jupiterNote:'Jupiter có thể chia lệnh qua nhiều pool hoặc đi tuyến khác, nên giá có thể khác bất kỳ pool nào ở trên. Bell Weather không hiện báo giá — hãy kiểm tra giá ở đó trước khi hoán đổi.',actual:'hiện tại'}};
+for(const k of Object.keys(PASS9)) Object.assign(T[k],PASS9[k]);
+const PASS10={
+en:{breadth:'Right now across {n} tokens',calmN:'calm',carefulN:'choppy',waitN:'better to wait',autoNote:'Refreshes itself every 2 minutes while this tab is open.'},
+id:{breadth:'Saat ini di {n} token',calmN:'tenang',carefulN:'bergejolak',waitN:'lebih baik tunggu',autoNote:'Memperbarui sendiri tiap 2 menit selama tab ini terbuka.'},
+es:{breadth:'Ahora mismo en {n} tokens',calmN:'en calma',carefulN:'agitados',waitN:'mejor esperar',autoNote:'Se actualiza solo cada 2 minutos mientras esta pestaña está abierta.'},
+pt:{breadth:'Agora em {n} tokens',calmN:'calmos',carefulN:'agitados',waitN:'melhor esperar',autoNote:'Atualiza sozinho a cada 2 minutos enquanto esta aba está aberta.'},
+vi:{breadth:'Hiện tại trên {n} token',calmN:'yên ổn',carefulN:'biến động',waitN:'nên chờ',autoNote:'Tự làm mới mỗi 2 phút khi tab này đang mở.'}};
+for(const k of Object.keys(PASS10)) Object.assign(T[k],PASS10[k]);
+
+const PASS11={
+en:{sessionBrief:'Today’s session briefing',sessionWindow:'Regular US session 09:30–{close} ET',nyNow:'New York {time}',sinceTitle:'Since your last check',sinceFirst:'First check saved. Come back in at least 4 hours and this card will show what changed.',sinceSoon:'Your saved check is under 4 hours old, so the baseline is being kept instead of calling small moves a daily change.',sinceMeta:'{ago} ago · {time}',defaultDaily:'No watchlist yet — showing TSLA, NVDA and SPY.',dailyLocal:'Saved only in this browser.',pinnedTitle:'Pinned until Calm',pinCalm:'◉ Pin until Calm',unpinCalm:'◉ Pinned — tap to remove',pinnedEmpty:'Pin an asset below and it will stay here until its light turns Calm.',pinNotPush:'A local reminder only — no push notifications. Open Bell Weather again to check.',pinReached:'Calm now ✓',pinWaiting:'Still {light}',lightCalm:'Calm',lightCareful:'Choppy',lightWait:'Wait'},
+id:{sessionBrief:'Briefing sesi hari ini',sessionWindow:'Sesi reguler AS 09:30–{close} ET',nyNow:'New York {time}',sinceTitle:'Sejak cek terakhirmu',sinceFirst:'Cek pertama tersimpan. Balik lagi minimal 4 jam lagi dan kartu ini menunjukkan yang berubah.',sinceSoon:'Cek tersimpanmu belum 4 jam, jadi patokannya dipertahankan dan gerakan kecil tidak disebut perubahan harian.',sinceMeta:'{ago} lalu · {time}',defaultDaily:'Belum ada pantauan — menampilkan TSLA, NVDA, dan SPY.',dailyLocal:'Tersimpan hanya di browser ini.',pinnedTitle:'Dipin sampai Tenang',pinCalm:'◉ Pin sampai Tenang',unpinCalm:'◉ Dipin — ketuk untuk lepas',pinnedEmpty:'Pin aset di bawah dan aset itu tetap di sini sampai lampunya Tenang.',pinNotPush:'Pengingat lokal saja — bukan notifikasi push. Buka Bell Weather lagi untuk mengecek.',pinReached:'Tenang sekarang ✓',pinWaiting:'Masih {light}',lightCalm:'Tenang',lightCareful:'Bergejolak',lightWait:'Tunggu'},
+es:{sessionBrief:'Resumen de la sesión de hoy',sessionWindow:'Sesión regular de EE. UU. 09:30–{close} ET',nyNow:'Nueva York {time}',sinceTitle:'Desde tu última visita',sinceFirst:'Primera visita guardada. Vuelve dentro de al menos 4 horas y esta tarjeta mostrará qué cambió.',sinceSoon:'Tu visita guardada tiene menos de 4 horas, así que se conserva la referencia en vez de llamar cambio diario a movimientos pequeños.',sinceMeta:'hace {ago} · {time}',defaultDaily:'Aún no hay favoritos: se muestran TSLA, NVDA y SPY.',dailyLocal:'Guardado solo en este navegador.',pinnedTitle:'Fijados hasta Calma',pinCalm:'◉ Fijar hasta Calma',unpinCalm:'◉ Fijado — toca para quitar',pinnedEmpty:'Fija un activo abajo y se quedará aquí hasta que su luz sea Calma.',pinNotPush:'Solo un recordatorio local, sin notificaciones push. Abre Bell Weather otra vez para comprobarlo.',pinReached:'Calma ahora ✓',pinWaiting:'Sigue en {light}',lightCalm:'Calma',lightCareful:'Agitado',lightWait:'Esperar'},
+pt:{sessionBrief:'Resumo da sessão de hoje',sessionWindow:'Sessão regular dos EUA 09:30–{close} ET',nyNow:'Nova York {time}',sinceTitle:'Desde a sua última visita',sinceFirst:'Primeira visita salva. Volte em pelo menos 4 horas e este cartão mostrará o que mudou.',sinceSoon:'A sua visita salva tem menos de 4 horas, por isso a referência é mantida em vez de chamar pequenos movimentos de mudança diária.',sinceMeta:'há {ago} · {time}',defaultDaily:'Ainda sem favoritos — mostrando TSLA, NVDA e SPY.',dailyLocal:'Salvo apenas neste navegador.',pinnedTitle:'Fixados até Calmo',pinCalm:'◉ Fixar até Calmo',unpinCalm:'◉ Fixado — toque para remover',pinnedEmpty:'Fixe um ativo abaixo e ele fica aqui até a luz ficar Calmo.',pinNotPush:'Apenas um lembrete local — sem notificações push. Abra o Bell Weather de novo para conferir.',pinReached:'Calmo agora ✓',pinWaiting:'Ainda {light}',lightCalm:'Calmo',lightCareful:'Agitado',lightWait:'Esperar'},
+vi:{sessionBrief:'Tóm tắt phiên hôm nay',sessionWindow:'Phiên Mỹ thường 09:30–{close} ET',nyNow:'New York {time}',sinceTitle:'Từ lần kiểm tra trước',sinceFirst:'Đã lưu lần kiểm tra đầu tiên. Quay lại sau ít nhất 4 giờ để thẻ này cho thấy điều gì đã đổi.',sinceSoon:'Lần kiểm tra đã lưu chưa đủ 4 giờ, nên mốc cũ được giữ thay vì gọi biến động nhỏ là thay đổi hằng ngày.',sinceMeta:'{ago} trước · {time}',defaultDaily:'Chưa có danh sách theo dõi — đang hiện TSLA, NVDA và SPY.',dailyLocal:'Chỉ lưu trong trình duyệt này.',pinnedTitle:'Ghim đến khi Yên ổn',pinCalm:'◉ Ghim đến khi Yên ổn',unpinCalm:'◉ Đã ghim — chạm để bỏ',pinnedEmpty:'Ghim một tài sản bên dưới và nó sẽ ở đây đến khi đèn chuyển Yên ổn.',pinNotPush:'Chỉ là nhắc cục bộ — không có thông báo đẩy. Hãy mở lại Bell Weather để kiểm tra.',pinReached:'Yên ổn lúc này ✓',pinWaiting:'Vẫn {light}',lightCalm:'Yên ổn',lightCareful:'Biến động',lightWait:'Chờ'}};
+for(const k of Object.keys(PASS11)) Object.assign(T[k],PASS11[k]);
 const LOCALES={en:'en-US',id:'id-ID',es:'es-419',pt:'pt-BR',vi:'vi-VN'};
-const urlLang=new URLSearchParams(location.search).get('lang');if(LOCALES[urlLang])localStorage.bellWeatherLang=urlLang;let filter='all',notice=null,lang=LOCALES[urlLang]?urlLang:(LOCALES[localStorage.bellWeatherLang]?localStorage.bellWeatherLang:'en'),data=null,selected='tsla',amount=100,chartRange='30',poolsExpanded=false;
-const $=s=>document.querySelector(s), money=(n,d=2)=>n==null?'—':(n<0?'-$':'$')+Math.abs(Number(n)).toLocaleString(LOCALES[lang],{minimumFractionDigits:d,maximumFractionDigits:d});
-const compact=n=>n==null?'—':'$'+Intl.NumberFormat(LOCALES[lang],{notation:'compact',maximumFractionDigits:1}).format(n);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const watchIds=()=>{try{const w=JSON.parse(store.get('bellWeatherWatch')||'[]');return Array.isArray(w)?w.filter(x=>typeof x==='string'):[]}catch{return []}};
+const pinIds=()=>{try{const w=JSON.parse(store.get('bellWeatherCalmPins')||'[]');return Array.isArray(w)?[...new Set(w.filter(x=>typeof x==='string'))]:[]}catch{return []}};
+let dailySession=null;
+function updateDailySession(fresh){
+ const at=Date.parse(fresh.generatedAt)||Date.now();
+ if(!dailySession){
+  let stored=null;try{stored=validDailySnapshot(JSON.parse(store.get('bellWeatherDailySnapshot')||'null'))}catch{}
+  const cmp=compareDailySnapshot(stored,fresh.assets,dailyAssetIds(watchIds(),fresh.assets),at);
+  dailySession={state:cmp.state,baseline:cmp.baseline,baselineSaved:cmp.state!=='tooSoon'};
+  // First visit seeds the baseline. A shown comparison advances it, while
+  // the old snapshot stays in memory so auto-refresh cannot erase the card.
+  if(cmp.state!=='tooSoon')store.set('bellWeatherDailySnapshot',JSON.stringify(makeDailySnapshot(fresh.assets,at)));
+  return;
+ }
+ if(dailySession.state==='tooSoon'){
+  const cmp=compareDailySnapshot(dailySession.baseline,fresh.assets,dailyAssetIds(watchIds(),fresh.assets),at);
+  if(cmp.state==='ready'){dailySession.state='ready';
+   store.set('bellWeatherDailySnapshot',JSON.stringify(makeDailySnapshot(fresh.assets,at)));}}
+}
+const urlQ=new URLSearchParams(location.search),urlLang=urlQ.get('lang');if(LOCALES[urlLang])store.set('bellWeatherLang',urlLang);
+let filter='all',notice=null,loadState='loading',lang=LOCALES[urlLang]?urlLang:(LOCALES[store.get('bellWeatherLang')]?store.get('bellWeatherLang'):'en'),data=null,selected=/^[a-z]{2,8}$/.test(urlQ.get('asset')||'')?urlQ.get('asset'):'tsla',currency=CURRENCIES.some(c=>c[0]===urlQ.get('currency'))?urlQ.get('currency'):(CURRENCIES.some(c=>c[0]===store.get('bellWeatherCurrency'))?store.get('bellWeatherCurrency'):'USD'),amount=100,chartRange='30d',poolsExpanded=false,query='',sortKey='liquidity',sortDir=-1,chartLoading=false,chartError=false,loadingNow=false;
+const chartCache=new Map();
+const $=s=>document.querySelector(s);
+// Every upstream field is USD and all scoring stays USD. money()/compact()
+// are the single display conversion point, using CoinGecko rates supplied
+// by our server; without a rate the display honestly falls back to USD.
+const cur=()=>(currency==='USD'||data?.fx?.rates?.[currency]>0)?currency:'USD';
+const rate=()=>cur()==='USD'?1:data.fx.rates[cur()];
+const money=(n,d=2)=>{if(n==null)return '—';const c=cur(),v=Number(n)*rate();
+ if(c==='SOL'||c==='USDC'){const dec=Math.abs(v)<1?6:Math.abs(v)<100?4:2;return v.toLocaleString(LOCALES[lang],{minimumFractionDigits:Math.min(d,dec),maximumFractionDigits:dec})+' '+c}
+ const zero=['IDR','JPY','VND'].includes(c);
+ return new Intl.NumberFormat(LOCALES[lang],{style:'currency',currency:c,currencyDisplay:'narrowSymbol',minimumFractionDigits:zero?0:d,maximumFractionDigits:zero?0:Math.max(d,2)}).format(v)};
+const compact=n=>{if(n==null)return '—';const c=cur(),v=Number(n)*rate();
+ if(c==='SOL'||c==='USDC')return Intl.NumberFormat(LOCALES[lang],{notation:'compact',maximumFractionDigits:1}).format(v)+' '+c;
+ return new Intl.NumberFormat(LOCALES[lang],{style:'currency',currency:c,currencyDisplay:'narrowSymbol',notation:'compact',maximumFractionDigits:1}).format(v)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=n=>(n>0?'+':'')+Number(n).toLocaleString(LOCALES[lang],{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
 const fill=(str,o)=>Object.entries(o).reduce((a,[k,v])=>a.replaceAll('{'+k+'}',v),str);
 function countdown(mins){if(mins==null)return '';const d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;return [d?d+'d':'',h?h+'h':'',(m||(!d&&!h))?m+'m':''].filter(Boolean).join(' ')}
-function text(){document.documentElement.lang=lang;document.title=T[lang].docTitle;document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=T[lang][e.dataset.t]);$('#lang').value=lang;$('#lang').setAttribute('aria-label',T[lang].language)}
+function text(){document.documentElement.lang=lang;document.title=T[lang].docTitle;document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=T[lang][e.dataset.t]);
+ $('#langCode').textContent=lang.toUpperCase();$('#langFlag').innerHTML=flagImg(LANGUAGES.find(x=>x[0]===lang)[3]);$('#lang').setAttribute('aria-label',T[lang].language+': '+LANGUAGES.find(x=>x[0]===lang)[1]);
+ $('#langMenu').setAttribute('aria-label',T[lang].language);
+ $('#langMenu').innerHTML=LANGUAGES.map(([code,name,short,flag])=>`<button type="button" class="lang-option ${code===lang?'on':''}" role="option" aria-selected="${code===lang}" data-lang="${code}" tabindex="-1"><span class="lang-check" aria-hidden="true">${code===lang?'✓':''}</span><span class="opt-name">${flagImg(flag)}${name}</span><small>${short}</small></button>`).join('');
+ const avail=CURRENCIES.filter(([c])=>c==='USD'||data?.fx?.rates?.[c]>0);
+ $('#curCode').textContent=cur();$('#curFlag').innerHTML=flagImg(CURRENCIES.find(c=>c[0]===cur())[1]);
+ $('#currency').setAttribute('aria-label',T[lang].currency+': '+cur());$('#curMenu').setAttribute('aria-label',T[lang].currency);
+ const curName=c=>c==='SOL'?'Solana':c==='USDC'?'USD Coin':(new Intl.DisplayNames([LOCALES[lang]],{type:'currency'}).of(c)||c);
+ $('#curMenu').innerHTML=avail.map(([c,flag])=>`<button type="button" class="lang-option ${c===cur()?'on':''}" role="option" aria-selected="${c===cur()}" data-cur="${c}" tabindex="-1"><span class="lang-check" aria-hidden="true">${c===cur()?'✓':''}</span><span class="opt-name">${flagImg(flag)||'<span class="cur-chip">'+(c==='SOL'?'◎':'$')+'</span>'}${esc(curName(c))}</span><small>${c}</small></button>`).join('')+(data?.fx?`<p class="fx-note">${T[lang].fxNote} · ${new Date(data.fx.fetchedAt).toLocaleTimeString(LOCALES[lang],{hour:'2-digit',minute:'2-digit'})}</p>`:'');
+ const q=$('#assetSearch');q.placeholder=T[lang].searchAssets;q.setAttribute('aria-label',T[lang].searchAssets)}
 const CHARTS=new Map();let chartSeq=0;
 function chartHTML(points,label,height=250){
  const pts=(points||[]).filter(p=>Number.isFinite(p[0])&&p[1]>0);
@@ -72,8 +164,9 @@ function chartHTML(points,label,height=250){
 function mountChart(el){
  const {points,label,height}=CHARTS.get(el.id);let idx=points.length-1,geom=null;
  const read=document.getElementById(el.id+'-read');
- const day=ts=>new Date(ts).toLocaleDateString(LOCALES[lang],{month:'short',day:'numeric'});
- const full=ts=>new Date(ts).toLocaleString(LOCALES[lang],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const spanDays=(points.at(-1)[0]-points[0][0])/864e5;
+ const day=ts=>spanDays<=2?new Date(ts).toLocaleTimeString(LOCALES[lang],{hour:'2-digit',minute:'2-digit'}):spanDays>400?new Date(ts).toLocaleDateString(LOCALES[lang],{month:'short',year:'numeric'}):new Date(ts).toLocaleDateString(LOCALES[lang],{month:'short',day:'numeric'});
+ const full=ts=>new Date(ts).toLocaleString(LOCALES[lang],{year:spanDays>120?'numeric':undefined,month:'short',day:'numeric',hour:spanDays>120?undefined:'2-digit',minute:spanDays>120?undefined:'2-digit'});
  function draw(){
   const w=Math.max(280,el.clientWidth||320),h=height,L=74,R=12,Tp=14,B=34;
   const vs=points.map(p=>p[1]);let min=Math.min(...vs),max=Math.max(...vs);
@@ -89,11 +182,12 @@ function mountChart(el){
    ${ticks.map(v=>`<line class="grid" x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${L-8}" y="${Y(v)+5}" text-anchor="end">${money(v)}</text>`).join('')}
    ${xticks.map((ts,i)=>`<text class="axis" x="${X(ts)}" y="${h-8}" text-anchor="${i===0?'start':i===nX-1?'end':'middle'}">${day(ts)}</text>`).join('')}
    <polygon class="area" points="${L},${h-B} ${line} ${w-R},${h-B}"/><polyline class="line" points="${line}"/>
-   <line class="cross" x1="${X(cts)}" x2="${X(cts)}" y1="${Tp}" y2="${h-B}"/><circle class="pt" cx="${X(cts)}" cy="${Y(cv)}" r="5.5"/></svg>
+   <line class="cross" x1="${X(cts)}" x2="${X(cts)}" y1="${Tp}" y2="${h-B}"/><line class="cross" x1="${L}" x2="${w-R}" y1="${Y(cv)}" y2="${Y(cv)}"/><circle class="pt" cx="${X(cts)}" cy="${Y(cv)}" r="5.5"/></svg>
    <span class="chart-tip"></span>`;
   const tip=el.querySelector('.chart-tip');
   tip.textContent=`${full(cts)} · ${money(cv)}`;
-  tip.style.left=Math.min(w-70,Math.max(70,X(cts)))+'px';tip.style.top=Y(cv)+'px';
+  tip.classList.add('on');const tw=tip.offsetWidth||150;
+  tip.style.left=Math.min(w-tw/2-4,Math.max(tw/2+4,X(cts)))+'px';tip.style.top=Math.max(44,Y(cv))+'px';
   tip.classList.toggle('on',el.dataset.active==='1');
   read.innerHTML=`<span>${full(cts)}</span><b>${money(cv)}</b><span>${T[lang].chartHint}</span>`;
   el.setAttribute('aria-label',`${label}. ${full(cts)}: ${money(cv)}`);
@@ -105,6 +199,7 @@ function mountChart(el){
  el.addEventListener('pointerdown',e=>{el.dataset.active='1';el.setPointerCapture?.(e.pointerId);pick(e.clientX)});
  el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||el.dataset.active==='1'){el.dataset.active='1';pick(e.clientX)}});
  el.addEventListener('pointerleave',()=>{el.dataset.active='';draw()});
+ el.addEventListener('pointercancel',()=>{el.dataset.active='';draw()});
  el.addEventListener('keydown',e=>{const step=e.shiftKey?10:1;let n=null;
   if(e.key==='ArrowLeft')n=idx-step;else if(e.key==='ArrowRight')n=idx+step;
   else if(e.key==='Home')n=0;else if(e.key==='End')n=points.length-1;
@@ -113,61 +208,102 @@ function mountChart(el){
  if(window.ResizeObserver){let last=el.clientWidth;new ResizeObserver(()=>{if(el.clientWidth&&Math.abs(el.clientWidth-last)>4){last=el.clientWidth;draw()}}).observe(el)}
 }
 function mountCharts(){document.querySelectorAll('.chart-box').forEach(mountChart)}
+function sparkHTML(vs){const p=(vs||[]).filter(v=>v>0);if(p.length<2)return '—';
+ const step=Math.max(1,Math.floor(p.length/40)),q=p.filter((_,i)=>i%step===0||i===p.length-1);
+ const min=Math.min(...q),max=Math.max(...q),span=(max-min)||1;
+ const pts=q.map((v,i)=>`${(i/(q.length-1)*86+2).toFixed(1)},${(26-(v-min)/span*22).toFixed(1)}`).join(' ');
+ return `<svg class="spark ${q.at(-1)>=q[0]?'up':'down'}" viewBox="0 0 90 30" width="90" height="30" aria-hidden="true"><polyline points="${pts}"/></svg>`}
+function syncUrl(){try{const u=new URL(location.href);u.search=new URLSearchParams({asset:selected,lang,currency:cur()});history.replaceState(null,'',u)}catch{}}
 function renderNotice(){
  const t=T[lang],box=$('#notice');if(!box)return;
- if(notice){box.innerHTML=`<div class="notice error" role="alert"><span>${esc(notice)}</span><button type="button" id="noticeRetry">${t.retry}</button></div>`;
+ if(notice){box.innerHTML=`<div class="notice error" role="alert"><span>${t.refreshFailed}</span><button type="button" id="noticeRetry">${t.retry}</button></div>`;
   $('#noticeRetry').onclick=()=>load();return}
  const stale=data&&(data.rateLimited||data.assets.some(a=>a.stale));
  box.innerHTML=stale?`<div class="notice"><span>${t.staleNotice}</span></div>`:'';
 }
 
-function render(){text();if(!data)return;renderNotice();const t=T[lang],m=data.market;
+function render(){text();if(!data){
+  if(loadState==='error'){$('#assets').innerHTML=`<div class="notice error" role="alert"><span>${T[lang].error}</span><button type="button" id="loadRetry">${T[lang].retry}</button></div>`;$('#loadRetry').onclick=()=>load()}
+  else $('#assets').innerHTML=`<div class="skeleton" role="status" aria-label="${T[lang].loading}">${'<i></i>'.repeat(6)}</div><p class="loading">${T[lang].loading}</p>`;
+  return}renderNotice();const t=T[lang],m=data.market;
  $('#market').className='pill '+(m.open?'open':'');$('#market').innerHTML=`<i></i>${m.open?t.open:t.closed} · NY ${m.newYorkTime}`;
  const ageMin=Math.max(0,Math.round((Date.now()-new Date(data.generatedAt))/60000));
  $('#updated').innerHTML=`<b>${ageMin<1?t.justNow:fill(t.minAgo,{n:ageMin})}</b> · ${new Date(data.generatedAt).toLocaleTimeString(LOCALES[lang],{hour:'2-digit',minute:'2-digit'})} · ${data.mode==='coingecko_analyst'?t.analyst:t.public}`;
- document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.filter===filter);b.onclick=()=>{filter=b.dataset.filter;render()}});
- const watchIds=JSON.parse(localStorage.bellWeatherWatch||'[]');const visible=filter==='watch'?data.assets.filter(a=>watchIds.includes(a.id)):data.assets;
- $('#assets').innerHTML=visible.length?visible.map(a=>{const s=a.summary;return `<button class="asset ${a.id===selected?'active':''}" data-id="${a.id}" style="--h:${a.hue}"><div class="ticker"><span class="avatar">${a.symbol.slice(0,2)}<img src="/logos/${esc(a.id)}.png" alt="" decoding="async" onerror="this.remove()"></span><span class="dot ${s?.verdict||'wait'}"></span></div><h3>${watchIds.includes(a.id)?'★ ':''}${a.name}</h3><small>${a.token} · ${t[a.type]}${a.stale?' · '+t.stale:''}</small><div class="price">${s?money(s.main.price):t.unavailable}</div><span class="change ${s?.main.change24h>=0?'up':'down'}">${s?.main.change24h!=null?pct(s.main.change24h)+' '+t.h24:''}</span></button>`}).join(''):`<p class="loading">${t.watchEmpty}</p>`;
- document.querySelectorAll('.asset').forEach(b=>b.onclick=()=>{selected=b.dataset.id;poolsExpanded=false;render();$('#detail').scrollIntoView({behavior:'smooth',block:'start'})});
- const a=data.assets.find(x=>x.id===selected),s=a.summary;if(!s){$('#glance').innerHTML='';$('#detail').innerHTML=`<p class="loading" role="status">${t.noPools}</p>`;return}
- const pts30=a.chart?.points||[],pts7=pts30.length?pts30.filter(p=>p[0]>=pts30.at(-1)[0]-7*864e5):[];
- const chartPts=chartRange==='7'&&pts7.length>1?pts7:pts30,chartChange=chartPts.length>1?(chartPts.at(-1)[1]-chartPts[0][1])/chartPts[0][1]*100:0;
- const watched=JSON.parse(localStorage.bellWeatherWatch||'[]'),isW=watched.includes(a.id),max=Math.max(...s.pools.map(p=>p.reserve));
+ {const vs=data.assets.map(a=>a.summary?.verdict).filter(Boolean),n=v=>vs.filter(x=>x===v).length;
+  const lightName=v=>t['light'+v[0].toUpperCase()+v.slice(1)];
+  const ids=dailyAssetIds(watchIds(),data.assets), usingDefault=!watchIds().some(id=>data.assets.some(a=>a.id===id));
+  const at=Date.parse(data.generatedAt)||Date.now();
+  const cmp=dailySession?.state==='ready'?compareDailySnapshot(dailySession.baseline,data.assets,ids,at):null;
+  const sinceBody=cmp?.rows.length?`<p class="daily-meta">${fill(t.sinceMeta,{ago:countdown(Math.round(cmp.elapsedMs/60000)),time:new Date(cmp.baseline.at).toLocaleString(LOCALES[lang],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})})}</p><ul class="daily-rows">${cmp.rows.map(r=>`<li><button type="button" class="daily-asset" data-daily-id="${r.id}"><b>${esc(r.asset.symbol)}</b><span><i class="dot ${r.before.verdict}"></i>${lightName(r.before.verdict)} ${r.before.points}/7 → <i class="dot ${r.now.verdict}"></i><strong>${lightName(r.now.verdict)} ${r.now.points}/7</strong></span><em class="${r.pricePct>=0?'up':'down'}">${pct(r.pricePct)}</em></button></li>`).join('')}</ul>`
+   :`<p>${dailySession?.state==='tooSoon'?t.sinceSoon:t.sinceFirst}</p><p class="daily-tickers">${ids.map(id=>esc(data.assets.find(a=>a.id===id)?.symbol||id.toUpperCase())).join(' · ')}</p>`;
+  const pins=pinIds().map(id=>data.assets.find(a=>a.id===id)).filter(a=>a?.summary);
+  $('#breadth').innerHTML=vs.length?`<div class="daily-grid">
+   <article class="daily-card session-card"><span class="kicker">${t.sessionBrief}</span><h2><i class="dot ${m.open?'calm':'careful'}"></i>${m.open?t.open:t.closed}</h2><p>${fill(t.nyNow,{time:m.newYorkTime})} · ${fill(t.sessionWindow,{close:m.closeTime})}</p>${m.nextEvent?`<p><b>${m.nextEvent.kind==='open'?t.opensIn:t.closesIn} ${countdown(m.nextEvent.inMinutes)}</b> · ${formatNewYorkEvent(m.nextEvent.at,LOCALES[lang])}</p>`:''}<div class="breadth-counts" aria-label="${esc(fill(t.breadth,{n:vs.length}))}"><span><i class="dot calm"></i>${n('calm')} ${t.calmN}</span><span><i class="dot careful"></i>${n('careful')} ${t.carefulN}</span><span><i class="dot wait"></i>${n('wait')} ${t.waitN}</span></div><small>${fill(t.breadth,{n:vs.length})} · ${t.autoNote}</small></article>
+   <article class="daily-card"><span class="kicker">${t.sinceTitle}</span>${sinceBody}${usingDefault?`<small>${t.defaultDaily}</small>`:''}<small>${t.dailyLocal}</small></article>
+   <article class="daily-card"><span class="kicker">${t.pinnedTitle}</span>${pins.length?`<ul class="daily-rows">${pins.map(a=>`<li><button type="button" class="daily-asset" data-daily-id="${a.id}"><b>${esc(a.symbol)}</b><span><i class="dot ${a.summary.verdict}"></i>${a.summary.verdict==='calm'?t.pinReached:fill(t.pinWaiting,{light:lightName(a.summary.verdict)})}</span><em>${a.summary.points}/7</em></button></li>`).join('')}</ul>`:`<p>${t.pinnedEmpty}</p>`}<small>${t.pinNotPush}</small></article>
+  </div>`:''}
+ document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.filter===filter);b.setAttribute('aria-pressed',b.dataset.filter===filter);b.onclick=()=>{filter=b.dataset.filter;render();document.querySelector(`[data-filter="${filter}"]`)?.focus()}});
+ const watchedNow=watchIds(), q=query.trim().toLocaleLowerCase(LOCALES[lang]);
+ const sortVal=(a,k)=>k==='price'?a.summary?.main.price:k==='change'?a.summary?.main.change24h:k==='score'?a.summary?.points:k==='gap'?a.summary?.spreadPct:a.summary?.totalReserve;
+ const visible=data.assets
+  .filter(a=>filter==='all'||(filter==='watch'?watchedNow.includes(a.id):a.type===filter))
+  .filter(a=>!q||`${a.name} ${a.symbol} ${a.token}`.toLocaleLowerCase(LOCALES[lang]).includes(q))
+  .sort((x,y)=>{const a=sortVal(x,sortKey),b=sortVal(y,sortKey);if(a==null)return 1;if(b==null)return -1;return (a-b)*sortDir});
+ const logo=a=>LOCAL_LOGOS.has(a.id)?`/logos/${a.id}.png`:(a.rwa?.image||'');
+ const sortHead=(k,label,cls='')=>`<button type="button" class="sort-head ${cls} ${sortKey===k?'on':''}" data-sort="${k}" aria-label="${esc(t.sortBy)}: ${esc(label)}">${label}<span aria-hidden="true">${sortKey===k?(sortDir<0?'↓':'↑'):'↕'}</span></button>`;
+ $('#assets').innerHTML=visible.length?`<div class="market-table"><div class="market-head"><span>${t.assetCol}</span>${sortHead('price',t.priceCol)}${sortHead('change',t.h24)}${sortHead('liquidity',t.liquidityCol,'hide-s')}${sortHead('gap',t.gapCol,'hide-s')}<span class="hide-m spark-head">${t.spark7}</span>${sortHead('score',t.lightCol)}</div>${visible.map(a=>{const s=a.summary,src=logo(a);return `<button type="button" class="asset ${a.id===selected?'active':''}" data-id="${a.id}" aria-pressed="${a.id===selected}" style="--h:${a.hue}"><span class="asset-id"><span class="avatar">${esc(a.symbol.slice(0,2))}${src?`<img src="${esc(src)}" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span><span class="asset-name"><b>${watchedNow.includes(a.id)?'★ ':''}${esc(a.name)}</b><small>${esc(a.token)} · ${t[a.type]}${a.stale?' · '+t.stale:''}</small></span></span><span class="m-num price">${s?money(s.main.price):'—'}</span><span class="m-num change ${s?.main.change24h>=0?'up':'down'}">${s?.main.change24h!=null?pct(s.main.change24h):'—'}</span><span class="m-num hide-s">${s?compact(s.totalReserve):'—'}</span><span class="m-num hide-s">${s?pct(s.spreadPct).replace('+',''):'—'}</span><span class="m-num hide-m">${sparkHTML(a.rwa?.sparkline7d)}</span><span class="m-num"><span class="score-chip ${s?.verdict||'wait'}"><i></i>${s?s.points+'/7':'—'}</span></span></button>`}).join('')}</div>`:`<p class="loading">${filter==='watch'&&!q?t.watchEmpty:t.noResults}</p>`;
+ document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=-1}render();document.querySelector(`[data-sort="${k}"]`)?.focus()});
+ document.querySelectorAll('.asset').forEach(b=>b.onclick=()=>{selected=b.dataset.id;poolsExpanded=false;chartError=false;render();syncUrl();$('#detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+ document.querySelectorAll('[data-daily-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.dailyId;poolsExpanded=false;chartError=false;render();syncUrl();$('#detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+ const a=data.assets.find(x=>x.id===selected)||data.assets[0];if(!a){$('#glance').innerHTML='';$('#detail').innerHTML=`<p class="loading" role="status">${t.noPools}</p>`;return}
+ selected=a.id;const s=a.summary;if(!s){$('#glance').innerHTML='';$('#detail').innerHTML=`<p class="loading" role="status">${t.noPools}</p>`;return}
+ const activeChart=chartRange==='30d'?a.chart:(chartCache.get(a.id+':'+chartRange)||a.chart);
+ const chartPts=activeChart?.points||[],chartChange=chartPts.length>1?(chartPts.at(-1)[1]-chartPts[0][1])/chartPts[0][1]*100:0;
+ const reqDays={'24h':1,'7d':7,'30d':30,'90d':90,'1y':365}[chartRange], chartSpan=chartPts.length>1?(chartPts.at(-1)[0]-chartPts[0][0])/864e5:0;
+ const shortHistory=chartPts.length>1&&(chartRange==='all'||(reqDays&&chartSpan<reqDays*.92));
+ const rangeLabel=r=>t['range'+r[0].toUpperCase()+r.slice(1)]||t[{ '24h':'range24h','7d':'range7d','30d':'range30d','90d':'range90d','1y':'range1y',all:'rangeAll'}[r]];
+ const watched=watchIds(),isW=watched.includes(a.id),max=Math.max(...s.pools.map(p=>p.reserve));
  const light=v=>`<span class="lights" aria-hidden="true">${['wait','careful','calm'].map(x=>`<i class="${x} ${x===v?'on':''}"></i>`).join('')}</span>`;
- $('#glance').innerHTML=`<div class="glance ${s.verdict}">${light(s.verdict)}<div class="glance-copy"><span class="kicker">${t.glance} · ${a.name} ${a.token}</span><b>${t[s.verdict]} ${s.points}/7</b><small>${t.glanceNote}</small></div><div class="glance-price"><span>${t.bestPool}</span><b>${money(s.bestPool.price)}</b><small>${fill(t.poolGap,{x:money(s.poolRangeUsd)})}</small></div><button type="button" class="watch" id="seeChecks">${t.seeChecks}</button></div>`;
- $('#seeChecks').onclick=()=>$('#detail').scrollIntoView({behavior:'smooth',block:'start'});
- $('#detail').innerHTML=`<div class="verdict"><div class="verdict-copy"><span class="kicker">${a.name} · ${a.token}</span><h2>${t[s.verdict]}</h2><p>${a.blurb[lang]}. ${s.reasons.map(r=>t.reasons[r]).join(' ')}</p><button class="watch ${isW?'on':''}" id="watch">${isW?t.watching:t.watch}</button>
+ $('#glance').innerHTML=`<div class="glance ${s.verdict}"><div class="glance-top">${light(s.verdict)}<div class="glance-copy"><span class="kicker">${esc(a.name)} · ${esc(a.token)} · ${t[a.type]}</span><b>${t[s.verdict]} <span class="glance-score">${s.points}/7</span></b><small>${t.glanceNote}</small></div><div class="glance-price"><span>${t.price}</span><b>${money(s.main.price)}</b><small class="${s.main.change24h>=0?'up-l':'down-l'}">${s.main.change24h!=null?pct(s.main.change24h)+' '+t.h24:''}</small></div><button type="button" class="watch" id="seeChecks">${t.seeChecks}</button></div><div class="stats-rail"><span><small>${t.bestPool}</small><b>${money(s.bestPool.price)}</b></span><span><small>${t.referenceGap}</small><b>${pct(s.deviationPct)}</b></span><span><small>${t.liquidityCol}</small><b>${compact(s.totalReserve)}</b></span><span><small>${t.gapCol}</small><b>${pct(s.spreadPct).replace('+','')}</b></span><span><small>${t.poolsCount}</small><b>${s.pools.length}</b></span><span><small>${t.market}</small><b>${m.open?t.open:t.closed}</b></span></div></div>`;
+ $('#seeChecks').onclick=()=>$('#detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ $('#detail').innerHTML=`<div class="verdict"><div class="verdict-copy"><span class="kicker">${a.name} · ${a.token}</span><h2>${t[s.verdict]}</h2><p>${a.blurb[lang]}. ${s.reasons.map(r=>t.reasons[r]).join(' ')}</p><button class="watch ${isW?'on':''}" id="watch">${isW?t.watching:t.watch}</button> <button type="button" class="watch ${pinIds().includes(a.id)?'on':''}" id="pinCalm" aria-pressed="${pinIds().includes(a.id)}">${pinIds().includes(a.id)?t.unpinCalm:t.pinCalm}</button> <button type="button" class="watch" id="shareAsset">↗ ${t.share}</button><span class="copy-status" id="shareStatus" aria-live="polite"></span>
  ${s.afterHours?`<p class="after"><b>${t.afterHoursTitle}:</b> ${fill(t.afterText,{p:pct(s.afterHours.premiumPct),x:money(s.afterHours.premiumUsd)})}</p>`:''}
  <p class="notquote">${t.notQuote}</p>
 </div>
- <div class="score"><strong>${s.points}<small>/7</small></strong><div class="meter"><i style="width:${s.points/7*100}%"></i></div><span>${t.score}</span>${m.open?'':`<span class="ceiling">${t.closedCeiling}</span>`}<h3>${t.rulesTitle}</h3><ul class="rules">${(s.checks||[]).map(c=>`<li class="${c.pass?'pass':'fail'}"><b>${c.pass?'✓':'✕'}</b> ${t['check_'+c.id]}</li>`).join('')}</ul></div></div>
+ <div class="score"><strong>${s.points}<small>/7</small></strong><div class="meter"><i style="width:${s.points/7*100}%"></i></div><span>${t.score}</span>${m.open?'':`<span class="ceiling">${t.closedCeiling}</span>`}<h3>${t.rulesTitle}</h3><ul class="rules">${(s.checks||[]).map(c=>`<li class="${c.pass?'pass':'fail'}"><b>${c.pass?'✓':'✕'}</b> ${fill(t['check_'+c.id]||'',{x:compact(c.id==='liquidity_present'?100000:500000)})} <small class="check-actual">(${t.actual}: ${c.id.startsWith('price')?pct(s.deviationPct):c.id.startsWith('liquidity')?compact(s.main.reserve):c.id.startsWith('pools')?pct(s.spreadPct).replace('+',''):(m.open?t.open:t.closed)})</small></li>`).join('')}</ul></div></div>
  <div class="ladder"><h3>${t.ladderTitle}</h3><div class="ladder-grid">
   <div class="rung main-rung"><span>${t.ladderMain}</span><b>${money(s.main.price)}</b><small>${esc(plainDexName(s.main.dex))} · ${t.ladderMainNote}</small></div>
   <div class="rung"><span>${t.ladderRef}</span><b>${money(s.referencePrice)}</b><small>${s.referenceKind==='coingecko_rwa_aggregate'?t.ladderRefRwa:t.ladderRefPool}</small></div>
   <div class="rung"><span>${t.ladderMiddle}</span><b>${a.venues?money(a.venues.medianPrice):'—'}</b><small>${a.venues?fill(t.ladderMiddleNote,{n:a.venues.venues}):t.ladderMiddleNone}</small></div>
   <div class="rung low-rung"><span>${t.ladderLow}</span><b>${money(s.bestPool.price)}</b><small>${esc(plainDexName(s.bestPool.dex))} · ${s.bestVsMainUsd>0.004?fill(t.cheaper,{x:money(s.bestVsMainUsd)}):t.samePool}. ${fill(t.poolGap,{x:money(s.poolRangeUsd)})}.</small></div></div>
- <p><a class="jup" target="_blank" rel="noopener noreferrer" href="https://jup.ag/swap?sell=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&buy=${a.mint}">${t.jupiter}</a><br><small>${t.jupiterNote}</small></p></div>
+ <p><a class="jup" target="_blank" rel="noopener noreferrer" href="https://jup.ag/swap?sell=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&buy=${encodeURIComponent(a.mint)}">${t.jupiter}</a><br><small>${t.jupiterNote}</small></p></div>
  <div class="checks">
   <div class="check"><span class="icon">◎</span><h3>${t.price}</h3><div class="big">${money(s.main.price)}</div><p><b>${pct(s.deviationPct)}</b> ${s.referenceKind==='coingecko_rwa_aggregate'?t.refRwa:t.refPool} (${money(s.referencePrice)}).</p>${a.rwa?.high24h&&a.rwa?.low24h?`<p>${t.tokenRange}: <b>${money(a.rwa.low24h)}–${money(a.rwa.high24h)}</b></p>`:''}</div>
   <div class="check"><span class="icon">≈</span><h3>${t.liquidity}</h3><div class="big">${compact(s.main.reserve)}</div><p>${compact(s.volume24h)} ${t.volume}.</p><p><b>${compact(s.totalReserve)}</b> · ${t.totalLiquidity}</p><p><b>${s.totalReserve?Math.round(s.main.reserve/s.totalReserve*100):0}%</b> ${t.mainShare}</p><p><b>${s.totalReserve?(s.volume24h/s.totalReserve).toLocaleString(LOCALES[lang],{maximumFractionDigits:2}):'—'}×</b> ${t.turnover}</p></div>
   <div class="check"><span class="icon">◷</span><h3>${t.market}</h3><div class="big">${m.open?t.open:t.closed}</div><p>${t.agreement}: <b>${pct(s.spreadPct).replace('+','')}</b> · NY ${m.newYorkTime}</p>${m.nextEvent?`<p class="countdown"><b>${m.nextEvent.kind==='open'?t.opensIn:t.closesIn} ${countdown(m.nextEvent.inMinutes)}</b><br><small>${formatNewYorkEvent(m.nextEvent.at,LOCALES[lang])}</small></p>`:''}</div></div>
  ${(a.chart||a.venues)?`<div class="depth">
-  ${a.chart?`<div class="tool"><div class="chart-head"><h3>${chartRange==='7'?t.chart7:t.chart30}</h3><div class="seg" role="group" aria-label="${t.chartRange}">${['7','30'].map(r=>`<button type="button" class="seg-btn ${chartRange===r?'on':''}" data-range="${r}" aria-pressed="${chartRange===r}">${r==='7'?t.days7:t.days30}</button>`).join('')}</div></div>${chartHTML(chartPts,chartRange==='7'?t.chart7:t.chart30,260)}<p><b>${pct(chartChange)}</b> ${chartRange==='7'?t.change7:t.change30} · ${t.range30}: <b>${money(a.chart.low30d)}–${money(a.chart.high30d)}</b></p><div class="range-static" role="img" aria-label="${t.low30} ${money(a.chart.low30d)}, ${t.today} ${money(a.chart.lastPrice)}, ${t.high30} ${money(a.chart.high30d)}"><div class="range-track"><span class="range-tick" style="left:${Math.min(100,Math.max(0,a.chart.rangePositionPct))}%"></span></div><div class="range-labels"><span>${t.low30}<b>${money(a.chart.low30d)}</b></span><span class="mid">${t.today} · ${Math.round(a.chart.rangePositionPct)}%<b>${money(a.chart.lastPrice)}</b></span><span class="end">${t.high30}<b>${money(a.chart.high30d)}</b></span></div></div><p><small>${t.rangeToday}</small></p></div>`:''}
+  ${a.chart?`<div class="tool chart-tool"><div class="chart-head"><div><h3>${t.chartTitle}</h3><p class="chart-sub"><b>${money(activeChart.lastPrice)}</b> <span class="${chartChange>=0?'up':'down'}">${pct(chartChange)}</span> ${t.inRange}</p></div><div class="seg" role="group" aria-label="${t.chartRange}">${CHART_RANGES.map(r=>`<button type="button" class="seg-btn ${chartRange===r?'on':''}" data-range="${r}" aria-pressed="${chartRange===r}" ${chartLoading?'disabled':''}>${chartLoading===r?'…':rangeLabel(r)}</button>`).join('')}</div></div>${chartLoading?`<p class="hint" role="status">${t.chartLoading}</p>`:''}${chartError?`<p class="hint bad" role="alert">${t.chartError}</p>`:''}${chartHTML(chartPts,t.chartTitle+' · '+rangeLabel(chartRange),280)}${shortHistory?`<p class="pool-note">${fill(t.historySince,{d:new Date(chartPts[0][0]).toLocaleDateString(LOCALES[lang],{year:'numeric',month:'short',day:'numeric'})})}</p>`:''}<div class="range-static" role="img" aria-label="${t.rangeLow} ${money(activeChart.low??activeChart.low30d)}, ${t.today} ${money(activeChart.lastPrice)}, ${t.rangeHigh} ${money(activeChart.high??activeChart.high30d)}"><div class="range-track"><span class="range-tick" style="left:${Math.min(100,Math.max(0,activeChart.rangePositionPct))}%"></span></div><div class="range-labels"><span>${t.rangeLow}<b>${money(activeChart.low??activeChart.low30d)}</b></span><span class="mid">${t.today} · ${Math.round(activeChart.rangePositionPct)}%<b>${money(activeChart.lastPrice)}</b></span><span class="end">${t.rangeHigh}<b>${money(activeChart.high??activeChart.high30d)}</b></span></div></div></div>`:''}
   ${a.venues?`<div class="tool"><h3>${t.venuesTitle}</h3><div class="big">${money(a.venues.medianPrice)}</div><p>${t.venuesMedian.replace('{n}',a.venues.venues)}.</p><p><b>${pct(a.venues.mainVsMedianPct)}</b> ${t.vsMedian}.</p><p><small>${t.venuesNote} ${t.aggVsMedian}</small></p></div>`:''}
  </div>`:''}
- <div class="tools"><div class="tool"><h3>${t.amount}</h3><div class="amount" id="amountValue">${money(amount,0)}</div><div class="presets">${[100,500,1000,5000,25000,100000].map(v=>`<button type="button" class="preset ${amount===v?'on':''}" data-v="${v}" aria-pressed="${amount===v}">$${v.toLocaleString(LOCALES[lang])}</button>`).join('')}</div><input id="amount" type="range" min="0" max="1000" step="1" aria-label="${t.amountLabel}"><div class="scale-labels"><span>$10</span><span>$${(1000).toLocaleString(LOCALES[lang])}</span><span>$${(100000).toLocaleString(LOCALES[lang])}</span></div><div class="amount-row"><label class="custom-wrap">${t.customAmount}<input id="amountNumber" class="custom-amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amountHint" value="${amount.toLocaleString(LOCALES[lang])}"></label></div><p class="hint" id="amountHint" aria-live="polite">${t.amountHint}</p><div class="pressure-bar" aria-hidden="true"><i id="pressureBar"></i></div><p aria-live="polite"><span class="impact" id="impactBadge"></span><br><b id="pressureValue"></b> ${t.pressure}.<br><span id="approxTokens"></span><br><small>${t.pressureNote}</small></p><p class="pool-warning" id="poolWarning" role="alert" hidden></p><p class="mint"><b>${t.mint}</b><br>${a.mint}</p><p class="hint mint-note">${t.mintNote}</p><button type="button" class="watch" id="copyMint">${t.copyMint}</button><span class="copy-status" id="copyStatus" aria-live="polite"></span></div>
- <div class="tool"><h3>${t.pools}</h3><div class="best"><span>${t.bestPool}</span><div class="big">${money(s.bestPool.price)}</div><p><b>${esc(s.bestPool.name)}</b> · ${esc(plainDexName(s.bestPool.dex))} · ${compact(s.bestPool.reserve)}<br>${s.bestVsMainUsd>0.004?fill(t.cheaper,{x:money(s.bestVsMainUsd)}):t.samePool}.<br>${fill(t.poolGap,{x:money(s.poolRangeUsd)})}.</p></div><p><small>${fill(t.poolsShown,{n:s.pools.length,e:s.poolsEligible,i:s.poolsIndexed})}</small></p>${s.pools.length===1?`<p class="pool-note">${t.onePool}</p>`:''}<div class="pool-list"><div class="pool-head" aria-hidden="true"><span>${t.poolCol}</span><span>${t.priceCol}</span><span>${t.liquidityCol}</span><span>${t.volumeCol}</span><span></span></div>${s.pools.map((p,i)=>{const url=geckoTerminalPoolUrl(p.address),inner=`<span class="pool-main"><span class="pool-name">${esc(p.name)}</span>${p.address===s.main.address?`<span class="badge">${t.mainBadge}</span>`:''}${p.address===s.bestPool.address&&p.address!==s.main.address?`<span class="badge low">${t.lowestBadge}</span>`:''}<small>${esc(plainDexName(p.dex))}</small><span class="bar" aria-hidden="true"><i style="width:${p.reserve/max*100}%"></i></span></span><span class="pool-stat"><small>${t.priceCol}</small><b>${money(p.price)}</b><small>${p.address===s.main.address?'—':pct((p.price-s.main.price)/s.main.price*100)+' '+t.vsMain}</small></span><span class="pool-stat"><small>${t.liquidityCol}</small><b>${compact(p.reserve)}</b></span><span class="pool-stat"><small>${t.volumeCol}</small><b>${compact(p.volume24h)}</b></span><span class="pool-go" aria-hidden="true">↗</span>`;return url?`<a class="pool-row ${i>=5&&!poolsExpanded?'pool-extra':''}" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t.viewPool)}: ${esc(p.name)}">${inner}</a>`:`<div class="pool-row ${i>=5&&!poolsExpanded?'pool-extra':''}">${inner}</div>`}).join('')}</div>${s.pools.length>5?`<button type="button" class="watch pools-toggle" id="poolsToggle" aria-expanded="${poolsExpanded}">${poolsExpanded?t.showFewerPools:fill(t.showAllPools,{n:s.pools.length})}</button>`:''}</div></div>`;
+ <div class="tools"><div class="tool"><h3>${t.amount}</h3><div class="amount" id="amountValue">${money(amount,0)}</div><div class="presets">${[100,500,1000,5000,25000,100000].map(v=>`<button type="button" class="preset ${amount===v?'on':''}" data-v="${v}" aria-pressed="${amount===v}">${compact(v)}</button>`).join('')}</div><input id="amount" type="range" min="0" max="1000" step="1" aria-label="${t.amountLabel}"><div class="scale-labels"><span>${compact(10)}</span><span>${compact(1000)}</span><span>${compact(100000)}</span></div><div class="swap-box"><label class="swap-field"><span>${t.youPay}</span><span class="swap-input"><input id="amountNumber" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amountHint" value="${(amount*rate()).toLocaleString(LOCALES[lang],{maximumFractionDigits:8})}"><b>${cur()}</b></span></label><button type="button" class="swap-units" id="swapUnits" aria-label="${t.swapUnits}" title="${t.swapUnits}">⇅</button><label class="swap-field"><span>${t.youGet}</span><span class="swap-input"><input id="tokenNumber" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amountHint"><b>${esc(a.token)}</b></span></label></div><p class="hint" id="amountHint" aria-live="polite">${t.amountHint}</p><div class="pressure-bar" aria-hidden="true"><i id="pressureBar"></i></div><p aria-live="polite"><span class="impact" id="impactBadge"></span><br><b id="pressureValue"></b> ${t.pressure}.<br><span id="approxTokens"></span><br><small>${t.pressureNote}</small></p><p class="pool-warning" id="poolWarning" role="alert" hidden></p><p class="mint"><b>${t.mint}</b><br>${a.mint}</p><p class="hint mint-note">${t.mintNote} ${t.mintSource}</p><div class="mint-actions"><button type="button" class="watch" id="copyMint">${t.copyMint}</button><a class="watch link-btn" target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/${encodeURIComponent(a.mint)}">${t.viewExplorer}</a><a class="watch link-btn" target="_blank" rel="noopener noreferrer" href="https://jup.ag/swap?sell=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&buy=${encodeURIComponent(a.mint)}">${t.viewJupiter}</a></div><span class="copy-status" id="copyStatus" aria-live="polite"></span></div>
+ <div class="tool"><h3>${t.pools}</h3><div class="best"><span>${t.bestPool}</span><div class="big">${money(s.bestPool.price)}</div><p><b>${esc(s.bestPool.name)}</b> · ${esc(plainDexName(s.bestPool.dex))} · ${compact(s.bestPool.reserve)}<br>${s.bestVsMainUsd>0.004?fill(t.cheaper,{x:money(s.bestVsMainUsd)}):t.samePool}.<br>${fill(t.poolGap,{x:money(s.poolRangeUsd)})}.</p></div><p><small>${fill(t.poolsShown,{n:s.pools.length,e:s.poolsEligible,i:s.poolsIndexed,x:compact(1000)})}</small></p>${s.pools.length===1?`<p class="pool-note">${t.onePool}</p>`:''}<div class="pool-list"><div class="pool-head" aria-hidden="true"><span>${t.poolCol}</span><span>${t.priceCol}</span><span>${t.liquidityCol}</span><span>${t.volumeCol}</span><span></span></div>${s.pools.map((p,i)=>{const url=geckoTerminalPoolUrl(p.address),inner=`<span class="pool-main"><span class="pool-name">${esc(p.name)}</span>${p.address===s.main.address?`<span class="badge">${t.mainBadge}</span>`:''}${p.address===s.bestPool.address&&p.address!==s.main.address?`<span class="badge low">${t.lowestBadge}</span>`:''}<small>${esc(plainDexName(p.dex))}</small><span class="bar" aria-hidden="true"><i style="width:${p.reserve/max*100}%"></i></span></span><span class="pool-stat"><small>${t.priceCol}</small><b>${money(p.price)}</b><small>${p.address===s.main.address?'—':pct((p.price-s.main.price)/s.main.price*100)+' '+t.vsMain}</small></span><span class="pool-stat"><small>${t.liquidityCol}</small><b>${compact(p.reserve)}</b></span><span class="pool-stat"><small>${t.volumeCol}</small><b>${compact(p.volume24h)}</b></span><span class="pool-go" aria-hidden="true">↗</span>`;return url?`<a class="pool-row ${i>=5&&!poolsExpanded?'pool-extra':''}" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t.viewPool)}: ${esc(p.name)}">${inner}</a>`:`<div class="pool-row ${i>=5&&!poolsExpanded?'pool-extra':''}">${inner}</div>`}).join('')}</div>${s.pools.length>5?`<button type="button" class="watch pools-toggle" id="poolsToggle" aria-expanded="${poolsExpanded}">${poolsExpanded?t.showFewerPools:fill(t.showAllPools,{n:s.pools.length})}</button>`:''}</div></div>`;
  mountCharts();
- document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{chartRange=b.dataset.range;const y=scrollY;render();scrollTo(0,y)});
+ document.querySelectorAll('[data-range]').forEach(b=>b.onclick=async()=>{const r=b.dataset.range,y=scrollY;chartError=false;
+  if(r==='30d'||chartCache.has(a.id+':'+r)){chartRange=r;render();scrollTo(0,y);document.querySelector(`[data-range="${r}"]`)?.focus();return}
+  chartLoading=r;render();scrollTo(0,y);
+  try{const res=await fetch(`/api/chart?asset=${encodeURIComponent(a.id)}&range=${encodeURIComponent(r)}`);if(!res.ok)throw new Error(res.status);
+   const d=await res.json();if(!(d.chart?.points?.length>=8))throw new Error('sparse');chartCache.set(a.id+':'+r,d.chart);chartRange=r}
+  catch{chartError=true}
+  chartLoading=false;render();scrollTo(0,y);document.querySelector(`[data-range="${r}"]`)?.focus()});
  const pt=$('#poolsToggle');if(pt)pt.onclick=()=>{poolsExpanded=!poolsExpanded;const y=scrollY;render();scrollTo(0,y)};
- const slider=$('#amount'),number=$('#amountNumber');
+ const slider=$('#amount'),number=$('#amountNumber'),tokenNumber=$('#tokenNumber');
  const fromSlider=v=>{const raw=10*Math.pow(10000,v/1000),mag=Math.pow(10,Math.floor(Math.log10(raw))-1);return Math.max(10,Math.min(100000,Math.round(raw/mag)*mag))};
  const toSlider=v=>Math.round(Math.log(v/10)/Math.log(10000)*1000);
- const fmtAmount=v=>'$'+v.toLocaleString(LOCALES[lang],{maximumFractionDigits:v<1?8:2});
- const setAmount=(v,keepInput=false)=>{const parsed=typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=Number.MAX_SAFE_INTEGER?v:null;if(parsed==null)return;amount=parsed;
+ const fmtAmount=v=>money(v,v<1?8:2);
+ const setAmount=(v,keepInput=false,keepToken=false)=>{const parsed=typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=Number.MAX_SAFE_INTEGER?v:null;if(parsed==null)return;amount=parsed;
   $('#amountValue').textContent=fmtAmount(amount);
-  if(!keepInput)number.value=amount.toLocaleString(LOCALES[lang],{maximumFractionDigits:8});
-  const hint=$('#amountHint');hint.textContent=amount>100000?t.sliderAbove:amount<10?t.sliderBelow:t.amountHint;hint.classList.remove('bad');hint.classList.toggle('outside',amount>100000||amount<10);
+  if(!keepInput)number.value=(amount*rate()).toLocaleString(LOCALES[lang],{maximumFractionDigits:8});
+  const hint=$('#amountHint');hint.textContent=amount>100000?t.sliderAbove:amount<10?t.sliderBelow:fill(t.amountHint,{a:compact(10),b:compact(100000)});hint.classList.remove('bad');hint.classList.toggle('outside',amount>100000||amount<10);
   number.removeAttribute('aria-invalid');
   slider.value=toSlider(Math.max(10,Math.min(100000,amount)));slider.setAttribute('aria-valuetext',fmtAmount(Math.max(10,Math.min(100000,amount))));slider.classList.toggle('outside',amount>100000||amount<10);
   const pr=amount/(s.main.reserve/2+amount)*100;
@@ -176,35 +312,85 @@ function render(){text();if(!data)return;renderNotice();const t=T[lang],m=data.m
   const ib=$('#impactBadge');ib.textContent=pr<.5?t.impactLow:pr<=2?t.impactModerate:t.impactHigh;ib.className='impact '+(pr<.5?'low':pr<=2?'moderate':'high');
   const n=amount/s.main.price;
   $('#approxTokens').textContent=fill(t.approxTokens,{n:n.toLocaleString(LOCALES[lang],{maximumFractionDigits:n<1?8:2})});
+  if(!keepToken)tokenNumber.value=n.toLocaleString(LOCALES[lang],{maximumFractionDigits:n<1?8:6});
+  tokenNumber.removeAttribute('aria-invalid');
   const warn=$('#poolWarning');warn.hidden=amount<s.main.reserve/2;warn.textContent=warn.hidden?'':t.poolTooSmall;
   document.querySelectorAll('.preset').forEach(b=>{const on=Number(b.dataset.v)===amount;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
  slider.oninput=e=>setAmount(fromSlider(Number(e.target.value)));
- number.oninput=e=>{const v=parseCustomAmount(e.target.value,LOCALES[lang]);
+ number.oninput=e=>{const raw=parseCustomAmount(e.target.value,LOCALES[lang]),v=raw==null?null:raw/rate();
   if(v==null){e.target.setAttribute('aria-invalid','true');
    const hint=$('#amountHint');hint.textContent=t.amountError;hint.classList.add('bad');hint.classList.remove('outside');return}
   setAmount(v,true)};
- number.onchange=()=>{const v=parseCustomAmount(number.value,LOCALES[lang]);if(v!=null)setAmount(v)};
+ number.onchange=()=>{const raw=parseCustomAmount(number.value,LOCALES[lang]);setAmount(raw==null?amount:raw/rate())};
+ tokenNumber.oninput=e=>{const n=parseCustomAmount(e.target.value,LOCALES[lang]),v=n==null?null:n*s.main.price;
+  if(v==null||!Number.isFinite(v)||v>Number.MAX_SAFE_INTEGER){e.target.setAttribute('aria-invalid','true');
+   const hint=$('#amountHint');hint.textContent=t.amountError;hint.classList.add('bad');return}
+  setAmount(v,false,true)};
+ tokenNumber.onchange=()=>setAmount(amount);
+ $('#swapUnits').onclick=()=>{const f=document.activeElement===tokenNumber?number:tokenNumber;f.focus();f.select()};
  document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>setAmount(Number(b.dataset.v)));
  setAmount(amount);
  $('#copyMint').onclick=async e=>{const btn=e.currentTarget,st=$('#copyStatus');let ok=false;
   try{await navigator.clipboard.writeText(a.mint);ok=true}catch{try{const i=document.createElement('textarea');i.value=a.mint;i.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(i);i.focus();i.select();i.setSelectionRange(0,a.mint.length);ok=document.execCommand('copy');i.remove()}catch{}}
   btn.textContent=ok?t.copied:t.copyMint;st.textContent=ok?t.copied:t.copyFailed;
   setTimeout(()=>{if(btn.isConnected){btn.textContent=t.copyMint;st.textContent=''}},2200)};
- $('#watch').onclick=()=>{let w=JSON.parse(localStorage.bellWeatherWatch||'[]');w=isW?w.filter(x=>x!==a.id):[...w,a.id];localStorage.bellWeatherWatch=JSON.stringify(w);const y=scrollY;render();scrollTo(0,y)};
+ $('#shareAsset').onclick=async()=>{const u=new URL(location.href);u.search=new URLSearchParams({asset:a.id,lang,currency:cur()});history.replaceState(null,'',u);
+  try{await navigator.clipboard.writeText(u.href);$('#shareStatus').textContent=t.linkCopied}catch{$('#shareStatus').textContent=u.href}};
+ $('#watch').onclick=()=>{let w=watchIds();w=isW?w.filter(x=>x!==a.id):[...new Set([...w,a.id])];store.set('bellWeatherWatch',JSON.stringify(w));const y=scrollY;render();scrollTo(0,y);$('#watch')?.focus()};
+ $('#pinCalm').onclick=()=>{let w=pinIds();w=w.includes(a.id)?w.filter(x=>x!==a.id):[...w,a.id];store.set('bellWeatherCalmPins',JSON.stringify(w));const y=scrollY;render();scrollTo(0,y);$('#pinCalm')?.focus()};
 }
-async function load(){
+async function load(){if(loadingNow)return;loadingNow=true;
  const btn=$('#refresh'),y=scrollY,had=!!data;
  btn.disabled=true;btn.textContent=T[lang].refreshing;
- if(!had)$('#assets').innerHTML=`<div class="skeleton" aria-label="${T[lang].loading}">${'<i></i>'.repeat(8)}</div><p class="loading">${T[lang].loading}</p>`;
+ if(!had){loadState='loading';render()}
  try{
   const r=await fetch('/api/assets');if(!r.ok)throw new Error(r.status);
   const fresh=await r.json();if(!Array.isArray(fresh.assets))throw new Error('bad data');
-  data=fresh;notice=null;render();
+  updateDailySession(fresh);data=fresh;notice=null;loadState='ready';render();
   if(had)requestAnimationFrame(()=>scrollTo(0,y));
  }catch{
-  if(had){notice=T[lang].refreshFailed;renderNotice();requestAnimationFrame(()=>scrollTo(0,y))}
-  else{$('#assets').innerHTML=`<div class="notice error" role="alert"><span>${T[lang].error}</span><button type="button" id="loadRetry">${T[lang].retry}</button></div>`;
-   $('#loadRetry').onclick=()=>load()}
- }finally{btn.disabled=false;btn.textContent=T[lang].refresh}
+  if(had){notice='refresh';renderNotice();requestAnimationFrame(()=>scrollTo(0,y))}
+  else{loadState='error';render()}
+ }finally{loadingNow=false;btn.disabled=false;btn.textContent=T[lang].refresh}
 }
-$('#lang').onchange=e=>{lang=e.target.value;localStorage.bellWeatherLang=lang;const y=scrollY;render();scrollTo(0,y)};$('#refresh').onclick=()=>load();text();load();
+// Language menu: full names, checkmark, keyboard, escape, outside click.
+// Deliberately not a native <select> (phones render that as a giant sheet
+// of bare codes). Flags are small local SVGs, as on major market sites.
+const langBtn=$('#lang'),langMenu=$('#langMenu');
+function closeLang(focus=false){langMenu.hidden=true;langBtn.setAttribute('aria-expanded','false');if(focus)langBtn.focus()}
+function openLang(){text();if(typeof closeCur==='function')closeCur();langMenu.hidden=false;langBtn.setAttribute('aria-expanded','true');
+ langMenu.querySelectorAll('.lang-option').forEach(o=>o.onclick=()=>chooseLang(o.dataset.lang));
+ (langMenu.querySelector('.on')||langMenu.firstElementChild)?.focus()}
+function chooseLang(code){lang=code;store.set('bellWeatherLang',lang);const y=scrollY;closeLang();render();scrollTo(0,y);langBtn.focus()}
+langBtn.onclick=()=>langMenu.hidden?openLang():closeLang();
+langBtn.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openLang()}};
+langMenu.onkeydown=e=>{const opts=[...langMenu.querySelectorAll('.lang-option')],i=opts.indexOf(document.activeElement);
+ if(e.key==='Escape'){e.preventDefault();closeLang(true)}
+ else if(e.key==='Tab'){closeLang()}
+ else if(e.key==='ArrowDown'){e.preventDefault();opts[(i+1)%opts.length].focus()}
+ else if(e.key==='ArrowUp'){e.preventDefault();opts[(i-1+opts.length)%opts.length].focus()}
+ else if(e.key==='Home'){e.preventDefault();opts[0].focus()}
+ else if(e.key==='End'){e.preventDefault();opts.at(-1).focus()}
+ else if(e.key.length===1){const hit=opts.find(o=>o.textContent.trim().toLocaleLowerCase().includes(e.key.toLocaleLowerCase()));hit?.focus()}};
+const curBtn=$('#currency'),curMenu=$('#curMenu');
+function closeCur(focus=false){curMenu.hidden=true;curBtn.setAttribute('aria-expanded','false');if(focus)curBtn.focus()}
+function openCur(){text();closeLang();curMenu.hidden=false;curBtn.setAttribute('aria-expanded','true');
+ curMenu.querySelectorAll('.lang-option').forEach(o=>o.onclick=()=>{currency=o.dataset.cur;store.set('bellWeatherCurrency',currency);const y=scrollY;closeCur();render();scrollTo(0,y);curBtn.focus()});
+ (curMenu.querySelector('.on')||curMenu.querySelector('.lang-option'))?.focus()}
+curBtn.onclick=()=>curMenu.hidden?openCur():closeCur();
+curBtn.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openCur()}};
+curMenu.onkeydown=e=>{const opts=[...curMenu.querySelectorAll('.lang-option')],i=opts.indexOf(document.activeElement);
+ if(e.key==='Escape'){e.preventDefault();closeCur(true)}
+ else if(e.key==='Tab'){closeCur()}
+ else if(e.key==='ArrowDown'){e.preventDefault();opts[(i+1)%opts.length].focus()}
+ else if(e.key==='ArrowUp'){e.preventDefault();opts[(i-1+opts.length)%opts.length].focus()}
+ else if(e.key==='Home'){e.preventDefault();opts[0].focus()}
+ else if(e.key==='End'){e.preventDefault();opts.at(-1).focus()}};
+document.addEventListener('pointerdown',e=>{if(!langMenu.hidden&&!langBtn.parentElement.contains(e.target))closeLang();if(!curMenu.hidden&&!curBtn.parentElement.contains(e.target))closeCur()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!langMenu.hidden)closeLang(true);if(!curMenu.hidden)closeCur(true)}});
+$('#assetSearch').oninput=e=>{query=e.target.value;if(data){const v=e.target.value;render();const q=$('#assetSearch');q.value=v;q.focus()}};
+$('#refresh').onclick=()=>load();text();load();
+// Daily-check product: keep an open tab honest without hammering the API.
+// The server caches two minutes; hidden tabs do nothing.
+setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)load()},120000);
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){e.preventDefault();$('#assetSearch').focus()}});
