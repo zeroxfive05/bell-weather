@@ -1,7 +1,7 @@
 /* Inter variable (OFL 1.1, fonts/OFL.txt), self-hosted Google Fonts v21 subsets. */
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/inter-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/inter-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-/* Bell Weather — consumer first: one answer, big numbers, proof below.
+/* TickerOwl — consumer first: one answer, big numbers, proof below.
    Patterns borrowed in spirit only (plain hierarchy, list rows, tabular
    numbers, scrub-able charts); no other product's brand, colours or assets. */
 :root{--ink:#17211b;--muted:#5b665f;--paper:#f6f3ea;--card:#fffdf7;--line:#ded9ca;--green:#176b4d;--lime:#d9ef8f;--amber:#a86608;--red:#a83a2c;--soft:#ece7d9}
@@ -291,7 +291,7 @@ a.pool-row:hover{background:#f1eddf}
  .pool-stat b{margin-left:auto;text-align:right}
 }
 
-/* Craft pass: exchange-grade patterns in Bell Weather's own identity —
+/* Craft pass: exchange-grade patterns in TickerOwl's own identity —
    price header + stats rail, sortable market table, timeframe toolbar,
    two-field swap estimate, compact language menu. No other brand's
    colours, logos, assets or copy. */
@@ -542,7 +542,7 @@ body[data-view=asset] #glance{margin-top:16px}
 }
 
 /* Learn/method page, per-asset FAQ, other-token cards, column footer.
-   Same charcoal surfaces; content is Bell Weather's own rules and readings. */
+   Same charcoal surfaces; content is TickerOwl's own rules and readings. */
 body[data-view=today] #method,body[data-view=market] #method,body[data-view=asset] #method,body[data-view=asset] #learn,body[data-view=watch] #method{display:none}
 body[data-view=learn] #hero,body[data-view=learn] #breadth,body[data-view=learn] #glance,body[data-view=learn] #wallet,body[data-view=learn] #marketSection,body[data-view=learn] #detail{display:none}
 .learn-head{margin:22px 0 16px}.learn-head h2{font-size:34px;letter-spacing:-1.2px;margin:0 0 6px}
@@ -682,14 +682,14 @@ h1{letter-spacing:-.035em}
 .chip-logo{width:22px;height:22px;border-radius:7px;object-fit:contain;background:#fff;
  box-shadow:0 0 0 1px #ffffff26}
 .asset-id,.other-id{display:flex;align-items:center;gap:11px;min-width:0}
-@media(max-width:640px){.asset .avatar{width:34px;height:34px;border-radius:10px}}
+@media(max-width:640px){.asset .avatar{width:34px;height:34px}}
 /* Header currency menu is wide; anchor it to the viewport, not the button,
    so it never clips off the left edge on phones. */
 #curMenu{position:fixed;top:66px;right:12px;left:auto;z-index:80}
 
 /* Verdict product card (reference sheets checked 2026-12-12: CoinGecko
    detail header, Binance/Bybit label-left value-right stats, Jupiter gauge,
-   xStocks dense rows). Patterns only; Bell Weather identity and rules. */
+   xStocks dense rows). Patterns only; TickerOwl identity and rules. */
 .verdict.vcard{display:block;padding:22px 24px 20px}
 .v-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .v-id{display:flex;align-items:center;gap:13px;min-width:0}
@@ -757,7 +757,7 @@ h1{letter-spacing:-.035em}
  .v-actions .v-btn{flex:1 1 44%;justify-content:center}
  /* Every range/interval fits the phone: no clipped pill, no hidden scroll. */
  .seg{overflow:visible;width:100%}
- .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12.5px}
+ .seg-btn{flex:1 1 calc(100% - 124px);min-width:0;padding:8px 2px;font-size:12.5px}
 }
 
 /* Gemini gap pass 2026-12-12: verdict first on phones, honest thin/context
@@ -878,7 +878,7 @@ body[data-view=watch] .tabs{display:none}
 
 .brand-mark{width:36px;height:36px;border-radius:9px;display:block;flex:0 0 36px}
 
-/* Overview / data answers / detail anchors: Bell Weather's own dark cards,
+/* Overview / data answers / detail anchors: TickerOwl's own dark cards,
    verdict first; context never borrows another platform's identity. */
 .overview-card,.ask-card,.changed-card,.info-card,.history-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 17px;margin-top:12px}
 .ov-grid{display:grid;grid-template-columns:1.3fr 1.1fr .8fr .8fr;gap:14px}
@@ -960,7 +960,7 @@ button:active{transform:scale(.98)}
 /* ===== 2026-12-12 redesign: a daily market platform, not a landing page.
    Measured from the reference sheets + CoinMarketCap audit (white/neutral
    surfaces, 13-14px data type, hairlines, ~56px rows, underline tabs,
-   asset logos as the colour). Bell Weather identity: teal accent used
+   asset logos as the colour). TickerOwl identity: teal accent used
    sparingly, green/red only for price and verdict semantics. Light, dark
    and system themes share one variable system. ===== */
 :root,html[data-theme=light]{--ink:#161a22;--muted:#5b6472;--faint:#7a8394;--paper:#ffffff;--card:#ffffff;--line:#e6e8ec;--line2:#eef0f3;--green:#0f766e;--lime:#0f766e;--amber:#b54708;--red:#c92a1f;--soft:#f4f5f7;--inset:#f7f8fa;--hover:#f7f8fa;--up:#0a7a4b;--down:#cf2e2e;--goodbg:#e9f6ef;--badbg:#fdeeee;--warnbg:#fdf3e3;--warnink:#8a4b06;--grid:#eceef1;--headerbg:#fffffff2;--shadow:0 12px 32px #161a2214,0 2px 8px #161a220a;--onink:#ffffff;color-scheme:light}
@@ -1658,3 +1658,438 @@ footer{border-top:1px solid var(--line)}
  .flag{width:18px;height:12px}
  .lang-btn{padding:5px 6px}
 }
+/* Gemini API audit 12 Des: scroll cue for phone market tabs */
+@media(max-width:768px){
+ .market-tools .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+}
+
+/* Internal coin detail (foundation; page IA finalised after the top-tier audit) */
+body[data-view=coin] #hero,body[data-view=coin] #glance,body[data-view=coin] #overview,
+body[data-view=coin] #highlights,body[data-view=coin] #preview,body[data-view=coin] #context,
+body[data-view=coin] #ask,body[data-view=coin] #soon,body[data-view=coin] #breadth,
+body[data-view=coin] #agenda,body[data-view=coin] #news,body[data-view=coin] #wallet,
+body[data-view=coin] #marketSection,body[data-view=coin] #detail,body[data-view=coin] #method,
+body[data-view=coin] #learn{display:none}
+body:not([data-view=coin]) #coin{display:none}
+.coin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:14px 0 6px;flex-wrap:wrap}
+.coin-context{margin:4px 0 10px}
+.coin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.coin-src{font-size:12.5px;color:var(--muted);margin-left:auto}
+.coin-stats{margin-bottom:14px}
+.coin-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin-top:14px}
+.coin-desc{font-size:13.5px;line-height:1.55;color:var(--muted)}
+button.hl-row,button.context-item,button.crypto-row{font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;width:100%}
+button.context-item{width:auto}
+@media(max-width:768px){
+ .coin-cols{grid-template-columns:1fr}
+ .coin-src{margin-left:0}
+ .coin-head{align-items:flex-start}
+}
+
+/* ===== Final IA 2026-12-12: real pages, Owl Score first.
+   Today = verdict, gap map, briefing, five tokens, then crypto context.
+   Market = overview + full tables + rates/answers. News, Watch, Learn and
+   both details show only their own sections. This block is authoritative
+   over every earlier per-view rule. ===== */
+body[data-view] main{display:flex;flex-direction:column}
+body[data-view] main>*{min-width:0}
+body[data-view] :is(#hero,#glance,#overview,#highlights,#preview,#context,#ask,#soon,#breadth,#agenda,#news,#wallet,#marketSection,#detail,#coin,#method,#learn){display:none}
+body[data-view=today] :is(#hero,#glance,#highlights,#breadth,#soon,#preview,#context){display:block}
+body[data-view=market] :is(#overview,#marketSection,#context,#ask){display:block}
+body[data-view=news] :is(#soon,#news,#agenda){display:block}
+body[data-view=watch] :is(#breadth,#marketSection,#preview,#wallet){display:block}
+body[data-view=learn] :is(#method,#learn){display:block}
+body[data-view=asset] #detail{display:block}
+body[data-view=coin] #coin{display:block}
+main>section:empty,#notice:empty,#soon:empty{display:none!important}
+#notice{order:2}.fine{order:20}
+body[data-view=today] #hero{order:1}
+body[data-view=today] #glance{order:3}
+body[data-view=today] #highlights{order:4}
+body[data-view=today] #breadth{order:5;margin-top:12px}
+body[data-view=today] #soon{order:6}
+body[data-view=today] #preview{order:7}
+body[data-view=today] #context{order:8}
+body[data-view=market] #overview{order:3;margin-top:14px}
+body[data-view=market] #marketSection{order:4}
+body[data-view=market] #context{order:5}
+body[data-view=market] #ask{order:6}
+body[data-view=news] #soon{order:3;margin-top:14px}
+body[data-view=news] #news{order:4}
+body[data-view=news] #agenda{order:5}
+body[data-view=watch] #breadth{order:3;margin-top:14px}
+body[data-view=watch] #marketSection{order:4}
+body[data-view=watch] #preview{order:5}
+body[data-view=watch] #wallet{order:6;margin-top:12px}
+body[data-view=learn] #method{order:3}
+body[data-view=learn] #learn{order:4}
+body[data-view=asset] #detail,body[data-view=coin] #coin{order:3}
+.crypto-today-head{font-size:17px;margin:18px 0 8px}
+.preview-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px 16px 12px;margin-top:12px}
+.preview-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:14px;align-items:center;width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;padding:9px 2px;font-variant-numeric:tabular-nums}
+.preview-row:last-of-type{border-bottom:0}
+.preview-row:hover{background:var(--hover)}
+.coin-sec{margin-top:14px}
+.coin-avatar{width:48px;height:48px;flex:none}
+.coin-range24{margin:2px 0 14px}
+.coin-conv{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin:8px 0}
+.coin-conv label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted);min-width:0}
+.coin-conv input{width:100%;box-sizing:border-box;background:var(--inset);border:1px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.ticker-table{display:grid}
+.ticker-head,.ticker-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:13.5px}
+.ticker-head{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.ticker-row span:nth-child(n+3),.ticker-head span:nth-child(n+3){text-align:right}
+.ticker-row b,.ticker-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trust{display:inline-block;width:10px;height:10px;border-radius:50%}
+.trust.green{background:#0a7a4b}.trust.yellow{background:#e8b93d}.trust.red{background:#cf2e2e}
+@media(max-width:768px){
+ .preview-row{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+ .preview-gap{display:none}
+ .ticker-head,.ticker-row{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) auto auto;gap:8px;font-size:12.5px}
+ .coin-conv{gap:7px}
+ body[data-view=market] #overview,body[data-view=watch] #breadth{margin-top:10px}
+}
+.coin-stats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+@media(max-width:768px){.coin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.coin-context{color:var(--muted)}
+.pool-note{color:var(--muted)}
+
+/* G2 audit: phone chrome must not eat the viewport. One scrolling strip
+   row with a fade cue, tighter header/search/nav; every function stays. */
+@media(max-width:768px){
+ .header-in{min-height:0;padding-top:6px;padding-bottom:2px;row-gap:2px}
+ .head-search{min-height:36px;margin:0 0 6px}
+ .gstrip{display:flex;grid-template-columns:none;gap:18px;padding:6px 28px 6px 14px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;font-size:12px;mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+ .gstrip::-webkit-scrollbar{display:none}
+ .gstrip>span{flex:0 0 auto;line-height:1.2}
+ .gstrip small{display:inline;font-size:11px;margin-right:5px}
+ .gstrip b{font-size:12px}
+ #appNav button{min-height:52px}
+ .hero{padding-top:8px;padding-bottom:4px}
+}
+
+.news-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.news-chips .news-tag{font-style:normal}
+.news-why{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.4}
+.ticker-head span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.news-chips .news-tag{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:650;color:var(--muted)}
+@media(max-width:768px){.ticker-head,.ticker-row{grid-template-columns:minmax(0,1fr) auto auto auto}}
+
+/* TickerOwl final: coin sections sit inside the detail card padding,
+   like the token detail (they previously ran to the card edge). */
+#coin>div{padding:0 22px}
+#coin>div:last-child{padding-bottom:22px}
+@media(max-width:768px){#coin>div{padding:0 16px}#coin>div:last-child{padding-bottom:18px}}
+@media(max-width:768px){.ticker-head{font-size:10.5px;letter-spacing:0;gap:6px}.ticker-row{gap:6px}}
+
+
+/* G1 audit pass 2026-12-12: US-session pill stays visible on phones,
+   detail tabs scroll in one row and stick below the header, and the
+   last content clears the bottom navigation plus the safe area. */
+.pill-short{display:none}
+.detail{overflow:clip}
+.detail-tabs{position:sticky;top:64px;z-index:15}
+#d-summary,#d-info,#d-simulator,#d-pools,#d-news,#d-similar,#d-history,
+#c-context,#c-trades,#c-history,#c-about{scroll-margin-top:118px}
+@media(max-width:768px){
+ .head-search{order:5;flex:1 1 calc(100% - 124px);min-width:0}
+ #market.pill{order:6;display:inline-flex;align-items:center;flex:0 0 auto;max-width:44vw;padding:6px 8px;font-size:12px;line-height:1.15}
+ #market.pill i{flex:0 0 auto;margin-right:5px}
+ .pill-long{display:none}
+ .pill-short{display:inline;white-space:nowrap}
+ .detail-tabs{top:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 22px 0 4px;mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+ .detail-tabs::-webkit-scrollbar{display:none}
+ .detail-tabs button{flex:0 0 auto;min-height:44px;padding:8px 10px;font-size:12.5px}
+ #d-summary,#d-info,#d-simulator,#d-pools,#d-news,#d-similar,#d-history,
+ #c-context,#c-trades,#c-history,#c-about{scroll-margin-top:56px}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
+
+/* ===== Real artwork tidy pass 2026-12-12 (user 21:00-21:01 WIB).
+   Coin and xStocks logos are ROUND everywhere, like CoinGecko/CMC, in one
+   fixed slot per context. The xStocks files are square with the X pattern
+   in the corners, so a circular cover crop keeps the central symbol whole
+   and drops the corners; coin files are square too and contain never cuts
+   a non-square symbol. A white seat plus a hairline ring keeps white,
+   black and transparent official logos visible in both themes without
+   editing the artwork. Authoritative over the squircle rules above. */
+.avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#fff;color:#5b6472;
+ box-shadow:0 0 0 1px var(--line),0 1px 2px #10141a14;font-size:12px;letter-spacing:-.02em}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:contain;background:#fff}
+.market-table .asset .avatar img{object-fit:cover}
+.hl-logo,.ctx-logo{position:relative;width:28px;height:28px;flex:0 0 28px;border-radius:50%;overflow:hidden;
+ background:#fff;color:#5b6472;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;font-size:10px;font-weight:750}
+.hl-logo img,.ctx-logo img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:contain;background:#fff}
+.hl-row{grid-template-columns:14px 28px minmax(0,1fr) auto}
+.context-item{gap:10px}
+.v-logo{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#fff;
+ box-shadow:0 0 0 1px var(--line),0 1px 3px #10141a1a}
+.avatar.coin-avatar{width:52px;height:52px;flex-basis:52px;font-size:15px}
+.glance-logo{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.chip-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.other-id>img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.other-id .avatar{width:34px;height:34px;flex-basis:34px}
+.asset-id,.other-id{gap:11px;align-items:center}
+.flag{object-fit:cover;vertical-align:middle}
+.cg-logo{background:#fff;border-radius:8px;padding:5px 9px;box-shadow:0 0 0 1px var(--line)}
+@media(max-width:768px){
+ .market-table .asset .avatar,.crypto-row .avatar,.preview-row .avatar{width:34px;height:34px;flex-basis:34px}
+ .v-logo,.avatar.coin-avatar{width:44px;height:44px;flex-basis:44px}
+ .glance-logo{width:38px;height:38px}
+ .asset-id{gap:10px}
+}
+/* News photos: one 16/9 slot whether the photo is loading, loaded or
+   missing, so cards never jump; centre crop, same radius, equal rows. */
+.news-grid{align-items:stretch}
+.news-card{display:flex;flex-direction:column;gap:7px;height:100%;box-sizing:border-box}
+.news-photo{display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--soft);
+ box-shadow:inset 0 0 0 1px var(--line2);flex:none}
+.news-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:0;background:var(--soft)}
+.news-card strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.news-card .news-chips{margin-top:auto;padding-top:2px}
+@media(min-width:641px){.news-card strong{min-height:calc(1.35em * 3)}}
+@media(max-width:640px){.news-photo{aspect-ratio:16/9}}
+
+/* Tables must fit, never clip a price in half (user screenshot 21:01 WIB:
+   "45.2641 U" cut at the right edge). Root cause: a late >=1024px grid
+   (260px asset + seven fixed tracks, ~1091px) overrode the narrow-desktop
+   rule while a hidden volume column still held its track. Every band below
+   now declares exactly the tracks it shows, asset names shrink first. */
+.market-table .asset,.crypto-row,.market-head,.crypto-head{max-width:100%}
+.market-table .m-num,.crypto-row .m-num{min-width:0}
+@media(min-width:1181px){
+ .market-head,.market-table .asset{grid-template-columns:minmax(200px,1.6fr) minmax(112px,.7fr) 88px minmax(104px,.7fr) 90px minmax(100px,.65fr) 100px 80px;gap:14px}
+ .crypto-head,.crypto-row{grid-template-columns:38px minmax(190px,1.4fr) minmax(112px,.75fr) 78px 86px 78px minmax(112px,.8fr) minmax(104px,.7fr) 100px;gap:14px}
+}
+@media(min-width:1024px) and (max-width:1180px){
+ .market-head,.market-table .asset{grid-template-columns:minmax(0,1.5fr) 116px 84px 102px 88px 96px 76px;gap:12px;padding-left:16px;padding-right:16px}
+ .crypto-head,.crypto-row{grid-template-columns:34px minmax(0,1.3fr) 116px 74px 82px 74px 112px 92px;gap:12px;padding-left:16px;padding-right:16px}
+}
+@media(min-width:769px) and (max-width:1023px){
+ .market-head,.market-table .asset{grid-template-columns:minmax(0,1.4fr) 118px 80px 98px 84px 74px;gap:12px;padding-left:16px;padding-right:16px}
+ .crypto-head,.crypto-row{grid-template-columns:32px minmax(0,1.3fr) 118px 84px 92px;gap:12px;padding-left:16px;padding-right:16px}
+ .asset-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:768px){
+ .market-head{grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding-left:12px;padding-right:12px}
+ .market-table .asset{padding-left:12px;padding-right:12px}
+ .market-table .asset .m-num.price{white-space:nowrap}
+ .asset-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* Fear & Greed where people look for it, logos on the gap map
+   (user 21:08 WIB). Today: glance, then the highlights row with the
+   speedometer first, then the gap map, briefing, agenda cue, preview.
+   Same sections, no extra stack. */
+body[data-view=today] #context{order:4}
+body[data-view=today] #highlights{order:5}
+body[data-view=today] #breadth{order:6}
+body[data-view=today] #soon{order:7}
+body[data-view=today] #preview{order:8}
+.mini-logo{width:22px;height:22px;flex:0 0 22px;border-radius:50%;object-fit:cover;background:#fff;
+ box-shadow:0 0 0 1px var(--line);vertical-align:middle}
+.heat-id{display:flex;align-items:center;gap:6px;min-width:0}
+.heat-id b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat-tile{gap:3px;align-content:center}
+.heat-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:900px){.heat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.heat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .heat-tile{padding:9px 8px}.heat-tile b{font-size:12.5px}}
+@media(max-width:400px){.heat-tile{padding:8px 6px}.heat-id{gap:4px}
+ .heat-id .mini-logo{width:18px;height:18px;flex-basis:18px}.heat-tile b{font-size:11.5px;letter-spacing:-.02em}}
+.tick-inline{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.alert-row{gap:8px}
+.chip-logo-btn{display:inline-flex;align-items:center;gap:6px}
+.chip-logo-btn .mini-logo{width:18px;height:18px;flex-basis:18px}
+.daily-asset{grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto}
+@media(max-width:480px){.daily-asset{grid-template-columns:minmax(84px,auto) minmax(0,1fr) auto;gap:8px}}
+@media(max-width:768px){
+ .glance-copy b{white-space:normal;line-height:1.18}
+ .glance-copy .kicker{white-space:normal}
+}
+
+/* Ask Owl page: chat-shaped data lookup, labelled not-AI. */
+body[data-view=ask] #ask{display:block;order:3;margin-top:14px}
+.ask-panel{max-width:820px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ask-panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ask-panel-head h2{margin:0;font-size:20px}
+.ask-badge{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.ask-intro{color:var(--muted);font-size:13.5px;line-height:1.5;margin:8px 0 14px}
+.ask-log{display:grid;gap:10px;margin-bottom:14px}
+.ask-empty{color:var(--muted);font-size:13.5px;line-height:1.55;background:var(--inset);border:1px dashed var(--line);border-radius:12px;padding:14px;margin:0}
+.ask-q{justify-self:end;max-width:85%;background:var(--ink);color:var(--onink,#fff);border-radius:16px 16px 4px 16px;
+ padding:9px 14px;font-size:14px;font-weight:620;line-height:1.4;overflow-wrap:anywhere}
+.ask-a{background:var(--inset);border:1px solid var(--line2);border-radius:16px 16px 16px 4px;padding:14px;font-size:14px;line-height:1.5;min-width:0}
+.ask-a h3{margin:0 0 8px;font-size:15.5px}
+.ask-a p{margin:6px 0}
+.ask-meta{color:var(--faint);font-size:11.5px;margin-top:10px!important;border-top:1px solid var(--line2);padding-top:8px}
+.ask-head{display:flex;align-items:center;gap:11px;min-width:0}
+.ask-head>span:nth-child(2){display:grid;min-width:0;flex:1}
+.ask-head b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask-head small{color:var(--muted);font-size:12.5px}
+.ask-logo{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.ctx-logo.ask-coin-logo{width:36px;height:36px;flex-basis:36px}
+.ask-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:12px 0 4px}
+.ask-stat{display:grid;gap:1px;min-width:0}
+.ask-stat small{color:var(--muted);font-size:11.5px;line-height:1.2}
+.ask-stat b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ask-rows{display:grid}
+.ask-row{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:inherit;background:none;border:0;
+ border-top:1px solid var(--line2);padding:8px 2px;cursor:pointer;text-align:left;min-height:48px}
+.ask-row:first-child{border-top:0}
+.ask-row:hover{background:var(--hover)}
+.ask-row-id{display:grid;flex:1;min-width:0;line-height:1.2}
+.ask-row-id b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask-row-id small{color:var(--muted);font-size:11.5px}
+.ask-row-num{display:grid;text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+.ask-row-num b{font-size:13.5px}.ask-row-num em{font-style:normal;font-size:11.5px;font-weight:650}
+.ask-open{margin-top:10px}
+.ask-sep{border:0;border-top:1px solid var(--line2);margin:14px 0}
+.ask-news{display:grid;gap:10px}
+.ask-news-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;color:var(--ink);text-decoration:none}
+.ask-news-row small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:3px}
+.ask-news-row strong{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ask-agenda{display:grid;gap:1px;padding:8px 2px;border-top:1px solid var(--line2)}
+.ask-agenda:first-child{border-top:0}
+.ask-agenda small{color:var(--muted);font-size:12px}
+.ask-panel .ask-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ask-form{display:flex;gap:8px;background:var(--card);padding:6px 0 2px}
+.ask-form input{flex:1;min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:999px;
+ padding:11px 16px;font:inherit;font-size:14.5px;color:var(--ink);outline:0;min-height:46px;box-sizing:border-box}
+.ask-form input:focus{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 16%,transparent)}
+.ask-send{flex:none;border:0;border-radius:999px;background:var(--ink);color:var(--onink,#fff);font:inherit;
+ font-weight:700;font-size:14px;padding:0 20px;min-height:46px;cursor:pointer}
+@media(max-width:640px){
+ .ask-panel{padding:14px}
+ .ask-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ask-news-row{grid-template-columns:92px minmax(0,1fr)}
+ .ask-form{bottom:calc(76px + env(safe-area-inset-bottom))}
+ #appNav button .nav-label{font-size:10px;letter-spacing:-.01em}
+}
+@media(max-width:768px){#appNav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:769px) and (max-width:920px){
+ .header-in{flex-wrap:wrap;row-gap:6px;padding-top:8px;padding-bottom:8px}
+ .head-search{order:3;flex:1 1 100%;margin-left:0}
+ .head-actions{margin-left:auto;min-width:0}
+}
+@media(max-width:768px){.market-table .asset-name b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}}
+
+/* TradingView-style candle tools, TickerOwl identity: RSI/MACD panels + trendline */
+.chart-box .panel-sep{stroke:var(--line);stroke-width:1}
+.chart-box .panel-t{fill:var(--muted);font-size:11px;font-weight:700}
+.chart-box .rsi-line{fill:none;stroke:#7c5cd6;stroke-width:1.5}
+.chart-box .macd-line{fill:none;stroke:#2563eb;stroke-width:1.5}
+.chart-box .macd-sig{fill:none;stroke:#d97706;stroke-width:1.3}
+.chart-box .macd-hist.up{fill:#159a6388}.chart-box .macd-hist.down{fill:#d6454588}
+.chart-box .trendline{stroke:#2563eb;stroke-width:2}
+.chart-box .trend-pt{fill:var(--card);stroke:#2563eb;stroke-width:2}
+.tf-seg{flex-wrap:wrap}
+
+/* Highlights: 5 rows, clickable titles, full internal lists + Fear detail */
+.hl-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hl-title,.hl-all{font:inherit;background:none;border:0;cursor:pointer;padding:2px 0;color:var(--ink)}
+.hl-title{font-size:14px;font-weight:750;text-align:left}
+.hl-title span{color:var(--faint)}
+.hl-all{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
+.hl-title:hover,.hl-all:hover{text-decoration:underline}
+[data-fear-card]{cursor:pointer}
+body[data-view=list] #hero,body[data-view=list] #glance,body[data-view=list] #overview,body[data-view=list] #highlights,body[data-view=list] #preview,body[data-view=list] #context,body[data-view=list] #ask,body[data-view=list] #soon,body[data-view=list] #breadth,body[data-view=list] #agenda,body[data-view=list] #news,body[data-view=list] #wallet,body[data-view=list] #marketSection,body[data-view=list] #detail,body[data-view=list] #method,body[data-view=list] #learn{display:none}
+body[data-view=list] #coin{display:block}
+.list-page{max-width:860px;margin:14px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.list-page h2{margin:0 0 4px;font-size:24px}
+.list-rows .hl-row{min-height:56px}
+.fear-detail-gauge{max-width:360px;margin:14px auto}
+.fear-detail-gauge .fear-gauge{max-width:320px}
+.fear-table>div{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;padding:8px 0;border-top:1px solid var(--line2)}
+.fear-table>div span:last-child{text-align:right;color:var(--muted)}
+@media(max-width:640px){.list-page{padding:16px 14px}.hl-card .hl-rows .hl-row{min-height:44px}}
+
+.gstrip-fear{font:inherit;background:none;border:0;color:inherit;cursor:pointer;display:flex;gap:6px;align-items:baseline;padding:0}
+.gstrip-fear:hover b{text-decoration:underline}
+
+.fear-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;border-top:1px solid var(--line2);padding-top:10px;text-align:center}
+.fear-stats small{display:block;color:var(--faint);font-size:10.5px;font-weight:700}
+.fear-stats b{font-size:15px}
+
+.mkt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:10px 0 12px}
+.mkt-tabs::-webkit-scrollbar{display:none}
+.mkt-tab{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13.5px;padding:9px 10px;white-space:nowrap;cursor:pointer}
+.mkt-tab.on{color:var(--ink);border-bottom-color:var(--green)}
+.table-tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:8px 0;font-size:12.5px}
+.table-tools b{color:var(--muted);margin-right:4px}
+.crypto-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.crypto-dyn{min-width:760px}
+.crypto-dyn .crypto-head,.crypto-dyn .crypto-row{display:grid;gap:12px;align-items:center}
+.crypto-dyn .star{font-size:16px;color:var(--faint);cursor:pointer;text-align:center}
+.crypto-dyn .star.on{color:#d97706}
+.load-more{display:block;margin:14px auto}
+
+.sentiment{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.sentiment small{display:block;color:var(--muted)}
+.sent-bar{flex:1;min-width:140px;height:8px;border-radius:99px;background:#d64545;overflow:hidden}
+.sent-bar i{display:block;height:100%;background:#159a63}
+
+.sent-segs{display:flex;gap:5px}.sent-segs i{width:34px;height:9px;border-radius:99px;background:color-mix(in srgb,var(--down) 35%,transparent)}.sent-segs i.on{background:var(--up)}
+
+.guide-card{display:flex;gap:20px;justify-content:space-between;align-items:center;margin:14px 0;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.guide-card h2{margin:0 0 6px}.guide-card ol{display:flex;gap:18px;flex-wrap:wrap;list-style:none;padding:0;font-weight:650}
+.guide-actions{display:flex;gap:8px;flex-wrap:wrap}.glossary{padding-left:18px;line-height:1.55}.terms summary{cursor:pointer;font-weight:650}
+@media(max-width:700px){.guide-card{align-items:flex-start;flex-direction:column}.guide-card ol{gap:6px;flex-direction:column}}
+
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI','Noto Sans','Noto Sans CJK SC','Noto Sans CJK JP','Noto Sans CJK KR','Noto Sans Devanagari','Noto Sans Thai',sans-serif}html[lang=th] body,html[lang=hi] body{line-height:1.65}.lang-menu{max-height:min(70vh,520px);overflow:auto}
+
+/* Gate deploy 2026-12-13: timeframe pills were one-per-row on phones.
+   .seg-btn{flex:1 1 calc(100% - 124px)} + .tf-seg{flex-wrap:wrap} made
+   every coin timeframe a full-width row (6 rows before the chart).
+   One even row instead; labels are short (30m..4H / 1m..1H). */
+@media(max-width:640px){
+ .seg{flex-wrap:nowrap;width:100%}
+ .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px}
+ .tf-seg{flex-wrap:nowrap}
+}
+
+/* Gate deploy 2026-12-13 (UI audit, data asli): dark-theme leftovers in light
+   mode — .best p was #c3cad2 on the pale green card (1.49:1) and the market
+   context strip kept neon #2bd98d on white (1.84:1). Use theme tokens. */
+.best p{color:var(--muted)}
+.context-item .up{color:var(--up)}.context-item .down{color:var(--down)}
+@media(max-width:640px){
+ /* 9 area ranges cannot fit one phone row ("Semua" clipped at 390/360):
+    wrap the range seg only; mode/timeframe stay one even row. */
+ .chart-head .seg:not(.mode-seg):not(.tf-seg){flex-wrap:wrap}
+ .chart-head .seg:not(.mode-seg):not(.tf-seg) .seg-btn{flex:1 1 14%}
+ /* Touch targets measured under 40px on phones */
+ .tab,.ask-chip,.watch{min-height:44px}
+ .hl-all,.hl-title{min-height:40px;padding:8px 2px}
+ .gstrip-fear{padding:9px 0}
+ .crumb button{min-height:40px}
+ .terms summary{padding:9px 0}
+ .swap-field input{min-height:44px}
+}
+@media(max-width:640px){
+ body[data-view] .market-tools .tab,body[data-view=today] .tab,.glance-top .watch,
+ .ask-chip.ov-toggle,#refresh{min-height:44px}
+}
+@media(max-width:768px){
+ /* The ritual label was hidden on phones, leaving a lone Refresh button
+    in an empty bar; show the short title again. */
+ .hero .daily{padding:6px 6px 6px 14px}
+ .hero .daily p{display:block;white-space:normal}
+}
+
+/* Daily ECB/Frankfurter reference detail 2026-12-13: same page rules as
+   the coin detail, clickable strip items, no candle affordances. */
+body[data-view] #fx{display:none}
+body[data-view=fx] #fx{display:block;order:3}
+button.fx-item{font:inherit;color:inherit;cursor:pointer;min-height:36px}
+button.fx-item:hover,button.fx-item:focus-visible{border-color:var(--green)}
+.fx-avatar{font-size:13px;font-weight:800;letter-spacing:.02em}
+.fx-pairs{display:flex;flex-wrap:wrap;gap:8px}
+.fx-source{font-weight:600}
+.fx-stats b{white-space:normal}
+@media(max-width:640px){button.fx-item{min-height:44px}}
+#fx>div,#fx>p{padding-left:22px;padding-right:22px}
+#fx>section{margin-left:22px;margin-right:22px}
+#fx>section:last-child{margin-bottom:22px}
+@media(max-width:768px){#fx>div,#fx>p{padding-left:16px;padding-right:16px}#fx>section{margin-left:16px;margin-right:16px}}
