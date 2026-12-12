@@ -15,6 +15,12 @@ export const ASSETS=[
  {id:'coin',symbol:'COIN',token:'COINx',name:'Coinbase',type:'stock',mint:'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu',hue:225,blurb:{id:'Bursa crypto AS',en:'US crypto exchange',es:'Bolsa de criptomonedas de EE. UU.',pt:'Corretora de cripto dos EUA',vi:'Sàn giao dịch tiền mã hóa của Mỹ'}},
  {id:'slv',symbol:'SLV',token:'SLVx',name:'iShares Silver Trust',type:'etf',mint:'XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm',hue:210,blurb:{id:'ETF perak AS — pool Solana sangat tipis',en:'US silver ETF — very thin Solana pools',es:'ETF de plata de EE. UU.: pools de Solana muy finos',pt:'ETF de prata dos EUA — pools da Solana muito finas',vi:'ETF bạc của Mỹ — pool Solana rất mỏng'}},
  {id:'gld',symbol:'GLD',token:'GLDx',name:'SPDR Gold Shares',type:'etf',mint:'Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re',hue:45,blurb:{id:'ETF emas AS',en:'US gold ETF',es:'ETF de oro de EE. UU.',pt:'ETF de ouro dos EUA',vi:'ETF vàng của Mỹ'}},
+ {id:'spcx',symbol:'SPCX',token:'SPCXx',name:'SpaceX',type:'stock',mint:'Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8',hue:215,blurb:{id:'Roket dan Starlink',en:'Rockets and Starlink',es:'Cohetes y Starlink',pt:'Foguetes e Starlink',vi:'Tên lửa và Starlink'}},
+ {id:'gme',symbol:'GME',token:'GMEx',name:'GameStop',type:'stock',mint:'Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc',hue:0,blurb:{id:'Toko game AS',en:'US game retailer',es:'Tienda de videojuegos de EE. UU.',pt:'Loja de games dos EUA',vi:'Nhà bán lẻ game Mỹ'}},
+ {id:'hood',symbol:'HOOD',token:'HOODx',name:'Robinhood',type:'stock',mint:'XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg',hue:95,blurb:{id:'Aplikasi investasi AS',en:'US investing app',es:'App de inversión de EE. UU.',pt:'App de investimentos dos EUA',vi:'Ứng dụng đầu tư Mỹ'}},
+ {id:'mcd',symbol:'MCD',token:'MCDx',name:"McDonald's",type:'stock',mint:'XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2',hue:45,blurb:{id:'Restoran cepat saji',en:'Fast-food restaurants',es:'Restaurantes de comida rápida',pt:'Restaurantes fast-food',vi:'Nhà hàng thức ăn nhanh'}},
+ {id:'avgo',symbol:'AVGO',token:'AVGOx',name:'Broadcom',type:'stock',mint:'XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo',hue:350,blurb:{id:'Chip dan perangkat lunak',en:'Chips and software',es:'Chips y software',pt:'Chips e software',vi:'Chip và phần mềm'}},
+ {id:'pltr',symbol:'PLTR',token:'PLTRx',name:'Palantir',type:'stock',mint:'XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4',hue:230,blurb:{id:'Perangkat lunak data dan AI',en:'Data and AI software',es:'Software de datos e IA',pt:'Software de dados e IA',vi:'Phần mềm dữ liệu và AI'}},
 ];
 // Catalog note: US stocks/ETFs only, so the New York session check stays
 // truthful. MSFT/META/CRCL/COIN/GLD pools were verified live on public
@@ -95,7 +101,7 @@ export function summarizePools(pools,referencePrice=null,market=marketStatus()){
  const ref=referencePrice>0?referencePrice:weighted;
  const deviationPct=(main.price-ref)/ref*100;
  const volume24h=clean.reduce((s,p)=>s+(p.volume24h||0),0);
- // Bell Weather's own transparent rules — not CoinGecko fields and not investment advice.
+ // TickerOwl's own transparent rules — not CoinGecko fields and not investment advice.
  let points=0; const reasons=[];
  if(Math.abs(deviationPct)<=.35){points+=2;reasons.push('price_close')}else if(Math.abs(deviationPct)<=1){points+=1;reasons.push('price_watch')}else reasons.push('price_far');
  if(main.reserve>=500000){points+=2;reasons.push('liquidity_deep')}else if(main.reserve>=100000){points+=1;reasons.push('liquidity_ok')}else reasons.push('liquidity_thin');
@@ -149,6 +155,10 @@ export function parseCustomAmount(raw,locale='en-US'){
  return Number.isFinite(n)&&n>0&&n<=Number.MAX_SAFE_INTEGER?n:null;
 }
 export function sizePressure(amount,reserve){ if(!(amount>0&&reserve>0))return null; return amount/(reserve/2+amount)*100; }
+// Exact inverse of sizePressure at the existing 0.5% 'light' threshold:
+// the size up to which pressure in that one pool stays light. A pool
+// condition, not a quote or a recommendation.
+export function lightSizeLimit(reserve,pct=.5){ if(!(reserve>0&&pct>0&&pct<100))return null; return pct/(100-pct)*reserve/2; }
 export function median(values){
  const clean=values.filter(v=>Number.isFinite(v)&&v>0).sort((a,b)=>a-b);
  if(!clean.length) return null;
@@ -195,7 +205,7 @@ export function geckoTerminalPoolUrl(address){
 }
 
 // Daily-return loop, deliberately local and descriptive. A snapshot is the
-// visitor's own previous Bell Weather reading (verdict, score and main-pool
+// visitor's own previous TickerOwl reading (verdict, score and main-pool
 // USD price), never a forecast or a server-side user record. Comparisons need
 // a four-hour gap so a two-minute auto-refresh cannot manufacture a "change";
 // after a comparison is shown the caller stores the fresh snapshot as the
@@ -247,6 +257,19 @@ export function formatCurrencyInput(value,currency='USD',locale='en-US'){
  // Magnitude rules so BTC/XAU keep real digits and SATS/VND stay whole:
  const digits=zero||a>=10000?0:a>=1000?2:a>=1?4:a>=0.0001?8:12;
  return v.toLocaleString(locale,{maximumFractionDigits:digits});
+}
+// Display prices in non-fiat units (USDC/SOL/BTC/XAU...), one rule in every
+// table and detail: at or above one unit always two decimals, so a column
+// never mixes 45.2641 with 127.89 and 271.7; below one unit four significant
+// digits so DOGE/BTC equivalents stay real; very large counts (SATS) are
+// whole. Fiat keeps Intl currency digits (USD 2, IDR/JPY 0) in the caller.
+export function formatDisplayAmount(value,locale='en-US',digits){
+ const v=Number(value);if(!Number.isFinite(v))return '';
+ const a=Math.abs(v);
+ if(digits===0) return v.toLocaleString(locale,{minimumFractionDigits:0,maximumFractionDigits:0});
+ if(a>0&&a<1) return new Intl.NumberFormat(locale,{minimumSignificantDigits:4,maximumSignificantDigits:4}).format(v);
+ const d=a>=100000?0:2;
+ return v.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d});
 }
 // Countdown units in the five UI languages (not English d/h/m everywhere).
 const COUNTDOWN_UNITS={en:['d','h','m'],id:['hari','jam','mnt'],es:['d','h','min'],pt:['d','h','min'],vi:['ngày','giờ','phút']};
@@ -402,4 +425,46 @@ export function sinceLastCloseDrift(points,now=new Date()){
 export function poolGapPer1000(summary){
  if(!(summary?.bestPool?.price>0)||!(summary.poolRangeUsd>=0)) return null;
  return 1000*summary.poolRangeUsd/summary.bestPool.price;
+}
+
+// Ask Owl is a data lookup, not an LLM: a typed question is matched against
+// the assets/coins actually loaded and a fixed topic list (English and
+// Indonesian keywords, plus the obvious Spanish/Portuguese/Vietnamese
+// words). No match means the UI says so; nothing is ever generated.
+export function normalizeAsk(v){
+ return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .toLocaleLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
+const ASK_TOPICS=[
+ ['prediction',['prediksi','forecast','predict','besok','tomorrow','minggu depan','next week','akan naik','akan turun','will it','should i buy','beli sekarang','jual sekarang','target harga','price target','prediccion','previsao','du doan']],
+ ['news',['berita','news','headline','kabar','noticias','noticia','manchete','tin tuc','tin']],
+ ['fear',['fear','greed','takut','serakah','miedo','codicia','medo','ganancia','tham lam','so hai','sentimen','sentiment']],
+ ['agenda',['agenda','fomc','cpi','nfp','jadwal','kalender','calendar','calendario','lich','inflasi','inflation','suku bunga','rate decision','jobs report','pekerjaan']],
+ ['gold',['emas','gold','xau','oro','ouro','vang']],
+ ['fx',['kurs','forex','exchange rate','mata uang','currency','rupiah','dolar','dollar','euro','yen','idr','moneda','moeda','ty gia']],
+ ['thin',['tipis','thin','thinnest','likuiditas','liquidity','fino','fina','mong','pool kecil','smallest pool']],
+ ['drift',['drift','melenceng','setelah tutup','after hours','after close','bursa tutup','market closed','desvio','lech']],
+ ['gap',['selisih','gap','brecha','diferenca','chenh lech','spread pool','pool gap']],
+ ['trending',['trending','tren','tendencia','thinh hanh','paling dicari','most searched']],
+ ['gainers',['gainer','naik tertinggi','paling naik','top naik','subidas','altas','tang manh','risers']],
+ ['losers',['loser','turun terdalam','paling turun','caidas','quedas','giam sau','fallers']],
+ ['watch',['pantauan','watchlist','watch','favorit','favoritos','theo doi','daftar saya','daftar kamu','my list']],
+ ['global',['global','market cap','seberapa besar','how big','dominasi','dominance','total crypto','pasar crypto','crypto market','cuanto vale cripto','tamanho da cripto','crypto hien lon']],
+ ['breadth',['token token','tokens look','bagaimana token','kondisi token','owl score','lampu','tenang','calm','semua token','all tokens','los tokens','os tokens','cac token']],
+];
+export function matchAskQuery(query,{assets=[],coins=[]}={}){
+ const q=normalizeAsk(query); if(!q) return {kind:'unknown'};
+ const padded=' '+q+' ';
+ const find=(rows,fields)=>{let best=null;
+  for(const r of rows) for(const f of fields){const v=normalizeAsk(r?.[f]);
+   if(v.length>=2&&padded.includes(' '+v+' ')&&(!best||v.length>best.len)) best={row:r,len:v.length}}
+  return best?.row||null};
+ const asset=find(assets,['token','name','symbol','id']);
+ const coin=find(coins,['name','symbol','id']);
+ for(const [kind,words] of ASK_TOPICS)
+  if(words.some(w=>padded.includes(' '+w+' ')||q.includes(w)))
+   return {kind,assetId:asset?.id||null,coinId:coin?.id||null,query:q};
+ if(asset) return {kind:'asset',assetId:asset.id,coinId:coin?.id||null,query:q};
+ if(coin) return {kind:'coin',coinId:coin.id,assetId:null,query:q};
+ return {kind:'unknown',query:q};
 }

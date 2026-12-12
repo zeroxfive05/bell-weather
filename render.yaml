@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: bell-weather
+    name: tickerowl
     runtime: node
     plan: free
     buildCommand: npm test
