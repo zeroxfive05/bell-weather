@@ -18,7 +18,7 @@ test('venue median drops anomalies, stale rows and broken pairs',()=>{
  assert.equal(v.venues,3);assert.equal(v.venuesTotal,6);assert.equal(v.medianPrice,100);
 });
 test('30-day chart range position is descriptive math',()=>{
- const c=summarizeChart([[0,100],[1,80],[2,120],[3,110]]);
+ const c=summarizeChart([[0,100],[1,80],[2,90],[3,120],[4,115],[5,112],[6,111],[7,110]]);
  assert.equal(c.low30d,80);assert.equal(c.high30d,120);assert.equal(c.rangePositionPct,75);
  assert.ok(Math.abs(c.change30dPct-10)<1e-9);
 });
@@ -80,4 +80,24 @@ import {geckoTerminalPoolUrl} from '../lib.mjs';
 test('pool links use official GeckoTerminal format only for valid addresses',()=>{
  assert.equal(geckoTerminalPoolUrl('5DGhcY7QKci7BhpAqboHYT3weVPcyNAwUVN8JYCL8viT'),'https://www.geckoterminal.com/solana/pools/5DGhcY7QKci7BhpAqboHYT3weVPcyNAwUVN8JYCL8viT');
  for(const bad of ['',null,'tsla0','https://evil.example/x','0'.repeat(40)])assert.equal(geckoTerminalPoolUrl(bad),null);
+});
+import {DAILY_GAP_MS,dailyAssetIds,makeDailySnapshot,validDailySnapshot,compareDailySnapshot} from '../lib.mjs';
+test('daily check needs four hours, defaults empty watchlist, compares verdict score price',()=>{
+ const assets=[
+  {id:'tsla',symbol:'TSLA',summary:{verdict:'calm',points:6,main:{price:110}}},
+  {id:'nvda',symbol:'NVDA',summary:{verdict:'careful',points:4,main:{price:90}}},
+  {id:'spy',symbol:'SPY',summary:{verdict:'calm',points:6,main:{price:680}}},
+  {id:'meta',symbol:'META',summary:{verdict:'wait',points:2,main:{price:700}}}];
+ assert.deepEqual(dailyAssetIds([],assets),['tsla','nvda','spy']);
+ assert.deepEqual(dailyAssetIds(['meta','meta','nope'],assets),['meta']);
+ const old={version:1,at:1000,assets:{tsla:{verdict:'careful',points:4,price:100},nvda:{verdict:'careful',points:5,price:100},spy:{verdict:'calm',points:6,price:680}}};
+ assert.equal(compareDailySnapshot(old,assets,dailyAssetIds([],assets),1000+DAILY_GAP_MS-1).state,'tooSoon');
+ const cmp=compareDailySnapshot(old,assets,dailyAssetIds([],assets),1000+DAILY_GAP_MS);
+ assert.equal(cmp.state,'ready');assert.equal(cmp.rows.length,3);
+ assert.deepEqual([cmp.rows[0].verdictChanged,cmp.rows[0].pointsDelta,cmp.rows[0].pricePct],[true,2,10]);
+ assert.equal(cmp.rows[1].pricePct,-10);
+ const snap=makeDailySnapshot(assets,5000);
+ assert.equal(snap.assets.meta.price,700);assert.equal(validDailySnapshot(snap).at,5000);
+ assert.equal(validDailySnapshot({version:1,at:1,assets:{tsla:{verdict:'moon',points:9,price:-1}}}),null);
+ assert.equal(compareDailySnapshot(null,assets,['tsla'],5000).state,'first');
 });

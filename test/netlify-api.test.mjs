@@ -41,15 +41,15 @@ test('Netlify function serves health and mocked public assets without a key',asy
   assert.equal(assets.status,200);
   const data=JSON.parse(await assets.clone().text());
   assert.equal(data.mode,'public_geckoterminal');
-  assert.equal(data.assets.length,8);
+  assert.equal(data.assets.length,13);
   assert.ok(data.assets.every(a=>a.summary?.main?.price===100&&a.error===null));
-  assert.equal(calls.length,8);
+  assert.equal(calls.length,13);
   assert.ok(calls.every(c=>c.url.startsWith('https://api.geckoterminal.com/')));
   assert.ok(calls.every(c=>!('x-cg-pro-api-key' in c.headers)));
 
   // The warm function instance reuses the same two-minute API cache.
   await handler(new Request('https://example.test/api/assets'));
-  assert.equal(calls.length,8);
+  assert.equal(calls.length,13);
 });
 
 test('Netlify function rejects other methods and unknown API routes',async()=>{
@@ -71,7 +71,7 @@ test('a server-side key goes only in upstream headers, never the response',async
   const health=await handler(new Request('https://example.test/api/health'));
   const assets=await handler(new Request('https://example.test/api/assets'));
   assert.deepEqual(JSON.parse(await health.clone().text()),{ok:true,mode:'analyst'});
-  assert.equal(JSON.parse(await assets.clone().text()).assets.length,8);
+  assert.equal(JSON.parse(await assets.clone().text()).assets.length,13);
   assert.ok(seen.length>0&&seen.every(v=>v===dummy));
   assert.ok(!(await health.text()).includes(dummy)&&!(await assets.text()).includes(dummy));
 });
@@ -79,4 +79,35 @@ test('a server-side key goes only in upstream headers, never the response',async
 test('deployed Netlify entrypoint is a GET-only /api/* function',()=>{
   assert.equal(typeof netlifyFunction,'function');
   assert.deepEqual(config,{path:'/api/*',method:['GET']});
+});
+
+test('chart ranges map to CoinGecko days, cache, and reject unknown ranges',async()=>{
+  const calls=[];
+  const fetchImpl=async url=>{const u=new URL(url);calls.push(u);
+    if(u.pathname.endsWith('/rwas/markets'))return jsonResponse(u.searchParams.get('asset_type')==='stock'
+      ?[{id:'tesla-xstock',symbol:'TSLA',tokenized_market_data:{current_price:100}}]:[]);
+    if(u.pathname.includes('market_chart'))return jsonResponse({tokenized_prices:Array.from({length:24},(_,i)=>[i+1,100+i])});
+    return jsonResponse({});};
+  const api=createApi({key:'dummy',fetchImpl});
+  for(const [r,d] of [['24h','1'],['7d','7'],['90d','90'],['1y','365'],['all','max']]){
+    const res=await api.handle('/api/chart',new URLSearchParams({asset:'tsla',range:r}));
+    assert.equal(res.statusCode,200,r);assert.equal(JSON.parse(res.body).requestedDays,d);
+  }
+  const n=calls.filter(u=>u.pathname.includes('market_chart')).length;
+  await api.handle('/api/chart',new URLSearchParams({asset:'tsla',range:'7d'}));
+  assert.equal(calls.filter(u=>u.pathname.includes('market_chart')).length,n,'cached');
+  assert.equal((await api.handle('/api/chart',new URLSearchParams({asset:'tsla',range:'5y'}))).statusCode,400);
+  assert.equal((await createApi({fetchImpl}).handle('/api/chart',new URLSearchParams({asset:'tsla',range:'7d'}))).statusCode,503);
+});
+
+test('fx rates derive from CoinGecko exchange_rates and simple/price',async()=>{
+  const fetchImpl=async url=>{const u=new URL(url);
+    if(u.pathname.endsWith('/exchange_rates'))return jsonResponse({rates:{usd:{value:100000},idr:{value:1665000000},eur:{value:92000}}});
+    if(u.pathname.endsWith('/simple/price'))return jsonResponse({solana:{usd:200},'usd-coin':{usd:1}});
+    if(u.pathname.endsWith('/rwas/markets'))return jsonResponse([]);
+    return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));};
+  const data=JSON.parse((await createApi({key:'dummy',fetchImpl,publicPaceMs:0}).handle('/api/assets')).body);
+  assert.equal(data.assets.length,13);
+  assert.equal(data.fx.rates.IDR,16650);assert.equal(data.fx.rates.EUR,.92);
+  assert.equal(data.fx.rates.SOL,.005);assert.equal(data.fx.rates.USDC,1);
 });
