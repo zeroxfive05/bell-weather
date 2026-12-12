@@ -1,0 +1,20 @@
+# Netlify Free: static UI plus one server-side Function for /api/*.
+# Set COINGECKO_API_KEY only in Netlify's environment-variable UI (Functions
+# scope). Never put its value in this file, Git, or browser code.
+[build]
+  # public/app.js imports the shared, secret-free /lib.mjs, so the build
+  # copies that one file beside the static UI after the tests pass.
+  command = "npm test && mkdir -p dist && cp -R public/. dist/ && cp lib.mjs dist/lib.mjs"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# /api/* routing is declared by the Function's own config export.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"

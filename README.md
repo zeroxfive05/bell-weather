@@ -87,10 +87,14 @@ wallet, transaction, or spend is required to use it.
 
 - `lib.mjs` — framework-free assets, market-hours and verdict logic, reusable
   by another client.
-- `server.mjs` — zero-dependency Node server; caches upstream data for two
-  minutes, coalesces concurrent refreshes, paces keyless requests, stops a
-  refresh on HTTP 429 with a cooldown, labels any in-memory last-good data
-  as stale, and keeps the API key server-side.
+- `api-core.mjs` — zero-dependency server-side API shared by the local
+  server and the Netlify Function; caches upstream data for two minutes,
+  coalesces concurrent refreshes, paces keyless requests, stops a refresh
+  on HTTP 429 with a cooldown, labels any in-memory last-good data as stale,
+  and keeps the API key server-side.
+- `server.mjs` — local Node server for the static UI plus that API.
+- `netlify/functions/api.mjs` — hosted `/api/*` Function; it reads
+  `COINGECKO_API_KEY` only from the host environment.
 - `public/` — consumer UI in English by default, with a five-language selector (English, Bahasa Indonesia, Español, Português, Tiếng Việt): daily check, explicit watchlist tab in local
   storage, the seven score points shown one by one with pass/fail, lowest
   pool price and cheapest-to-dearest gap in dollars per token, an
@@ -121,10 +125,12 @@ CoinGecko changelog (https://docs.coingecko.com/changelog?page=3).
 
 ## Deployment
 
-`render.yaml` defines a free Render Node web service with `/api/health` and
-declares `COINGECKO_API_KEY` with `sync: false`, so the value is entered only
-in the host dashboard and never stored in Git. Render's free web services
-spin down after 15 minutes without traffic, so the first judge visit may have
-a cold start. Analyst responses are verified; the remaining publish steps are
-in `DEPLOY.md`: public GitHub repository, connect Render, enter the secret in
-Render's dashboard, test the live URL, record the demo.
+`netlify.toml` defines the Netlify Free deployment: tests first, the static
+UI plus shared `lib.mjs` in `dist/`, and one server-side Function behind
+`/api/*`. `COINGECKO_API_KEY` is entered only in Netlify's environment-variable
+UI with Functions scope and is never stored in Git or sent to the browser.
+The API cache lives in a warm Function instance, so a cold instance fetches
+upstream data again. Analyst responses are verified; the remaining publish
+steps are in `DEPLOY.md`: connect the public GitHub repository, enter the
+secret in Netlify's dashboard, test the live URL, record the demo.
+`render.yaml` remains only as an alternative Node-host configuration.
