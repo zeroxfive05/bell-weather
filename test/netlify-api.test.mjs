@@ -41,15 +41,15 @@ test('Netlify function serves health and mocked public assets without a key',asy
   assert.equal(assets.status,200);
   const data=JSON.parse(await assets.clone().text());
   assert.equal(data.mode,'public_geckoterminal');
-  assert.equal(data.assets.length,14);
+  assert.equal(data.assets.length,20);
   assert.ok(data.assets.every(a=>a.summary?.main?.price===100&&a.error===null));
-  assert.equal(calls.length,14);
+  assert.equal(calls.length,20);
   assert.ok(calls.every(c=>c.url.startsWith('https://api.geckoterminal.com/')));
   assert.ok(calls.every(c=>!('x-cg-pro-api-key' in c.headers)));
 
   // The warm function instance reuses the same two-minute API cache.
   await handler(new Request('https://example.test/api/assets'));
-  assert.equal(calls.length,14);
+  assert.equal(calls.length,20);
 });
 
 test('Netlify function rejects other methods and unknown API routes',async()=>{
@@ -71,7 +71,7 @@ test('a server-side key goes only in upstream headers, never the response',async
   const health=await handler(new Request('https://example.test/api/health'));
   const assets=await handler(new Request('https://example.test/api/assets'));
   assert.deepEqual(JSON.parse(await health.clone().text()),{ok:true,mode:'analyst'});
-  assert.equal(JSON.parse(await assets.clone().text()).assets.length,14);
+  assert.equal(JSON.parse(await assets.clone().text()).assets.length,20);
   assert.ok(seen.length>0&&seen.every(v=>v===dummy));
   assert.ok(!(await health.text()).includes(dummy)&&!(await assets.text()).includes(dummy));
 });
@@ -104,16 +104,16 @@ test('fx rates derive from CoinGecko exchange_rates and simple/price',async()=>{
   const fetchImpl=async url=>{const u=new URL(url);
     if(u.pathname.endsWith('/exchange_rates'))return jsonResponse({rates:{usd:{value:100000},idr:{value:1665000000},eur:{value:92000},gbp:{value:77000},jpy:{value:16100000},aud:{value:153000},chf:{value:86000},cad:{value:144000},nzd:{value:186000},xau:{name:'Gold - Troy Ounce',unit:'XAU',value:25,type:'commodity'}}});
     if(u.pathname.endsWith('/simple/price'))return jsonResponse({solana:{usd:200},'usd-coin':{usd:1}});
-    if(u.pathname.endsWith('/coins/markets'))return jsonResponse([{id:'bitcoin',symbol:'btc',name:'Bitcoin',current_price:47600,price_change_percentage_1h_in_currency:.14,price_change_percentage_24h_in_currency:1.95,price_change_percentage_7d_in_currency:6.1,market_cap:958191911653,total_volume:25620077307,sparkline_in_7d:{price:Array.from({length:168},(_,j)=>45000+j*10)},market_cap_rank:1,image:'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png',last_updated:'2026-12-12T09:48:56Z'},
+    if(u.pathname.endsWith('/coins/markets'))return jsonResponse([{id:'bitcoin',symbol:'btc',name:'Bitcoin',current_price:47600,price_change_percentage_1h_in_currency:.14,price_change_percentage_24h_in_currency:1.95,price_change_percentage_7d_in_currency:6.1,market_cap:958191911653,circulating_supply:20120000,total_volume:25620077307,sparkline_in_7d:{price:Array.from({length:168},(_,j)=>45000+j*10)},market_cap_rank:1,image:'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png',last_updated:'2026-12-12T09:48:56Z'},
 {id:'ethereum',symbol:'eth',name:'Ethereum',current_price:1461.63,price_change_percentage_24h:.9,market_cap_rank:2,image:'https://evil.example/x.png',last_updated:'2026-12-12T09:48:56Z'},
 {id:'tether',symbol:'usdt',name:'Tether',current_price:1,price_change_percentage_24h:.01,market_cap_rank:3,last_updated:'2026-12-12T09:48:56Z'},
 {id:'usd-coin',symbol:'usdc',name:'USDC',current_price:1,price_change_percentage_24h:.01,market_cap_rank:4,last_updated:'2026-12-12T09:48:56Z'},
 ...['BNB','XRP','SOL','TRX','HYPE','ZEC','LEO','DOGE','XMR','LINK'].map((s,i)=>({id:s.toLowerCase(),symbol:s.toLowerCase(),name:s+' Coin',current_price:s==='DOGE'?.04760294:100-i,price_change_percentage_1h_in_currency:.2,price_change_percentage_24h_in_currency:i-2,price_change_percentage_7d_in_currency:3-i,market_cap:5e10-i*1e9,total_volume:1e8,sparkline_in_7d:{price:Array.from({length:168},(_,j)=>100+j/50)},market_cap_rank:5+i,image:'https://coin-images.coingecko.com/coins/images/'+(10+i)+'/large/x.png',last_updated:'2026-12-12T09:48:56Z'})),
-...Array.from({length:35},(_,i)=>({id:'coin-'+(i+16),symbol:'c'+(i+16),name:'Coin '+(i+16),current_price:10+i,price_change_percentage_1h_in_currency:.1,price_change_percentage_24h_in_currency:1,price_change_percentage_7d_in_currency:-2,market_cap:1e9-i*1e6,total_volume:1e7,sparkline_in_7d:{price:Array.from({length:168},(_,j)=>10+j/100)},market_cap_rank:16+i,image:'https://coin-images.coingecko.com/coins/images/'+(100+i)+'/large/x.png',last_updated:'2026-12-12T09:48:56Z'})),{id:'figure-heloc',symbol:'figr',name:'Figure Heloc',current_price:1.048,price_change_percentage_24h:null,market_cap_rank:8}]);
+...Array.from({length:85},(_,i)=>({id:'coin-'+(i+16),symbol:'c'+(i+16),name:'Coin '+(i+16),current_price:10+i,price_change_percentage_1h_in_currency:.1,price_change_percentage_24h_in_currency:1,price_change_percentage_7d_in_currency:-2,market_cap:1e9-i*1e6,total_volume:1e7,sparkline_in_7d:{price:Array.from({length:168},(_,j)=>10+j/100)},market_cap_rank:16+i,image:'https://coin-images.coingecko.com/coins/images/'+(100+i)+'/large/x.png',last_updated:'2026-12-12T09:48:56Z'})),{id:'figure-heloc',symbol:'figr',name:'Figure Heloc',current_price:1.048,price_change_percentage_24h:null,market_cap_rank:8}]);
     if(u.pathname.endsWith('/rwas/markets'))return jsonResponse([]);
     return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));};
   const data=JSON.parse((await createApi({key:'dummy',fetchImpl,publicPaceMs:0}).handle('/api/assets')).body);
-  assert.equal(data.assets.length,14);
+  assert.equal(data.assets.length,20);
   assert.equal(data.fx.rates.IDR,16650);assert.equal(data.fx.rates.EUR,.92);
   assert.equal(data.fx.rates.SOL,.005);assert.equal(data.fx.rates.USDC,1);
   assert.equal(data.context.items.length,10);
@@ -123,10 +123,11 @@ test('fx rates derive from CoinGecko exchange_rates and simple/price',async()=>{
   assert.equal(data.context.updatedAt,'2026-12-12T09:48:56.000Z');
   assert.equal(data.context.gold.price,4000); // 100000 USD per BTC / 25 XAU per BTC
   assert.equal(data.context.gold.indicative,true);
-  assert.equal(data.context.crypto.length,50);
+  assert.equal(data.context.crypto.length,100);
   assert.ok(data.context.crypto.some(c=>c.symbol==='USDT')); // table keeps API order
   assert.equal(data.context.crypto.find(c=>c.id==='figure-heloc').change24h,null);
   assert.equal(data.context.crypto[0].url,'https://www.coingecko.com/en/coins/bitcoin');
+  assert.equal(data.context.crypto[0].circulatingSupply,20120000);assert.equal(data.context.crypto.find(c=>c.symbol==='USDT').stable,true);
   assert.ok(data.context.crypto[0].sparkline7d.length>=40&&data.context.crypto[0].marketCap>9e11);
   assert.deepEqual(data.context.fxContext.pairs.map(x=>x.pair),
     ['XAU/USD','EUR/USD','GBP/USD','USD/JPY','AUD/USD','USD/CHF','USD/CAD','NZD/USD','USD/IDR']);
@@ -260,7 +261,10 @@ test('global overview is cached context and survives a chart 429',async()=>{
       total_volume:{usd:57888980354.04},market_cap_change_percentage_24h_usd:.5155,
       market_cap_percentage:{btc:54.3577,eth:10.1426},fear_and_greed_index:{value:15,sentiment:'extreme_fear'},updated_at:1797069159}});}
     if(u.pathname.endsWith('/global/fear_and_greed_chart'))return jsonResponse({fear_and_greed:[[1794441600000,33,'fear'],[1797068800000,15,'extreme_fear'],[1,140,'bogus']]});
-    if(u.pathname.endsWith('/search/trending'))return jsonResponse({coins:[{item:{id:'evaa-protocol',name:'EVAA Protocol',symbol:'EVAA',market_cap_rank:866,small:'https://coin-images.coingecko.com/x.png',data:{price:.793,price_change_percentage_24h:{usd:12.4}}}},{item:{id:'bad id!',name:'Bad',symbol:'B',data:{price:1}}}]});
+    if(u.pathname.endsWith('/search/trending'))return jsonResponse({coins:[{item:{id:'evaa-protocol',name:'EVAA Protocol',symbol:'EVAA',market_cap_rank:866,small:'https://coin-images.coingecko.com/x.png',data:{price:.793,price_change_percentage_24h:{usd:12.4}}}},...Array.from({length:14},(_,i)=>({item:{id:'t'+i,name:'T'+i,symbol:'T'+i,data:{price:1}}})),{item:{id:'bad id!',name:'Bad',symbol:'B',data:{price:1}}}]});
+    if(u.pathname.endsWith('/coins/top_gainers_losers')){const r=(p,n)=>Array.from({length:n},(_,i)=>({id:p+i,name:p+i,symbol:p+i,usd:1,usd_24h_change:i,usd_24h_vol:1000}));return jsonResponse({top_gainers:r('g',35),top_losers:r('l',35)})}
+    if(u.pathname.endsWith('/derivatives'))return jsonResponse(Array.from({length:35},(_,i)=>({coin_id:'bitcoin',contract_type:'perpetual',market:'M',symbol:'BTC'+i,price:1,funding_rate:.01,open_interest:1000-i,volume_24h:5})));
+    if(u.pathname.endsWith('/coins/list/new'))return jsonResponse(Array.from({length:60},(_,i)=>({id:'n'+i,symbol:'n'+i,name:'N'+i,activated_at:1797000000})));
     if(u.pathname.endsWith('/rwas/markets'))return jsonResponse([]);
     if(u.pathname.endsWith('/coins/markets'))return jsonResponse([]);
     return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));};
@@ -272,7 +276,7 @@ test('global overview is cached context and survives a chart 429',async()=>{
   assert.equal(globalCalls,1);
   assert.equal(d.overview.fearGreed.value,15);
   assert.equal(d.overview.fearGreed.history.length,2); // out-of-range dropped
-  assert.equal(d.overview.trending.length,1); // bad id dropped
+  assert.equal(d.overview.trending.length,15);assert.equal(d.overview.gainers.length,30);assert.equal(d.overview.losers.length,30);assert.equal(d.overview.derivativesTop.length,30);assert.equal(d.overview.newCoins.length,50);
   assert.equal(d.overview.trending[0].url,'https://www.coingecko.com/en/coins/evaa-protocol');
   // API units are plain USD: 57,888,980,354 is billions (id-ID "57,9 M").
   assert.equal(d.overview.volume24h,57888980354.04);
@@ -280,14 +284,151 @@ test('global overview is cached context and survives a chart 429',async()=>{
 });
 
 test('Jupiter quote and SEC filings are read-only complements',async()=>{
+  const secPaths=[];
   const fetchImpl=async url=>{const u=new URL(url);
     if(u.hostname==='lite-api.jup.ag')return jsonResponse({outAmount:'28438169',priceImpactPct:'0.000116',routePlan:[{}]});
-    if(u.pathname.endsWith('company_tickers.json'))return jsonResponse({0:{cik_str:1318605,ticker:'TSLA',title:'Tesla'}});
-    if(u.hostname==='data.sec.gov')return jsonResponse({name:'Tesla, Inc.',filings:{recent:{form:['10-Q','4'],filingDate:['2026-10-22','2026-10-01'],accessionNumber:['0001-26-1','x'],primaryDocument:['a.htm','c.htm']}}});
+    // www.sec.gov answered company_tickers.json with 403 from server IPs;
+    // the runtime must never depend on that lookup again.
+    if(u.hostname==='www.sec.gov')throw new Error('tickers lookup must not be called');
+    if(u.hostname==='data.sec.gov'){secPaths.push(u.pathname);
+      if(u.pathname.includes('0000884394'))return jsonResponse({name:'SPDR S&P 500 ETF TRUST',filings:{recent:{form:['N-30D','497','N-CSR'],filingDate:['2026-11-27','2026-01-27','2004-12-03'],accessionNumber:['0001-26-2','0001-26-3','0001-04-4'],primaryDocument:['d.htm','e.htm','f.htm']}}});
+      return jsonResponse({name:'Tesla, Inc.',filings:{recent:{form:['10-Q','4'],filingDate:['2026-10-22','2026-10-01'],accessionNumber:['0001-26-1','x'],primaryDocument:['a.htm','c.htm']}}});}
     return jsonResponse({});};
   const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0});
   const q=JSON.parse((await api.handle('/api/quote',new URLSearchParams({asset:'tsla',amount:'100'}))).body);
   assert.equal(q.tokens,0.28438169);
   const c=JSON.parse((await api.handle('/api/company',new URLSearchParams({asset:'tsla'}))).body);
   assert.equal(c.filings.length,1);assert.equal(c.filings[0].form,'10-Q');
+  assert.equal(c.filings[0].url,'https://www.sec.gov/Archives/edgar/data/1318605/0001261/a.htm');
+  // ETF trusts report on N-30D/N-CSR, and ancient rows never pad the list.
+  const s=JSON.parse((await api.handle('/api/company',new URLSearchParams({asset:'spy'}))).body);
+  assert.deepEqual(s.filings.map(f=>f.form),['N-30D']);
+  assert.deepEqual(secPaths,['/submissions/CIK0001318605.json','/submissions/CIK0000884394.json']);
+});
+
+test('coin detail is internal, cached, validated, and has no verdict',async()=>{
+  let calls=0;const ohlcUrls=[];
+  const fetchImpl=async url=>{const u=new URL(url);calls++;
+    if(u.pathname.endsWith('/coins/bitcoin'))return jsonResponse({id:'bitcoin',name:'Bitcoin',symbol:'btc',
+      market_cap_rank:1,image:{large:'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png'},
+      categories:['Layer 1 (L1)','GMCI Index'],description:{en:'<p>Bitcoin &amp; money.</p>',id:'<p>Bitcoin uang.</p>'},localization:{id:'Bitcoin'},sentiment_votes_up_percentage:75.51,sentiment_votes_down_percentage:24.49,
+      links:{homepage:['https://bitcoin.org/'],whitepaper:'https://bitcoin.org/bitcoin.pdf'},
+      last_updated:'2026-12-12T10:00:00.000Z',market_data:{current_price:{usd:47500},
+      price_change_percentage_1h_in_currency:{usd:.2},price_change_percentage_24h_in_currency:{usd:2.1},
+      price_change_percentage_7d_in_currency:{usd:5},price_change_percentage_30d_in_currency:{usd:-3},price_change_percentage_1y_in_currency:{usd:-48},fully_diluted_valuation:{usd:997500000000},
+      market_cap:{usd:950000000000},total_volume:{usd:24000000000},high_24h:{usd:48000},low_24h:{usd:46000},
+      ath:{usd:126000},ath_date:{usd:'2026-01-01T00:00:00.000Z'},ath_change_percentage:{usd:-62},
+      atl:{usd:67},atl_date:{usd:'2013-07-06T00:00:00.000Z'},atl_change_percentage:{usd:70000},
+      circulating_supply:20100000,total_supply:20100000,max_supply:21000000}});
+    if(u.pathname.endsWith('/coins/bitcoin/market_chart'))return jsonResponse({
+      prices:Array.from({length:60},(_,i)=>[1700000000000+i*86400000,40000+i*100]),
+      total_volumes:Array.from({length:60},(_,i)=>[1700000000000+i*86400000,1000000+i])});
+    if(u.pathname.endsWith('/coins/bitcoin/tickers'))return jsonResponse({tickers:[
+      {base:'BTC',target:'USDT',market:{name:'Spot A'},converted_last:{usd:47510},converted_volume:{usd:900000000},trust_score:'green',is_stale:false,is_anomaly:false},
+      {base:'BTC',target:'USD',market:{name:'Spot B'},converted_last:{usd:47490},converted_volume:{usd:500000000},trust_score:null,is_stale:false,is_anomaly:false},
+      {base:'BTC',target:'USDT',market:{name:'X Futures'},converted_last:{usd:47500},converted_volume:{usd:9e9},is_stale:false,is_anomaly:false},
+      {base:'BTC',target:'USDT',market:{name:'Stale'},converted_last:{usd:47500},converted_volume:{usd:8e9},is_stale:true,is_anomaly:false},
+      {base:'BTC',target:'USDT',market:{name:'Wild'},converted_last:{usd:90000},converted_volume:{usd:7e9},is_stale:false,is_anomaly:false}]});
+    if(u.pathname.endsWith('/coins/categories/list'))return jsonResponse([{category_id:'layer-1',name:'Layer 1 (L1)'}]);
+    if(u.pathname.endsWith('/coins/markets'))return jsonResponse([
+      {id:'bitcoin',name:'Bitcoin',symbol:'btc',current_price:47500,market_cap_rank:1},
+      {id:'ethereum',name:'Ethereum',symbol:'eth',current_price:1461,market_cap_rank:2,price_change_percentage_24h_in_currency:.9,market_cap:1.7e11,image:'https://coin-images.coingecko.com/x.png'}]);
+    if(u.pathname.endsWith('/coins/bitcoin/ohlc')){ohlcUrls.push(u);return jsonResponse(
+      Array.from({length:40},(_,i)=>[1700000000000+i*86400000,40000+i*100,40500+i*100,39800+i*100,40200+i*100]))}
+    return jsonResponse({});};
+  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0});
+  const r=await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d'}));
+  assert.equal(r.statusCode,200);
+  const d=JSON.parse(r.body);
+  assert.equal(d.name,'Bitcoin');assert.equal(d.rank,1);assert.equal(d.maxSupply,21000000);
+  assert.equal(d.description,'Bitcoin & money.');assert.ok(d.chart.points.length>10);
+  assert.equal(d.verdict,undefined);assert.equal(d.checks,undefined);
+  assert.equal(d.sentimentUp,75.51);assert.equal(d.sentimentDown,24.49);
+  assert.equal(JSON.parse((await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d',lang:'id'}))).body).description,'Bitcoin uang.');
+  assert.equal(d.change1y,-48);assert.ok(d.fdv>0);
+  assert.deepEqual(d.markets.rows.map(x=>x.exchange),['Spot A','Spot B']); // futures/stale/wild removed
+  assert.equal(d.markets.returned,5);
+  assert.equal(d.similar.category,'Layer 1 (L1)');
+  assert.deepEqual(d.similar.rows.map(x=>x.id),['ethereum']);
+  assert.equal(d.candles,null); // OHLC is lazy
+  const withCandles=JSON.parse((await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d',candles:'1'}))).body);
+  assert.equal(withCandles.candles.candles.length,40);
+  assert.equal(withCandles.candles.candles[0][5],null); // OHLC has no volume, none invented
+  const before=calls;
+  await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d'}));
+  assert.equal(calls,before); // detail + chart both cached
+  assert.equal((await api.handle('/api/coin',new URLSearchParams({id:'../etc',range:'30d'}))).statusCode,400);
+  // Official coin OHLC timeframes only: auto 30m/4h/4d, paid hourly/daily,
+  // 12h aggregated from hourly. No 1m/5m/15m coin candles exist upstream.
+  for(const tf of ['30m','1h','12h','1d','4d'])
+    await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d',candles:'1',tf}));
+  assert.deepEqual(ohlcUrls.map(u=>[u.searchParams.get('days'),u.searchParams.get('interval')]),
+    [['30',null],['1',null],['7','hourly'],['90','hourly'],['180','daily'],['365',null]]);
+  assert.equal(withCandles.candles.tf,'4h');
+  assert.equal((await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d',candles:'1',tf:'15m'}))).statusCode,400);
+  assert.equal((await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'5y'}))).statusCode,400);
+});
+
+test('image proxy serves only the two CoinGecko image hosts, cached',async()=>{
+  let calls=0;
+  const fetchImpl=async(url)=>{calls++;
+    if(String(url).includes('/big.png'))return {ok:true,status:200,
+      headers:{get:h=>h==='content-type'?'image/png':null},arrayBuffer:async()=>new ArrayBuffer(3000000)};
+    if(String(url).includes('/page.html'))return {ok:true,status:200,
+      headers:{get:h=>h==='content-type'?'text/html':null},arrayBuffer:async()=>new ArrayBuffer(10)};
+    return {ok:true,status:200,headers:{get:h=>h==='content-type'?'image/png':null},
+      arrayBuffer:async()=>new Uint8Array([137,80,78,71]).buffer}};
+  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0});
+  const good='https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1';
+  const r=await api.handle('/api/img',new URLSearchParams({u:good}));
+  assert.equal(r.statusCode,200);assert.equal(r.headers['content-type'],'image/png');
+  assert.match(r.headers['cache-control'],/max-age=604800/);
+  assert.equal(r.headers['x-content-type-options'],'nosniff');
+  assert.deepEqual([...r.body],[137,80,78,71]);
+  await api.handle('/api/img',new URLSearchParams({u:good}));
+  assert.equal(calls,1); // warm-instance cache
+  for(const bad of ['https://evil.example/x.png','http://coin-images.coingecko.com/x.png',
+      'https://coin-images.coingecko.com.evil.example/x.png','https://user:pass@assets.coingecko.com/x.png',
+      'https://assets.coingecko.com:8443/x.png','https://pro-api.coingecko.com/api/v3/coins','not a url',''])
+    assert.equal((await api.handle('/api/img',new URLSearchParams({u:bad}))).statusCode,400,bad);
+  assert.equal((await api.handle('/api/img',new URLSearchParams({u:'https://assets.coingecko.com/big.png'}))).statusCode,502);
+  assert.equal((await api.handle('/api/img',new URLSearchParams({u:'https://assets.coingecko.com/page.html'}))).statusCode,502);
+});
+
+test('cold assets stay in one bounded upstream lane, core first',async()=>{
+  let running=0,max=0,calls=0; const order=[];
+  const fetchImpl=async url=>{const u=new URL(url);calls++;running++;max=Math.max(max,running);
+    order.push(u.pathname);
+    await new Promise(r=>setTimeout(r,15)); running--;
+    if(u.pathname.endsWith('/pools'))return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));
+    if(u.pathname.endsWith('/rwas/markets')||u.pathname.endsWith('/coins/markets'))return jsonResponse([]);
+    return jsonResponse({});};
+  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0,upstreamConcurrency:3});
+  const res=await api.handle('/api/assets');
+  const d=JSON.parse(res.body);
+  assert.equal(d.assets.length,20);
+  assert.ok(d.assets.every(a=>a.summary?.main?.price===100));
+  assert.equal(calls,32); // 2 references + 20 pools + 2 fx + 1 context + 7 overview, no depth ids
+  assert.ok(max<=3,`max concurrent upstream ${max}`);
+  assert.ok(order[0].endsWith('/rwas/markets')&&order[2].endsWith('/pools'),'verdict core submitted first');
+  assert.deepEqual(d.degraded,[]);
+  assert.match(res.headers['netlify-cdn-cache-control'],/durable, s-maxage=60, stale-while-revalidate=180/);
+});
+
+test('a hanging optional section degrades by name instead of holding the verdict',async()=>{
+  const fetchImpl=async url=>{const u=new URL(url);
+    if(u.pathname.endsWith('/global'))return new Promise(()=>{}); // never answers
+    if(u.pathname.endsWith('/pools'))return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));
+    if(u.pathname.endsWith('/rwas/markets')||u.pathname.endsWith('/coins/markets'))return jsonResponse([]);
+    return jsonResponse({});};
+  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0,assetsBudgetMs:250});
+  const t0=Date.now(), res=await api.handle('/api/assets'), elapsed=Date.now()-t0;
+  const d=JSON.parse(res.body);
+  assert.ok(elapsed<3000,`returned in ${elapsed}ms`);
+  assert.equal(d.assets.length,20);
+  assert.ok(d.assets.every(a=>a.summary?.main?.price===100),'verdict intact');
+  assert.equal(d.overview,null);
+  assert.deepEqual(d.degraded,['overview']);
+  assert.equal(res.headers['cache-control'],'no-store'); // never CDN-store a degraded snapshot
+  assert.equal(res.headers['netlify-cdn-cache-control'],undefined);
 });

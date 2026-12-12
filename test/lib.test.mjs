@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {marketStatus,summarizePools,sizePressure,summarizeVenues,summarizeChart,formatNewYorkEvent,plainDexName} from '../lib.mjs';
+import {marketStatus,summarizePools,sizePressure,lightSizeLimit,summarizeVenues,summarizeChart,formatNewYorkEvent,plainDexName} from '../lib.mjs';
 test('regular US hours',()=>{assert.equal(marketStatus(new Date('2026-12-14T15:00:00Z')).open,true);assert.equal(marketStatus(new Date('2026-12-12T15:00:00Z')).open,false)});
 test('scheduled NYSE holiday and early close',()=>{
  const holiday=marketStatus(new Date('2026-12-25T15:00:00Z'));
@@ -182,7 +182,7 @@ test('agenda: official dates, DST-safe ET conversion, tentative FOMC',()=>{
 
 import {sinceLastCloseDrift,lastSessionClose,poolGapPer1000} from '../lib.mjs';
 test('SLVx is monitored very thin with an honest light; empty pools have none',()=>{
-  assert.equal(ASSETS.length,14);assert.ok(ASSETS.find(a=>a.id==='slv'));
+  assert.equal(ASSETS.length,20);assert.ok(ASSETS.find(a=>a.id==='slv'));
   assert.ok(!ASSETS.find(a=>['btc','vti','tqqq'].includes(a.id)));
   const s=summarizePools([{price:42.31,reserve:3078,volume24h:0},{price:54.06,reserve:2740,volume24h:0},{price:39.76,reserve:1410,volume24h:13}],39.59,{open:false});
   assert.equal(s.veryThin,true);assert.equal(s.points,0);assert.equal(s.verdict,'wait');
@@ -206,4 +206,72 @@ test('analysis indicators are honest on sparse data',async()=>{
   assert.equal(macd([1,2,3]).line.filter(v=>v!=null).length,0);
   assert.ok(bollinger(Array.from({length:30},(_,i)=>100+Math.sin(i))).upper.at(-1)>100);
   assert.equal(vwap([[0,1,2,1,2,0]])[0],null);
+});
+
+test('display prices: two decimals at or above one, significant below',async()=>{
+  const {formatDisplayAmount}=await import('../lib.mjs');
+  // The user's 21:01 screenshot column, one rule now:
+  assert.equal(formatDisplayAmount(45.2641,'en-US'),'45.26');
+  assert.equal(formatDisplayAmount(127.89,'en-US'),'127.89');
+  assert.equal(formatDisplayAmount(271.7,'en-US'),'271.70');
+  assert.equal(formatDisplayAmount(712.36,'en-US'),'712.36');
+  assert.equal(formatDisplayAmount(1,'en-US'),'1.00');
+  assert.equal(formatDisplayAmount(0,'en-US'),'0.00');
+  assert.equal(formatDisplayAmount(47796,'en-US'),'47,796.00');
+  assert.equal(formatDisplayAmount(0.04760294,'en-US'),'0.04760');
+  assert.equal(formatDisplayAmount(0.99975,'en-US'),'0.9998');
+  assert.equal(formatDisplayAmount(0.00002094,'en-US'),'0.00002094');
+  assert.equal(formatDisplayAmount(-45.2641,'en-US'),'-45.26');
+  assert.equal(formatDisplayAmount(461538.4,'en-US'),'461,538'); // SATS whole
+  assert.equal(formatDisplayAmount(1000,'en-US',0),'1,000');
+  assert.equal(formatDisplayAmount(45.2641,'id-ID'),'45,26');
+  assert.equal(formatDisplayAmount(NaN,'en-US'),'');
+});
+
+test('Ask Owl matches real assets and topics, never predicts or invents',async()=>{
+  const {matchAskQuery}=await import('../lib.mjs');
+  const assets=[{id:'tsla',token:'TSLAx',symbol:'TSLA',name:'Tesla'},
+    {id:'coin',token:'COINx',symbol:'COIN',name:'Coinbase'},{id:'gld',token:'GLDx',symbol:'GLD',name:'SPDR Gold Shares'}];
+  const coins=[{id:'bitcoin',symbol:'BTC',name:'Bitcoin'},{id:'solana',symbol:'SOL',name:'Solana'}];
+  const m=q=>matchAskQuery(q,{assets,coins});
+  assert.equal(m('bitcoin').kind,'coin');assert.equal(m('harga BTC sekarang').coinId,'bitcoin');
+  assert.equal(m('tesla').assetId,'tsla');assert.equal(m('TSLAx').kind,'asset');
+  assert.equal(m('pool tipis').kind,'thin');assert.equal(m('Which pool is thinnest?').kind,'thin');
+  assert.equal(m('fear').kind,'fear');assert.equal(m('Fear & Greed sekarang?').kind,'fear');
+  assert.equal(m('emas').kind,'gold');assert.equal(m('agenda').kind,'agenda');
+  assert.deepEqual([m('berita solana').kind,m('berita solana').coinId],['news','solana']);
+  assert.equal(m('kurs rupiah').kind,'fx');assert.equal(m('pantauan saya').kind,'watch');
+  assert.equal(m('trending').kind,'trending');assert.equal(m('selisih pool').kind,'gap');
+  assert.equal(m('bitcoin besok naik?').kind,'prediction');
+  assert.equal(m('should I buy Tesla?').kind,'prediction');
+  assert.equal(m('xyzzy plugh').kind,'unknown');assert.equal(m('').kind,'unknown');
+  assert.equal(m('¿Cómo están los tokens?').kind,'breadth');
+  assert.equal(m('Các token thế nào?').kind,'breadth');
+});
+
+test('wallet values raw tokens, not the Scaled UI display balance',async()=>{
+ // On-chain shape probed 2026-12-13: MCDx effective multiplier 1.0261, so
+ // 10 raw tokens (8 decimals) read as a 10.2614 uiAmount. Pool prices are
+ // per raw token; holdings must stay 10 or the value is 2.61% too high.
+ const mcd=ASSETS.find(a=>a.id==='mcd');
+ const fetchImpl=async(url,opts)=>{
+  const prog=JSON.parse(opts.body).params[1].programId;
+  const rows=prog.startsWith('Tokenz')?[
+   {account:{data:{parsed:{info:{mint:mcd.mint,tokenAmount:{amount:'1000000000',decimals:8,uiAmount:10.261358586171303,uiAmountString:'10.26135859'}}}}}},
+   {account:{data:{parsed:{info:{mint:ASSETS[0].mint,tokenAmount:{amount:'250000000',decimals:8,uiAmount:2.5}}}}}}]:[];
+  return {ok:true,status:200,headers:{get:()=>null},json:async()=>({result:{value:rows}})};};
+ const d=JSON.parse((await createApi({fetchImpl}).handle('/api/wallet',
+   new URLSearchParams({address:ASSETS[2].mint}))).body);
+ assert.deepEqual(d.holdings,{mcd:10,tsla:2.5});
+ assert.equal(d.scaledHoldings.mcd,10.261358586171303);
+ assert.ok(Math.abs(d.multipliers.mcd-1.0261358586171303)<1e-12);
+ assert.equal(d.multipliers.tsla,1);
+});
+
+test('light size limit is the exact inverse of size pressure at 0.5%',()=>{
+ assert.ok(Math.abs(sizePressure(lightSizeLimit(398000),398000)-0.5)<1e-12);
+ assert.equal(lightSizeLimit(398000),1000);
+ assert.ok(Math.abs(lightSizeLimit(3000)-7.537688442211055)<1e-12); // thin pool: dollars, not $0
+ for(const bad of [0,-5,null,undefined,NaN]) assert.equal(lightSizeLimit(bad),null);
+ assert.equal(lightSizeLimit(1000,0),null); assert.equal(lightSizeLimit(1000,100),null);
 });
