@@ -1493,3 +1493,168 @@ body[data-view=today] .search{min-height:36px}
 body[data-view=today] #ask{order:8}body[data-view=today] #context{order:9}
 @media(min-width:769px){.market-tools{flex-wrap:nowrap}.market-tools .search{flex:0 1 280px}}
 @media(max-width:768px){#appNav button{font-size:10.5px;letter-spacing:-.01em}}
+
+/* ===== 2026-12-12 phone tidy pass (user screenshot 17:56 WIB).
+   Root causes: a legacy "#appNav button span{font-size:19px}" inflated the
+   bottom-nav labels, the glance lights squeezed the verdict copy, the
+   global strip and highlight cards were clipped mid-item, and the brand
+   name was hidden under 480px. Phones now get a wrapped stat grid, stacked
+   full-width highlight cards, and a two-column verdict. Desktop untouched. */
+.hl-logo{position:relative;width:24px;height:24px;flex:none;border-radius:50%;background:var(--soft);color:var(--muted);display:grid;place-items:center;font-size:10px;font-weight:750;overflow:hidden}
+.hl-logo img{position:absolute;inset:0;width:24px;height:24px;border-radius:50%;object-fit:cover;background:#fff}
+@media(max-width:768px){
+ /* Header: mark + name stay, controls compact, search on its own row */
+ .header-in{padding-left:12px;padding-right:12px;gap:6px;flex-wrap:wrap}
+ .brand{font-size:14.5px;gap:6px;letter-spacing:-.02em}
+ .brand span{display:inline}
+ .brand-mark{width:28px;height:28px;flex-basis:28px;border-radius:7px}
+ .head-actions{gap:4px}
+ .theme-sel{width:78px;max-width:78px;font-size:12px;padding:5px 3px;min-height:36px}
+ .lang-btn{padding:5px 7px;gap:4px;font-size:12px;min-height:36px}
+ .lang-btn>svg{display:none}
+ main,footer{padding-left:14px;padding-right:14px}
+ /* Global strip: 3x2 grid, nothing clipped, no hidden scroll */
+ .gstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 12px;padding:8px 14px;white-space:normal;overflow:visible;mask-image:none;-webkit-mask-image:none;font-size:12.5px}
+ .gstrip>span{min-width:0;line-height:1.25}
+ .gstrip small{display:block;font-size:10.5px;margin:0;color:var(--muted)}
+ .gstrip b{font-size:12.5px;white-space:nowrap}
+ .gstrip-src{margin:0;align-self:end;font-size:11px}
+ /* Verdict glance: copy left, price right, compact action */
+ .glance .lights{display:none}
+ .glance-top{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px 10px;align-items:center}
+ .glance-copy .kicker{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .glance-copy b{font-size:18px;white-space:nowrap}
+ .glance-score{font-size:13.5px}
+ .glance-price{text-align:right;line-height:1.2}
+ .glance-price>span{font-size:11px}
+ .glance-price b{font-size:19px}
+ .glance-price small{font-size:11.5px}
+ .glance-top .watch{grid-column:1/-1;justify-self:start;width:auto;min-height:36px;padding:6px 14px;font-size:12.5px;border-radius:999px}
+ .stats-rail{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stats-rail>span{padding:8px 12px;min-height:50px;gap:1px}
+ .stats-rail small{font-size:10.5px;line-height:1.2}
+ .stats-rail b{font-size:13.5px;line-height:1.25}
+ /* Highlights: stacked full width, no clipped neighbour card */
+ .hl-grid{display:grid;grid-template-columns:1fr;overflow:visible;padding-bottom:0;gap:10px}
+ .hl-grid .hl-card{flex:none}
+ .hl-note{white-space:normal}
+ .hl-row{min-height:46px}
+ /* Tabs wrap instead of clipping */
+ .market-tools .tabs,.tabs{flex-wrap:wrap;overflow:visible;row-gap:6px}
+ .detail-tabs{flex-wrap:wrap;overflow:visible;padding:0 4px;gap:0 2px}
+ .detail-tabs button{padding:8px 8px;font-size:12.5px;min-height:40px}
+ /* Asset header: name and token on separate lines, no ellipsis */
+ .v-head{gap:10px;align-items:flex-start}
+ .v-logo{width:40px;height:40px}
+ .v-name b{font-size:16.5px;white-space:normal;line-height:1.2}
+ .v-name b small{display:block;font-size:11.5px;margin-top:1px}
+ .v-name>small{font-size:12px;line-height:1.3}
+ .v-price b{font-size:19px}
+ .v-price small{font-size:11px}
+ .verdict .v-status h2{font-size:19px}
+ .seg-btn{font-size:12px;padding:8px 1px}
+ /* Bottom nav: kill the legacy 19px span, five even columns */
+ #appNav{gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+ #appNav button{min-width:0;min-height:56px;padding:5px 1px;gap:3px;font-size:10.5px}
+ #appNav button span{font-size:10.5px;line-height:1.1}
+ #appNav .nav-ico svg{width:20px;height:20px}
+ #appNav .nav-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+ .hero h1{font-size:17px}
+}
+@media(max-width:380px){
+ .brand{font-size:13.5px}
+ .theme-sel{width:72px;max-width:72px}
+ .glance-copy b{font-size:17px}
+ .stats-rail>span{padding:8px 10px}
+}
+
+/* Highlights alignment: fixed columns so number, logo slot, name/ticker
+   and price line up exactly whether the CoinGecko logo loads or fails
+   (Nexa/Drift sat indented when a failed logo collapsed the flex row). */
+.hl-row{display:grid;grid-template-columns:14px 24px minmax(0,1fr) auto;gap:9px;align-items:center}
+.hl-n{width:14px;text-align:center}
+.hl-id{min-width:0}
+.hl-num{justify-self:end}
+@media(max-width:768px){
+ .brand{font-size:13.5px}
+ .brand-mark{width:26px;height:26px;flex-basis:26px}
+ .theme-sel{width:86px;max-width:86px;font-size:11.5px}
+ .gstrip small{min-height:25px}
+ .stats-rail small{min-height:25px}
+}
+@media(max-width:380px){.theme-sel{width:84px;max-width:84px}.brand{font-size:13px}}
+.fear-gauge{position:relative;max-width:196px;margin:2px auto 0}
+.fear-gauge svg{width:100%;height:auto;display:block}
+.fear-needle{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.fear-hub{fill:var(--ink)}
+.fear-tick{fill:var(--faint);font-size:9.5px;font-weight:600}
+.fear-center{position:absolute;left:0;right:0;bottom:16%;display:grid;justify-items:center;line-height:1.05;pointer-events:none}
+.fear-center b{font-size:27px;font-weight:780;letter-spacing:-.03em}
+.fear-center span{color:var(--muted);font-size:11.5px;font-weight:680}
+.fear-hist{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin-top:6px}
+.fear-hist span{color:var(--faint);font-size:10.5px;font-weight:700}
+.fear-hist svg{width:100%;height:36px;display:block}
+.fear-mid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.fear-area{fill:color-mix(in srgb,var(--green) 14%,transparent)}
+.fear-line{fill:none;stroke:var(--green);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.fear-dot{fill:var(--green)}
+
+/* ===== 2026-12-12 full checklist pass vs top-tier references.
+   Colour/type/spacing/radius/border/shadow/icons/logos/header/search/tabs/
+   filters/table/chart/cards/footer/hover/loading/empty/error/a11y. ===== */
+:root,html[data-theme=light]{--faint:#687182;--line:#e3e6eb}
+html[data-theme=dark]{--faint:#8b95a5}
+body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.glance-logo{width:40px;height:40px;border-radius:11px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line);flex:none}
+.overview-card,.ask-card,.changed-card,.info-card,.history-card,.context-card,.daily-card,.hl-card,.glance,.verdict.vcard,.market-table,.crypto-table{border-radius:14px}
+html[data-theme=light] .hl-card,html[data-theme=light] .glance,html[data-theme=light] .overview-card{box-shadow:0 1px 2px #161a2206}
+.head-search,.search{transition:border-color .15s,box-shadow .15s,background .15s}
+.head-search:focus-within,.search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 16%,transparent)}
+button,a.hl-row,.asset,.crypto-row{transition:background-color .13s,color .13s,border-color .13s}
+button:active{transform:translateY(1px)}
+@media(hover:hover){
+ .market-table .asset:hover,.crypto-row:hover,.hl-row:hover,.pool-row:hover,.news-card:hover{background:var(--hover)}
+ .tab:hover,.ask-chip:hover,.watch:hover,.ghost:hover{border-color:var(--faint)}
+ .heat-tile:hover{filter:brightness(.97)}
+ #appNav button:hover{color:var(--ink)}
+}
+.market-head,.crypto-head{font-size:11.5px;letter-spacing:.01em}
+.market-table .asset,.crypto-row{font-variant-numeric:tabular-nums}
+.avatar,.v-logo,.crypto-row img{box-shadow:0 0 0 1px var(--line2)}
+.tab,.ask-chip,.seg-btn{font-weight:650}
+.loading{border:1px dashed var(--line);border-radius:14px;background:var(--inset);font-size:13.5px;margin:12px 0}
+.notice{border-radius:12px}
+.skeleton i{border-radius:14px}
+.chart-box text{font-family:inherit}
+footer{border-top:1px solid var(--line)}
+.foot-grid a,.foot-grid button{min-height:34px}
+.fear-center{bottom:-4px}
+.fear-center b{font-size:24px}
+.fear-gauge{padding-bottom:34px}
+.fear-hist{margin-top:2px}
+::placeholder{color:var(--faint)}
+@media(max-width:768px){
+ .theme-sel{width:94px;max-width:94px;padding:5px 4px 5px 8px}
+ .gstrip small{min-height:0}
+ .gstrip>span:nth-child(-n+3) small{min-height:25px}
+ .stats-rail small{min-height:0}
+ .stats-rail>span:nth-child(-n+3) small{min-height:25px}
+ .glance-top{grid-template-columns:36px minmax(0,1fr) auto;gap:6px 10px}
+ .glance-logo{width:36px;height:36px;border-radius:10px}
+ .market-tools .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .market-tools .tab{flex:0 0 auto;font-size:12.5px;padding:7px 11px;min-height:36px}
+ .ov-grid{grid-template-columns:1fr 1fr;gap:10px 14px}
+ .crypto-seg .ask-chip{font-size:12px;padding:6px 11px;min-height:36px}
+ .section-head h2{font-size:17px}
+ #updated{font-size:11.5px}
+ .detail-tabs{position:static}
+ .news-card,.agenda-item,.daily-card{border-radius:14px}
+ input,select{font-size:16px}
+ .theme-sel{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+@media(max-width:768px){
+ .theme-sel{appearance:none;-webkit-appearance:none;width:84px;max-width:84px;padding:5px 18px 5px 8px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+ .flag{width:18px;height:12px}
+ .lang-btn{padding:5px 6px}
+}

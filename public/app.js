@@ -776,7 +776,35 @@ function overviewNotesHTML(){const t=T[lang],o=data.overview;if(!o||!highlightsO
  return `<div class="ov-notes">${o.derivatives?.length?`<p class="deriv-line"><b>${t.derivTitle}</b> ${o.derivatives.map(d=>`${d.coin==='bitcoin'?'BTC':'SOL'} ${t.funding} ${d.fundingRate==null?'—':pct(d.fundingRate*100)} · ${t.oi} ${compact(d.openInterest)} <small>(${esc(d.market)})</small>`).join(' &nbsp;·&nbsp; ')}<br><small>${t.derivNote}</small></p>`:''}
  ${bullets.length?`<h3 class="ov-summary">${t.summaryTitle}</h3><ul class="ov-bullets">${bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}</div>`;}
 
-function hlRow(c,i){return `<a class="hl-row" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer"><span class="hl-n">${i+1}</span>${c.image?`<img src="${esc(c.image)}" alt="" width="24" height="24" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="hl-id"><b>${esc(c.name)}</b><small>${esc(c.symbol)}${c.rank?' · #'+c.rank:''}</small></span><span class="hl-num"><b>${coinMoney(c.price)}</b><em class="${c.change24h==null?'':c.change24h>=0?'up':'down'}">${c.change24h==null?'—':pct(c.change24h)}</em></span></a>`}
+function hlRow(c,i){return `<a class="hl-row" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer"><span class="hl-n">${i+1}</span><span class="hl-logo" aria-hidden="true">${esc((c.symbol||c.name||'?').slice(0,2))}${c.image?`<img src="${esc(c.image)}" alt="" width="24" height="24" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span><span class="hl-id"><b>${esc(c.name)}</b><small>${esc(c.symbol)}${c.rank?' · #'+c.rank:''}</small></span><span class="hl-num"><b>${coinMoney(c.price)}</b><em class="${c.change24h==null?'':c.change24h>=0?'up':'down'}">${c.change24h==null?'—':pct(c.change24h)}</em></span></a>`}
+
+// Fear & Greed gauge: semicircular zones + needle (the pattern every market
+// platform uses), value and sentiment in the middle, and the real 30-day
+// CoinGecko history on a fixed 0-100 scale below. No straight bar.
+function fearGaugeHTML(f,t){
+ const v=Math.min(100,Math.max(0,f.value)),cx=100,cy=88,r=68;
+ const pt=(x,rr=r)=>{const a=Math.PI*(1-x/100);return [cx+rr*Math.cos(a),cy-rr*Math.sin(a)]};
+ const arc=(a,b,c)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);
+  return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}"/>`};
+ const [nx,ny]=pt(v,r-16);
+ const zones=[[0,24,'#cf2e2e'],[26,44,'#e87a2e'],[46,54,'#e8b93d'],[56,74,'#7fb069'],[76,100,'#0a7a4b']];
+ const h=(f.history||[]).filter(x=>Number.isFinite(x[1]));
+ let hist='';
+ if(h.length>2){const W=200,H=40,pad=3;
+  const lo=Math.min(...h.map(x=>x[1])),hi=Math.max(...h.map(x=>x[1])),sp=Math.max(8,hi-lo);
+  const X=i=>pad+i*(W-2*pad)/(h.length-1),Y=x=>H-4-((x-lo+sp*.12)/(sp*1.24))*(H-8);
+  const line=h.map((x,i)=>`${X(i).toFixed(1)},${Y(x[1]).toFixed(1)}`).join(' ');
+  hist=`<div class="fear-hist"><span>${t.range30d}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+   ${lo<50&&hi>50?`<line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" class="fear-mid"/>`:' '}
+   <polygon points="${pad},${H} ${line} ${W-pad},${H}" class="fear-area"/>
+   <polyline points="${line}" class="fear-line"/>
+   <circle cx="${X(h.length-1)}" cy="${Y(h.at(-1)[1])}" r="3" class="fear-dot"/></svg></div>`}
+ return `<div class="fear-gauge" role="img" aria-label="${esc(t.fearTitle)} ${v}/100 ${f.sentiment?esc(t['sent_'+f.sentiment]||''):''}">
+  <svg viewBox="0 0 200 99" aria-hidden="true"><g fill="none" stroke-width="13" stroke-linecap="round">${zones.map(z=>arc(...z)).join('')}</g>
+  <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" class="fear-needle"/>
+  <circle cx="${cx}" cy="${cy}" r="6" class="fear-hub"/>
+  <text x="16" y="96" class="fear-tick">0</text><text x="100" y="10" text-anchor="middle" class="fear-tick">50</text><text x="184" y="96" text-anchor="end" class="fear-tick">100</text></svg>
+  <div class="fear-center"><b>${v}</b><span>${f.sentiment?esc(t['sent_'+f.sentiment]||''):''}</span></div></div>${hist}`}
 function highlightsHTML(){const t=T[lang],o=data.overview;if(!o||!highlightsOn)return '';
  const crypto=(data.context?.crypto||[]).filter(c=>c.change24h!=null);
  const gain=(o.gainers?.length?o.gainers:[...crypto].sort((a,b)=>b.change24h-a.change24h)).slice(0,3);
@@ -784,11 +812,7 @@ function highlightsHTML(){const t=T[lang],o=data.overview;if(!o||!highlightsOn)r
  const glNote=o.gainers?.length?t.official300:t.top50Note;
  const card=(title,note,rows)=>rows.length?`<article class="hl-card"><h3>${title}</h3><p class="hl-note">${note}</p><div class="hl-rows">${rows.map(hlRow).join('')}</div></article>`:'';
  const f=o.fearGreed;
- const fear=f?`<article class="hl-card fear-card"><h3>${t.fearTitle}</h3><p class="hl-note">${t.fearNote}</p>
-  <div class="fear-big"><b>${f.value}</b><span>${f.sentiment?esc(t['sent_'+f.sentiment]||''):''}</span></div>
-  <div class="fear-bar" role="img" aria-label="${esc(t.fearTitle)} ${f.value}/100"><i style="left:${Math.min(100,Math.max(0,f.value))}%"></i></div>
-  <div class="fear-scale"><span>0</span><span>50</span><span>100</span></div>
-  ${f.history?.length>2?`<div class="fear-spark">${sparkHTML(f.history.map(x=>x[1]))}</div>`:''}</article>`:'';
+ const fear=f?`<article class="hl-card fear-card"><h3>${t.fearTitle}</h3><p class="hl-note">${t.fearNote}</p>${fearGaugeHTML(f,t)}</article>`:'';
  const html=card(t.trendTitle,t.trendNote,(o.trending||[]).slice(0,3))+card(t.gainersTitle,glNote,gain)+card(t.losersTitle,glNote,lose)+fear;
  const tiles=data.assets.filter(a=>a.summary?.deviationPct!=null).map(a=>{const c=a.summary.deviationPct;
   const k=Math.min(1,Math.abs(c)/2);
@@ -921,7 +945,7 @@ function render(){text();renderNav();renderMethod();renderFooter();if(!data){
  const rangeLabel=r=>t['range'+r[0].toUpperCase()+r.slice(1)]||t[{ '30m':'range30m','1h':'range1h','6h':'range6h','24h':'range24h','7d':'range7d','30d':'range30d','90d':'range90d','1y':'range1y',all:'rangeAll'}[r]];
  const watched=watchIds(),isW=watched.includes(a.id),max=Math.max(...s.pools.map(p=>p.reserve));
  const light=v=>`<span class="lights" aria-hidden="true">${['wait','careful','calm'].map(x=>`<i class="${x} ${x===v?'on':''}"></i>`).join('')}</span>`;
- $('#glance').innerHTML=`<div class="glance ${s.verdict}"><div class="glance-top">${light(s.verdict)}<div class="glance-copy"><span class="kicker">${esc(a.name)} · ${esc(a.token)} · ${t[a.type]}</span><b>${t[s.verdict]} <span class="glance-score">${s.points}/7</span></b><small>${t.glanceNote}</small></div><div class="glance-price"><span>${t.price}</span><b>${money(s.main.price)}</b><small class="${s.main.change24h>=0?'up-l':'down-l'}">${s.main.change24h!=null?pct(s.main.change24h)+' '+t.h24:''}</small></div><button type="button" class="watch" id="seeChecks">${t.seeChecks}</button></div><div class="stats-rail"><span><small>${t.bestPool}</small><b>${money(s.bestPool.price)}</b></span><span><small>${t.referenceGap}</small><b>${pct(s.deviationPct)}</b></span><span><small>${t.liquidityCol}</small><b>${compact(s.totalReserve)}</b></span><span><small>${t.gapCol}</small><b>${pct(s.spreadPct).replace('+','')}</b></span><span><small>${t.poolsCount}</small><b>${s.pools.length}</b></span><span><small>${t.market}</small><b>${m.open?t.open:t.closed}</b></span></div></div>`;
+ $('#glance').innerHTML=`<div class="glance ${s.verdict}"><div class="glance-top">${logo(a)?`<img class="glance-logo" src="${esc(logo(a))}" alt="" width="40" height="40" decoding="async" onerror="this.remove()">`:light(s.verdict)}<div class="glance-copy"><span class="kicker">${esc(a.name)} · ${esc(a.token)} · ${t[a.type]}</span><b>${t[s.verdict]} <span class="glance-score">${s.points}/7</span></b><small>${t.glanceNote}</small></div><div class="glance-price"><span>${t.price}</span><b>${money(s.main.price)}</b><small class="${s.main.change24h>=0?'up-l':'down-l'}">${s.main.change24h!=null?pct(s.main.change24h)+' '+t.h24:''}</small></div><button type="button" class="watch" id="seeChecks">${t.seeChecks}</button></div><div class="stats-rail"><span><small>${t.bestPool}</small><b>${money(s.bestPool.price)}</b></span><span><small>${t.referenceGap}</small><b>${pct(s.deviationPct)}</b></span><span><small>${t.liquidityCol}</small><b>${compact(s.totalReserve)}</b></span><span><small>${t.gapCol}</small><b>${pct(s.spreadPct).replace('+','')}</b></span><span><small>${t.poolsCount}</small><b>${s.pools.length}</b></span><span><small>${t.market}</small><b>${m.open?t.open:t.closed}</b></span></div></div>`;
  {const drift=sinceLastCloseDrift(a.chart?.points,new Date(data.generatedAt));
   if(drift||s.veryThin)$('#glance').insertAdjacentHTML('beforeend',
    `${drift?`<p class="drift-line">${fill(t.driftLine,{p:pct(drift.driftPct),time:new Date(drift.pointAt).toLocaleString(LOCALES[lang],{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit'})})}</p>`:''}${s.veryThin?`<p class="thin-line"><em class="thin-badge">${t.thinBadge}</em> ${fill(t.thinNote,{x:compact(s.main.reserve)})}</p>`:''}`);}
