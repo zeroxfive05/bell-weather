@@ -63,3 +63,21 @@ test('closed US market caps the score at 6 of 7',()=>{
  assert.equal(perfect.points,6);
  assert.equal(perfect.checks.find(c=>c.id==='market_open_check').pass,false);
 });
+import {parseCustomAmount} from '../lib.mjs';
+test('custom amount has no product cap and honours locale',()=>{
+ assert.equal(parseCustomAmount('2000000','en-US'),2000000);
+ assert.equal(parseCustomAmount('100000000','en-US'),100000000);
+ assert.equal(parseCustomAmount('20.00000','id-ID'),2000000);
+ assert.equal(parseCustomAmount('2.000.000,50','id-ID'),2000000.5);
+ assert.equal(parseCustomAmount('2,000,000.50','en-US'),2000000.5);
+ assert.equal(parseCustomAmount('$ 37.500','id-ID'),37500);
+ assert.equal(parseCustomAmount('0,01','id-ID'),0.01);
+ assert.equal(parseCustomAmount(String(Number.MAX_SAFE_INTEGER),'en-US'),Number.MAX_SAFE_INTEGER);
+ for(const bad of ['', ' ', '0','-5','abc','Infinity','1e999','999999999999999999999999','1..2','1,2,3']) assert.equal(parseCustomAmount(bad,'en-US'),null,bad);
+ const p=sizePressure(100000000,1000000);assert.ok(p>99&&p<100);
+});
+import {geckoTerminalPoolUrl} from '../lib.mjs';
+test('pool links use official GeckoTerminal format only for valid addresses',()=>{
+ assert.equal(geckoTerminalPoolUrl('5DGhcY7QKci7BhpAqboHYT3weVPcyNAwUVN8JYCL8viT'),'https://www.geckoterminal.com/solana/pools/5DGhcY7QKci7BhpAqboHYT3weVPcyNAwUVN8JYCL8viT');
+ for(const bad of ['',null,'tsla0','https://evil.example/x','0'.repeat(40)])assert.equal(geckoTerminalPoolUrl(bad),null);
+});
