@@ -182,7 +182,7 @@ footer a{color:var(--green);font-weight:800}
 .foot-brand{font-weight:850;color:var(--ink)}
 .attribution{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .attribution a{display:inline-flex;align-items:center;gap:6px}
-.cg-logo{width:28px;height:28px;display:block}
+.cg-logo{width:132px;height:auto;display:block}
 @media(max-width:980px){.assets,.skeleton{grid-template-columns:repeat(2,1fr)}.ladder-grid{grid-template-columns:1fr 1fr}.checks{grid-template-columns:1fr}.check{border-right:0;border-bottom:1px solid var(--line)}.check:last-child{border-bottom:0}}
 /* Phones: a true single column. No carousel, no squeezed desktop grid,
    nothing below 14px, tap targets at least 44px. */
