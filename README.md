@@ -115,10 +115,14 @@ wallet, transaction, or spend is required to use it.
   (`jup.ag/swap?sell=<USDC mint>&buy=<mint>`) — Jupiter may route through a
   different pool, and Bell Weather itself shows no quote and executes
   nothing. On phones (≤768px) it is a true single column: list rows, no carousel,
-  nothing below 14px. "Data powered by CoinGecko" (official CoinGecko logo
-  asset, linked, unmodified) and "On-chain data powered by GeckoTerminal"
+  nothing below 14px. "Data powered by CoinGecko" (official CoinGecko API logo
+  asset, self-hosted unmodified and linked) and "On-chain data powered by GeckoTerminal"
   plus a GitHub link are permanent in the footer, per CoinGecko's
   attribution guide.
+
+Token logos in `public/logos/` are the unmodified images returned by the
+CoinGecko API for these eight assets, cached locally so a slow image CDN
+cannot leave blanks in the demo; initials remain the fallback.
 
 ## Limits
 
