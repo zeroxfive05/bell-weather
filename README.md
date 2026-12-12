@@ -10,6 +10,8 @@ Every screen — verdicts, reasons, errors, disclaimer and attribution — is
 translated, not just the headline. Built during the Superteam × CoinGecko **Long
 Tail** hackathon (Consumer Apps), December 2026.
 
+**Live app: https://bell-weather.netlify.app/** · Public repo: https://github.com/zeroxfive05/bell-weather
+
 Stock tokens keep trading while the US market sleeps. Bell Weather turns that hidden
 risk into one answer a non-crypto person can use in 30 seconds: **calm right
 now, a little choppy, or better to wait** — plus the reasons: how far the main Solana
@@ -99,16 +101,24 @@ wallet, transaction, or spend is required to use it.
   storage, the seven score points shown one by one with pass/fail, lowest
   pool price and cheapest-to-dearest gap in dollars per token, an
   after-hours gap versus the reference, a NYSE open/close countdown from the
-  scheduled calendar, purchase-size pressure estimate with $100/$500/$1,000/
-  $5,000 presets and a custom amount (labelled rough, not a quote), copy-token-address,
+  scheduled calendar, purchase-size pressure estimate with $100/$500/$1,000/$5,000/
+  $25,000/$100,000 presets, a logarithmic $10–$100,000 slider and a custom
+  dollar amount, all kept in sync (labelled rough, not a quote),
+  interactive 7-day and 30-day charts with price/date axes, crosshair tooltip
+  and keyboard scrubbing, a labelled static 30-day low–today–high range, a
+  tabular pool table, copy-token-address with visible feedback, skeleton /
+  error / stale states, and refresh that keeps your asset and scroll position,
   prominent data age, a traffic-light summary above the fold on phones, the
   four prices in order (main, reference, middle price elsewhere, cheapest
   pool), New York event times always labelled ET, and a Jupiter deep link
   beside the pool conclusion that preselects the token
   (`jup.ag/swap?sell=<USDC mint>&buy=<mint>`) — Jupiter may route through a
   different pool, and Bell Weather itself shows no quote and executes
-  nothing. CoinGecko and GeckoTerminal attribution with links is permanent
-  in the footer.
+  nothing. On phones (≤768px) it is a true single column: list rows, no carousel,
+  nothing below 14px. "Data powered by CoinGecko" (official CoinGecko logo
+  asset, linked, unmodified) and "On-chain data powered by GeckoTerminal"
+  plus a GitHub link are permanent in the footer, per CoinGecko's
+  attribution guide.
 
 ## Limits
 
@@ -128,9 +138,12 @@ CoinGecko changelog (https://docs.coingecko.com/changelog?page=3).
 `netlify.toml` defines the Netlify Free deployment: tests first, the static
 UI plus shared `lib.mjs` in `dist/`, and one server-side Function behind
 `/api/*`. `COINGECKO_API_KEY` is entered only in Netlify's environment-variable
-UI with Functions scope and is never stored in Git or sent to the browser.
+UI and is never stored in Git or sent to the browser. (Netlify Free does not
+allow narrowing the variable scope to Functions only; the value is still a
+server-side secret and never reaches the client bundle.)
 The API cache lives in a warm Function instance, so a cold instance fetches
-upstream data again. Analyst responses are verified; the remaining publish
-steps are in `DEPLOY.md`: connect the public GitHub repository, enter the
-secret in Netlify's dashboard, test the live URL, record the demo.
+upstream data again. It is live at https://bell-weather.netlify.app/ (Netlify
+Free, no card); the Jupiter deep link was clicked in a real browser on
+2026-12-12 and landed with USDC → TSLAx preselected. The demo video is the
+remaining submission step.
 `render.yaml` remains only as an alternative Node-host configuration.
