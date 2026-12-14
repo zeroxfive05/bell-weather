@@ -108,14 +108,20 @@ export function createAsk({accountId='',token='',model='',fetchImpl=fetch,
       ...(MODEL.includes('glm-4.7-flash')?{chat_template_kwargs:{enable_thinking:false}}:{})};
 
     let data;
+    // Not AbortSignal.timeout: on Node 22 its timer does not keep the
+    // event loop alive, so a request whose only pending work is that
+    // timeout can be abandoned before it fires.
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(new DOMException('The operation timed out','TimeoutError')),timeoutMs);
     try{
       const r=await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/run/${MODEL}`,{
         method:'POST',
         headers:{authorization:`Bearer ${TOKEN}`,'content-type':'application/json',accept:'application/json'},
-        body:JSON.stringify(body),signal:AbortSignal.timeout(timeoutMs),redirect:'error'});
+        body:JSON.stringify(body),signal:controller.signal,redirect:'error'});
       if(!r.ok) return unavailable(); // quota, auth or upstream: no details to the client
       data=await r.json();
     }catch{ return unavailable() } // network error or timeout
+    finally{ clearTimeout(timer) }
     if(!data||data.success===false) return unavailable();
     // Workers AI text models answer as result.response; chat-completion
     // shaped models as result.choices[0].message.content. Accept both,
