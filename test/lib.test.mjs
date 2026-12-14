@@ -38,20 +38,20 @@ test('countdown skips weekend, holiday and respects early close',()=>{
  assert.equal(marketStatus(new Date('2026-12-25T15:00:00Z')).nextEvent.at,'2026-12-28T14:30:00.000Z');
 });
 
-test('event times render in New York time with ET, across DST',()=>{
+test('event times render in New York time with the plain city name, across DST',()=>{
  // The audit bug: 14:30Z rendered as "02:30 PM" in a UTC browser.
- assert.equal(formatNewYorkEvent('2026-12-14T14:30:00.000Z'),'Mon 09:30 AM ET');
- assert.equal(formatNewYorkEvent('2026-12-24T18:00:00.000Z'),'Thu 01:00 PM ET'); // early close
+ assert.equal(formatNewYorkEvent('2026-12-14T14:30:00.000Z'),'Mon 09:30 AM New York');
+ assert.equal(formatNewYorkEvent('2026-12-24T18:00:00.000Z'),'Thu 01:00 PM New York'); // early close
  // DST starts 2026-03-08: Monday open is 13:30Z, still 09:30 in New York.
  const spring=marketStatus(new Date('2026-03-07T17:00:00Z')).nextEvent;
  assert.equal(spring.at,'2026-03-09T13:30:00.000Z');
- assert.equal(formatNewYorkEvent(spring.at),'Mon 09:30 AM ET');
+ assert.equal(formatNewYorkEvent(spring.at),'Mon 09:30 AM New York');
  // DST ends 2026-11-01: Monday open is back to 14:30Z.
  const fall=marketStatus(new Date('2026-10-31T16:00:00Z')).nextEvent;
  assert.equal(fall.at,'2026-11-02T14:30:00.000Z');
- assert.equal(formatNewYorkEvent(fall.at),'Mon 09:30 AM ET');
+ assert.equal(formatNewYorkEvent(fall.at),'Mon 09:30 AM New York');
  // Summer close 16:00 ET = 20:00Z.
- assert.equal(formatNewYorkEvent('2026-07-13T20:00:00.000Z'),'Mon 04:00 PM ET');
+ assert.equal(formatNewYorkEvent('2026-07-13T20:00:00.000Z'),'Mon 04:00 PM New York');
 });
 test('DEX names lose mechanism jargon',()=>{
  assert.equal(plainDexName('Raydium (CLMM)'),'Raydium');
@@ -101,7 +101,7 @@ test('daily check needs four hours, defaults empty watchlist, compares verdict s
  assert.equal(validDailySnapshot({version:1,at:1,assets:{tsla:{verdict:'moon',points:9,price:-1}}}),null);
  assert.equal(compareDailySnapshot(null,assets,['tsla'],5000).state,'first');
 });
-import {formatCurrencyInput,formatCountdown} from '../lib.mjs';
+import {formatCurrencyInput,formatCountdown,formatCompactAmount} from '../lib.mjs';
 test('simulator input has no float-noise decimals per currency',()=>{
  assert.equal(formatCurrencyInput(1665000.0000000002,'IDR','id-ID'),'1.665.000');
  assert.equal(formatCurrencyInput(1664999.6,'IDR','id-ID'),'1.665.000');
@@ -112,6 +112,24 @@ test('simulator input has no float-noise decimals per currency',()=>{
  assert.equal(formatCurrencyInput(0.12345678,'USD','en-US'),'0.12345678');
  assert.equal(formatCurrencyInput(0.5,'SOL','en-US'),'0.5');
  assert.equal(formatCurrencyInput(NaN,'IDR','id-ID'),'');
+});
+test('compact money groups big mantissas and drops spurious decimals',()=>{
+ // The Gate 8 rupiah screenshot: 4051,18 ungrouped beside 32.912,2.
+ assert.match(formatCompactAmount(4051180000000000,'id-ID','IDR'),/4\.051\sT/);
+ assert.match(formatCompactAmount(32912200000000000,'id-ID','IDR'),/32\.912\sT/);
+ assert.equal(formatCompactAmount(1790000000000,'en-US','USD'),'$1.79T');
+ assert.equal(formatCompactAmount(3040000000,'en-US','USD'),'$3.04B');
+ assert.equal(formatCompactAmount(37500000000,'en-US','USD'),'$37.5B');
+ assert.equal(formatCompactAmount(976700000000,'en-US','USD'),'$977B');
+ assert.equal(formatCompactAmount(50,'en-US','USD'),'$50');
+ assert.equal(formatCompactAmount(999500,'en-US','USD'),'$1M');
+ assert.equal(formatCompactAmount(35800000,'en-US'),'35.8M');
+ assert.equal(formatCompactAmount(NaN,'en-US','USD'),'');
+ // No locale/currency pair may print four ungrouped digits.
+ for(const loc of ['en-US','id-ID','es-419','pt-BR','vi-VN','zh-CN','ja-JP','ko-KR','hi-IN','fr-FR','tr-TR','th-TH'])
+  for(const c of ['USD','IDR','VND','JPY','KRW','UZS','CLP'])
+   for(const v of [4.05e15,3.29e16,1.79e12,1234567,987.65])
+    assert.doesNotMatch(formatCompactAmount(v,loc,c),/\d{4}/,`${loc} ${c} ${v}`);
 });
 test('countdown units are localized in five languages',()=>{
  assert.equal(formatCountdown(2*1440+3*60+4,'en'),'2d 3h 4m');
@@ -133,24 +151,40 @@ test('wallet address must be base58 32 bytes; exit math is one-pool honest',()=>
  assert.equal(e.paper,1000);assert.ok(Math.abs(e.rough-50000*1000/51000)<1e-9);
  assert.ok(e.haircutPct>1.9&&e.haircutPct<2);assert.equal(exitEstimate(0,100,1),null);
 });
-test('wallet endpoint is read-only, filters to curated mints, no-store',async()=>{
+test('wallet endpoint is CoinGecko read-only, exact mints, paged, no-store',async()=>{
  const calls=[];
- const fetchImpl=async(url,opts)=>{calls.push([url,JSON.parse(opts.body)]);
-  const prog=JSON.parse(opts.body).params[1].programId;
-  const rows=prog.startsWith('Tokenz')?[
-   {account:{data:{parsed:{info:{mint:ASSETS[0].mint,tokenAmount:{uiAmount:2.5,amount:'2500000',decimals:6}}}}}},
-   {account:{data:{parsed:{info:{mint:ASSETS[1].mint,tokenAmount:{uiAmount:null,amount:'3000000',decimals:6}}}}}},
-   {account:{data:{parsed:{info:{mint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',tokenAmount:{uiAmount:999}}}}}}]:[];
-  return {ok:true,status:200,headers:{get:()=>null},json:async()=>({result:{value:rows}})};};
- const api=createApi({fetchImpl});
+ const row=(address,balance,balance_raw,decimals=8,extra={})=>({network:'solana',address,token_type:'spl',decimals,balance,balance_raw,price_usd:'1',...extra});
+ const spam=Array.from({length:98},(_,i)=>row('SpamMint'+i,'1','100000000'));
+ const fetchImpl=async(url,opts)=>{calls.push([url,opts]);const u=new URL(url),page=u.searchParams.get('page');
+  const balances=page==='1'
+   ?[row(ASSETS[0].mint,'2.5','250000000'),row('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','999','999000000',6),...spam]
+   :[row(ASSETS[1].mint,null,'300000000',8,{price_usd:null}),row(ASSETS[0].mint,'2.5','250000000')];
+  return {ok:true,status:200,headers:{get:()=>null},json:async()=>({data:{attributes:{total_holdings:102,balances}}})};};
+ const api=createApi({key:'dummy',fetchImpl});
  const r=await api.handle('/api/wallet',new URLSearchParams({address:ASSETS[2].mint}));
  assert.equal(r.statusCode,200);assert.equal(r.headers['cache-control'],'no-store');
+ // Page 2 is read to exhaustion, a duplicate mint is not double-counted,
+ // and a core balance with no CoinGecko price is never dropped.
  assert.deepEqual(JSON.parse(r.body).holdings,{tsla:2.5,aapl:3});
- assert.equal(calls.length,2);assert.ok(calls.every(c=>c[1].method==='getTokenAccountsByOwner'));
+ assert.equal(calls.length,2);
+ assert.ok(calls.every(c=>{const u=new URL(c[0]);return u.hostname==='pro-api.coingecko.com'
+  &&u.pathname.includes('/onchain/wallets/')&&u.searchParams.get('networks')==='solana'
+  &&u.searchParams.get('token_type')==='non_native'&&u.searchParams.get('per_page')==='100'
+  &&!u.searchParams.has('value_usd_min')&&!u.searchParams.has('reserve_in_usd_min')
+  &&c[1].headers['x-cg-pro-api-key']==='dummy'}));
+ const before=calls.length;
  assert.equal((await api.handle('/api/wallet',new URLSearchParams({address:'nope'}))).statusCode,400);
- const down=createApi({fetchImpl:async()=>({ok:false,status:503,headers:{get:()=>null},json:async()=>({})})});
+ assert.equal(calls.length,before); // invalid address never goes upstream
+ const empty=createApi({key:'dummy',fetchImpl:async()=>({ok:true,status:200,headers:{get:()=>null},
+  json:async()=>({data:{attributes:{total_holdings:0,balances:[]}}})})});
+ assert.deepEqual(JSON.parse((await empty.handle('/api/wallet',new URLSearchParams({address:ASSETS[2].mint}))).body).holdings,{});
+ const down=createApi({key:'dummy',fetchImpl:async()=>({ok:false,status:503,headers:{get:()=>null},json:async()=>({})})});
  assert.equal((await down.handle('/api/wallet',new URLSearchParams({address:ASSETS[2].mint}))).statusCode,502);
+ const slow=createApi({key:'dummy',fetchImpl:async()=>{throw new DOMException('timeout','TimeoutError')}});
+ assert.equal((await slow.handle('/api/wallet',new URLSearchParams({address:ASSETS[2].mint}))).statusCode,502);
+ assert.equal((await createApi({fetchImpl}).handle('/api/wallet',new URLSearchParams({address:ASSETS[2].mint}))).statusCode,503);
 });
+
 
 test('currency input keeps BTC/XAU digits and SATS/VND whole',()=>{
  assert.equal(formatCurrencyInput(0.00123456,'BTC','en-US'),'0.00123456');
@@ -178,6 +212,9 @@ test('agenda: official dates, DST-safe ET conversion, tentative FOMC',()=>{
  const all=upcomingAgenda(new Date('2026-12-12T00:00:00Z'),100);
  assert.ok(!all.some(e=>e.kind==='fomc'&&e.date.startsWith('2027-10')));
  assert.ok(all.every((e,i)=>i===0||all[i-1].at<=e.at));
+ const dec=upcomingAgenda(new Date('2026-12-14T00:00:00Z'),10);
+ assert.deepEqual(dec.slice(0,3).map(e=>[e.kind,e.date]),[['ppi','2026-12-15'],['early','2026-12-24'],['holiday','2026-12-25']]);
+ assert.equal(dec[0].at,'2026-12-15T13:30:00.000Z');
 });
 
 import {sinceLastCloseDrift,lastSessionClose,poolGapPer1000} from '../lib.mjs';
@@ -228,7 +265,7 @@ test('display prices: two decimals at or above one, significant below',async()=>
   assert.equal(formatDisplayAmount(NaN,'en-US'),'');
 });
 
-test('Ask Owl matches real assets and topics, never predicts or invents',async()=>{
+test('Owl AI matches real assets and topics, never predicts or invents',async()=>{
   const {matchAskQuery}=await import('../lib.mjs');
   const assets=[{id:'tsla',token:'TSLAx',symbol:'TSLA',name:'Tesla'},
     {id:'coin',token:'COINx',symbol:'COIN',name:'Coinbase'},{id:'gld',token:'GLDx',symbol:'GLD',name:'SPDR Gold Shares'}];
@@ -250,23 +287,23 @@ test('Ask Owl matches real assets and topics, never predicts or invents',async()
 });
 
 test('wallet values raw tokens, not the Scaled UI display balance',async()=>{
- // On-chain shape probed 2026-12-13: MCDx effective multiplier 1.0261, so
- // 10 raw tokens (8 decimals) read as a 10.2614 uiAmount. Pool prices are
- // per raw token; holdings must stay 10 or the value is 2.61% too high.
+ // Live 2026-12-14 CoinGecko balance equalled balance_raw/10^decimals for
+ // every core row, MCDx included (Scaled UI multiplier probed 1.026136 on
+ // 2026-12-13). Holdings come from balance_raw either way: if CoinGecko
+ // ever reports the scaled balance, it is carried as the display balance
+ // and never multiplied into the value a second time.
  const mcd=ASSETS.find(a=>a.id==='mcd');
- const fetchImpl=async(url,opts)=>{
-  const prog=JSON.parse(opts.body).params[1].programId;
-  const rows=prog.startsWith('Tokenz')?[
-   {account:{data:{parsed:{info:{mint:mcd.mint,tokenAmount:{amount:'1000000000',decimals:8,uiAmount:10.261358586171303,uiAmountString:'10.26135859'}}}}}},
-   {account:{data:{parsed:{info:{mint:ASSETS[0].mint,tokenAmount:{amount:'250000000',decimals:8,uiAmount:2.5}}}}}}]:[];
-  return {ok:true,status:200,headers:{get:()=>null},json:async()=>({result:{value:rows}})};};
- const d=JSON.parse((await createApi({fetchImpl}).handle('/api/wallet',
+ const fetchImpl=async()=>({ok:true,status:200,headers:{get:()=>null},json:async()=>({data:{attributes:{total_holdings:2,balances:[
+  {network:'solana',address:mcd.mint,token_type:'spl',decimals:8,balance_raw:'1000000000',balance:'10.261358586171303'},
+  {network:'solana',address:ASSETS[0].mint,token_type:'spl',decimals:8,balance_raw:'250000000',balance:'2.5'}]}}})});
+ const d=JSON.parse((await createApi({key:'dummy',fetchImpl}).handle('/api/wallet',
    new URLSearchParams({address:ASSETS[2].mint}))).body);
  assert.deepEqual(d.holdings,{mcd:10,tsla:2.5});
  assert.equal(d.scaledHoldings.mcd,10.261358586171303);
  assert.ok(Math.abs(d.multipliers.mcd-1.0261358586171303)<1e-12);
  assert.equal(d.multipliers.tsla,1);
 });
+
 
 test('light size limit is the exact inverse of size pressure at 0.5%',()=>{
  assert.ok(Math.abs(sizePressure(lightSizeLimit(398000),398000)-0.5)<1e-12);

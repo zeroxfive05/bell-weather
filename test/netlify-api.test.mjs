@@ -76,9 +76,9 @@ test('a server-side key goes only in upstream headers, never the response',async
   assert.ok(!(await health.text()).includes(dummy)&&!(await assets.text()).includes(dummy));
 });
 
-test('deployed Netlify entrypoint is a GET-only /api/* function',()=>{
+test('deployed Netlify entrypoint is a /api/* function, POST only for /api/ask',()=>{
   assert.equal(typeof netlifyFunction,'function');
-  assert.deepEqual(config,{path:'/api/*',method:['GET']});
+  assert.deepEqual(config,{path:'/api/*',method:['GET','POST']});
 });
 
 test('chart ranges map to CoinGecko days, cache, and reject unknown ranges',async()=>{
@@ -223,14 +223,17 @@ test('news: original headlines, Solana/RWA first, sanitized, cached',async()=>{
     return jsonResponse([
       item('Tokenized stock venue opens','https://example.com/rwa',[],'https://evil.example/x.png','2026-12-12T09:00:00Z'),
       item('<script>Latest crypto headline','https://example.com/gen',[],undefined,'2026-12-12T10:00:00Z'),
-      item('Duplicate','https://example.com/sol')]);};
+      item('Duplicate','https://example.com/sol'),
+      item('WIRE: Solana pool story','https://example.com/sol-copy',['solana']),
+      item('Cardano ownership map','https://example.com/ada',['solana','cardano'],'https://assets.coingecko.com/ada.png','2026-12-12T11:00:00Z')]);};
   const api=createApi({key:'dummy',fetchImpl});
   const d=JSON.parse((await api.handle('/api/news',new URLSearchParams({lang:'id'}))).body);
-  assert.equal(d.items.length,3);
-  assert.deepEqual(d.items.map(i=>i.relevant),[true,true,false]);
+  assert.equal(d.items.length,4);
+  assert.deepEqual(d.items.map(i=>i.relevant),[true,true,false,false]);
+  assert.deepEqual(d.items.find(i=>i.title.startsWith('Cardano')).topics,[],'related id alone is not a Solana tag');
   assert.equal(d.items[0].title,'Tokenized stock venue opens');
   assert.equal(d.items[0].image,null,'non-CoinGecko image dropped');
-  assert.ok(!d.items[2].title.includes('<'));
+  assert.ok(d.items.every(i=>!i.title.includes('<')));
   const n=calls;await api.handle('/api/news',new URLSearchParams({lang:'id'}));
   assert.equal(calls,n,'30-minute cache');
   assert.equal((await api.handle('/api/news',new URLSearchParams({lang:'xx'}))).statusCode,400);
@@ -287,6 +290,7 @@ test('Jupiter quote and SEC filings are read-only complements',async()=>{
   const secPaths=[];
   const fetchImpl=async url=>{const u=new URL(url);
     if(u.hostname==='lite-api.jup.ag')return jsonResponse({outAmount:'28438169',priceImpactPct:'0.000116',routePlan:[{}]});
+    if(u.hostname==='pro-api.coingecko.com'&&u.pathname.endsWith('/info'))return jsonResponse({data:{attributes:{decimals:8}}});
     // www.sec.gov answered company_tickers.json with 403 from server IPs;
     // the runtime must never depend on that lookup again.
     if(u.hostname==='www.sec.gov')throw new Error('tickers lookup must not be called');
@@ -324,11 +328,14 @@ test('coin detail is internal, cached, validated, and has no verdict',async()=>{
       prices:Array.from({length:60},(_,i)=>[1700000000000+i*86400000,40000+i*100]),
       total_volumes:Array.from({length:60},(_,i)=>[1700000000000+i*86400000,1000000+i])});
     if(u.pathname.endsWith('/coins/bitcoin/tickers'))return jsonResponse({tickers:[
-      {base:'BTC',target:'USDT',market:{name:'Spot A'},converted_last:{usd:47510},converted_volume:{usd:900000000},trust_score:'green',is_stale:false,is_anomaly:false},
+      {base:'BTC',target:'USDT',market:{name:'Spot A',identifier:'spot_a'},converted_last:{usd:47510},converted_volume:{usd:900000000},trust_score:'green',bid_ask_spread_percentage:.010021,last_traded_at:'2026-12-12T20:40:46.000Z',is_stale:false,is_anomaly:false},
       {base:'BTC',target:'USD',market:{name:'Spot B'},converted_last:{usd:47490},converted_volume:{usd:500000000},trust_score:null,is_stale:false,is_anomaly:false},
       {base:'BTC',target:'USDT',market:{name:'X Futures'},converted_last:{usd:47500},converted_volume:{usd:9e9},is_stale:false,is_anomaly:false},
       {base:'BTC',target:'USDT',market:{name:'Stale'},converted_last:{usd:47500},converted_volume:{usd:8e9},is_stale:true,is_anomaly:false},
       {base:'BTC',target:'USDT',market:{name:'Wild'},converted_last:{usd:90000},converted_volume:{usd:7e9},is_stale:false,is_anomaly:false}]});
+    if(u.pathname.endsWith('/exchanges'))return jsonResponse([
+      {id:'spot_a',name:'Spot A',image:'https://coin-images.coingecko.com/markets/images/1/small/a.png',trust_score:10,trust_score_rank:4},
+      {id:'evil',name:'Evil',image:'https://example.com/x.png',trust_score:1,trust_score_rank:99}]);
     if(u.pathname.endsWith('/coins/categories/list'))return jsonResponse([{category_id:'layer-1',name:'Layer 1 (L1)'}]);
     if(u.pathname.endsWith('/coins/markets'))return jsonResponse([
       {id:'bitcoin',name:'Bitcoin',symbol:'btc',current_price:47500,market_cap_rank:1},
@@ -348,6 +355,16 @@ test('coin detail is internal, cached, validated, and has no verdict',async()=>{
   assert.equal(d.change1y,-48);assert.ok(d.fdv>0);
   assert.deepEqual(d.markets.rows.map(x=>x.exchange),['Spot A','Spot B']); // futures/stale/wild removed
   assert.equal(d.markets.returned,5);
+  assert.equal(d.markets.kept,2);
+  assert.equal(d.markets.rows[0].quote,'USDT');
+  assert.equal(d.markets.rows[0].trustScore,10); // /exchanges score, underscore ids kept
+  assert.equal(d.markets.rows[0].trustRank,4);
+  assert.ok(d.markets.rows[0].image.startsWith('/api/img?u=')); // real logo, same-origin
+  assert.equal(d.markets.rows[0].spread,.010021);
+  assert.equal(d.markets.rows[0].lastTradedAt,'2026-12-12T20:40:46.000Z');
+  assert.ok(Math.abs(d.markets.rows[0].deviation-(47510-47500)/47500*100)<1e-9);
+  assert.equal(d.markets.rows[1].image,null); // unknown exchange: plain name, no invented logo
+  assert.equal(d.markets.rows[0].depthUp,undefined); // depth is null upstream, never offered
   assert.equal(d.similar.category,'Layer 1 (L1)');
   assert.deepEqual(d.similar.rows.map(x=>x.id),['ethereum']);
   assert.equal(d.candles,null); // OHLC is lazy

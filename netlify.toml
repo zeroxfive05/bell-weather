@@ -18,3 +18,52 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
+
+# A stale cached index once mixed the old Bell Weather header with the
+# new JS. HTML must always revalidate; versioned assets may cache.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+    Content-Type = "application/manifest+json"
+# /lib.mjs is imported by app.js without a ?v= version, so it is the one
+# file that can still mix new UI code with old shared logic from a phone
+# cache. Revalidate it every load (304 when unchanged). app.js/styles.css/
+# icons carry ?v= in index.html and may cache; that version must be bumped
+# on every deploy that changes them.
+[[headers]]
+  for = "/lib.mjs"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+# Gate 3: app.js/styles.css are only ever referenced with a ?v= version in
+# index.html (bumped every deploy that changes them), so those URLs may
+# cache hard; fonts/flags are stable files, logos get a week. HTML and
+# /lib.mjs above still revalidate.
+[[headers]]
+  for = "/app.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/styles.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+[[headers]]
+  for = "/flags/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+[[headers]]
+  for = "/logos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

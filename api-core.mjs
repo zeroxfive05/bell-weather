@@ -1,11 +1,20 @@
 import {ASSETS,marketStatus,num,summarizePools,summarizeVenues,summarizeChart,summarizeCandles,validSolanaAddress} from './lib.mjs';
+import {createAsk,ASK_MAX_BODY_BYTES} from './ask-core.mjs';
+import {CATALOG,CATALOG_AUDIT,catalogPage} from './catalog.mjs';
 
 // Server-side API shared by the local Node server and the Netlify Function.
 // The CoinGecko key is supplied by the host environment, used only in
 // upstream request headers here, and never included in a response.
 export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=false,
-    upstreamConcurrency=8,upstreamTimeoutMs=12000,assetsBudgetMs=25000}={}){
+    upstreamConcurrency=12,upstreamTimeoutMs=12000,assetsBudgetMs=25000,
+    cloudflareAccountId='',cloudflareAiToken='',cloudflareAiModel='',
+    askTimeoutMs=7500,askRateLimit=undefined,askNow=undefined}={}){
   const KEY=key;
+  // Owl AI AI (POST /api/ask) lives in ask-core.mjs: its own Cloudflare
+  // credentials, rate limit and timeout, so it can never spend the
+  // CoinGecko lane or cooldown above. Unconfigured means an honest 503.
+  const ask=createAsk({accountId:cloudflareAccountId,token:cloudflareAiToken,
+    model:cloudflareAiModel,fetchImpl,timeoutMs:askTimeoutMs,rateLimit:askRateLimit,now:askNow});
   const CACHE_MS=120000, DEPTH_CACHE_MS=30*60000;
   let cache=null, inFlight=null, cooldownUntil=0;
   let depthCache=null, depthInFlight=null; // tickers + 30-day chart, slower-moving
@@ -25,6 +34,10 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   // Modest limits: enough candles to read, one lazy call per asset/interval.
   const CANDLE_INTERVALS={'1m':{tf:'minute',agg:1,limit:180,cacheMs:60000},'5m':{tf:'minute',agg:5,limit:200,cacheMs:120000},'15m':{tf:'minute',agg:15,limit:192,cacheMs:180000},'1h':{tf:'hour',agg:1,limit:168,cacheMs:300000},'4h':{tf:'hour',agg:4,limit:180,cacheMs:600000},'12h':{tf:'hour',agg:12,limit:180,cacheMs:900000},'1d':{tf:'day',agg:1,limit:200,cacheMs:3600000}};
   const lastGood=new Map(); // in-memory only; always labelled stale when reused
+  // Lazy catalog assets get the same per-asset detail endpoints as the core
+  // (chart/candles/activity/quote/company); only /api/assets stays core-only
+  // so a cold load never preloads the catalog.
+  const anyAsset=id=>ASSETS.find(a=>a.id===id)||CATALOG.find(a=>a.id===id);
 
   class UpstreamError extends Error {
     constructor(status,pathname,retryAfter=null){
@@ -62,7 +75,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     // The 429 cooldown belongs to CoinGecko/GeckoTerminal only: a rate
     // limit there must not blank the independent Jupiter/SEC complements,
     // and their 429s must not cool down the CoinGecko core either.
-    const u=new URL(url), core=/(^|\.)(coingecko\.com|geckoterminal\.com)$/.test(u.hostname);
+    const u=new URL(url), logPath=u.pathname.replace(/\/wallets\/[^/]+/,'/wallets/<address>'), core=/(^|\.)(coingecko\.com|geckoterminal\.com)$/.test(u.hostname);
     if(core&&Date.now()<cooldownUntil) throw new UpstreamError(429,u.pathname);
     const run=async()=>{
       // Recheck after queueing: a 429 that landed while this call waited
@@ -70,15 +83,15 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       if(core&&Date.now()<cooldownUntil) throw new UpstreamError(429,u.pathname);
       const t0=Date.now(); // opt-in profiling logs path+timing only, never headers
       let r; try{ r=await fetchImpl(url,{headers:{accept:'application/json','user-agent':'TickerOwl-LongTail/0.2',...headers},signal:AbortSignal.timeout(upstreamTimeoutMs),redirect:'error'}) }
-      catch(e){ if(profile) console.log(`[profile] start=${t0} ms=${Date.now()-t0} status=ERR ${u.pathname}`); throw e }
+      catch(e){ if(profile) console.log(`[profile] start=${t0} ms=${Date.now()-t0} status=ERR ${logPath}`); throw e }
       if(!r.ok){
-        if(profile) console.log(`[profile] start=${t0} ms=${Date.now()-t0} status=${r.status} ${u.pathname}`);
+        if(profile) console.log(`[profile] start=${t0} ms=${Date.now()-t0} status=${r.status} ${logPath}`);
         const retry=Number(r.headers.get('retry-after'));
         if(core&&r.status===429) cooldownUntil=Date.now()+(Number.isFinite(retry)&&retry>0?retry*1000:15*60000);
         throw new UpstreamError(r.status,u.pathname,Number.isFinite(retry)?retry:null);
       }
       const data=await r.json();
-      if(profile) console.log(`[profile] start=${t0} ms=${Date.now()-t0} status=${r.status} ${u.pathname}`);
+      if(profile) console.log(`[profile] start=${t0} ms=${Date.now()-t0} status=${r.status} ${logPath}`);
       return data;
     };
     return core?withCoreSlot(run):run();
@@ -95,27 +108,33 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   const imageUrl=v=>{try{const u=new URL(v);
     return u.protocol==='https:'&&IMAGE_HOSTS.has(u.hostname)&&!u.username&&!u.password&&!u.port?u:null}catch{return null}};
   const cgImage=v=>{const u=imageUrl(v);return u?'/api/img?u='+encodeURIComponent(u.href):null};
-  const imageCache=new Map(); // href -> {type,body}; bounded, warm-instance only
+  const imageCache=new Map(), imageInFlight=new Map(); // href -> {type,body}; bounded, warm-instance only
   async function loadImage(raw){
     const u=imageUrl(raw||'');
     if(!u) return {statusCode:400,headers:{'content-type':'application/json'},body:JSON.stringify({error:'image host not allowed'})};
     let hit=imageCache.get(u.href);
+    if(!hit&&imageInFlight.has(u.href)) hit=await imageInFlight.get(u.href).catch(()=>null);
     if(!hit){
+      const job=(async()=>{
       let r; try{ r=await fetchImpl(u.href,{headers:{accept:'image/png,image/jpeg,image/webp,image/gif,image/avif','user-agent':'TickerOwl-LongTail/0.2'},
         signal:AbortSignal.timeout(15000),redirect:'error'}); }catch{ r=null }
       const type=String(r?.headers?.get('content-type')||'').split(';')[0].trim().toLowerCase();
       if(!r?.ok||!/^image\/(png|jpeg|webp|gif|avif)$/.test(type))
-        return {statusCode:502,headers:{'content-type':'application/json','cache-control':'no-store'},body:JSON.stringify({error:'image unavailable'})};
+        return null;
       const body=new Uint8Array(await r.arrayBuffer());
       if(!body.length||body.length>2500000)
-        return {statusCode:502,headers:{'content-type':'application/json','cache-control':'no-store'},body:JSON.stringify({error:'image unavailable'})};
-      hit={type,body};
+        return null;
+      const got={type,body};
       if(imageCache.size>=300) imageCache.delete(imageCache.keys().next().value);
-      imageCache.set(u.href,hit);
+      imageCache.set(u.href,got); return got;
+      })();
+      imageInFlight.set(u.href,job);
+      try{ hit=await job } finally{ imageInFlight.delete(u.href) }
+      if(!hit) return {statusCode:502,headers:{'content-type':'application/json','cache-control':'no-store'},body:JSON.stringify({error:'image unavailable'})};
     }
     return {statusCode:200,headers:{'content-type':hit.type,'x-content-type-options':'nosniff',
       'content-security-policy':"default-src 'none'; sandbox",'cross-origin-resource-policy':'same-origin',
-      'cache-control':'public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400'},body:hit.body};
+      'cache-control':'public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400','netlify-cdn-cache-control':'public, durable, s-maxage=604800, stale-while-revalidate=86400'},body:hit.body};
   }
   function poolFrom(x,included=[]){
     const a=x.attributes||{}, dexId=x.relationships?.dex?.data?.id;
@@ -186,14 +205,15 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     return depthInFlight;
   }
   async function loadChart(assetId,range){
-    const spec=CHART_RANGES[range], asset=ASSETS.find(a=>a.id===assetId);
+    const spec=CHART_RANGES[range], asset=anyAsset(assetId);
     if(!spec||!asset) return {statusCode:400,body:{error:'unknown asset or range'}};
     if(!KEY) return {statusCode:503,body:{error:'chart ranges need the CoinGecko Analyst server mode'}};
     const cacheKey=assetId+':'+range, hit=chartCache.get(cacheKey);
     if(hit&&Date.now()-hit.at<spec.cacheMs) return {statusCode:200,body:hit.data};
     if(!chartInFlight.has(cacheKey)){
       chartInFlight.set(cacheKey,(async()=>{
-        const refs=await rwaReferences(), id=refs[asset.symbol]?.id;
+        const core=ASSETS.some(a=>a.id===asset.id);
+        const refs=core?await rwaReferences():await catalogRefs([asset]), id=refs[asset.symbol]?.id;
         if(!id) return null;
         const c=await getJSON(`https://pro-api.coingecko.com/api/v3/rwas/${encodeURIComponent(id)}/market_chart?days=${spec.days}`,{'x-cg-pro-api-key':KEY});
         let prices=c.tokenized_prices, volumes=c.tokenized_total_volumes;
@@ -219,7 +239,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   }
 
   async function loadCandles(assetId,interval){
-    const spec=CANDLE_INTERVALS[interval], asset=ASSETS.find(a=>a.id===assetId);
+    const spec=CANDLE_INTERVALS[interval], asset=anyAsset(assetId);
     if(!spec||!asset) return {statusCode:400,body:{error:'unknown asset or interval'}};
     if(!KEY) return {statusCode:503,body:{error:'candles need the CoinGecko Analyst server mode'}};
     const cacheKey=assetId+':'+interval, hit=candleCache.get(cacheKey);
@@ -268,27 +288,41 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
         const text=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n):'';
         const httpsUrl=(s,hostOk)=>{try{const u=new URL(s);
           return u.protocol==='https:'&&(!hostOk||hostOk(u.hostname))?u.href:null}catch{return null}};
-        const seen=new Set(), items=[];
-        const solanaUrls=new Set((Array.isArray(solana)?solana:[]).map(a=>httpsUrl(a?.url)).filter(Boolean));
+        const seen=new Set(), items=[], seenStories=[];
         const RWA_WORDS=/\b(rwa|tokeni[sz]ed|tokeniza\w*|xstocks?|stock tokens?|saham token|acciones tokenizadas|ações tokenizadas|cổ phiếu token)\b/i;
-        for(const a of [...(Array.isArray(solana)?solana:[]),...(Array.isArray(general)?general:[])]){
+        // Gate 11: CoinGecko related ids / the coin_id feed can tag a Cardano
+        // headline Solana. The visible tag needs Solana/SOL in the headline.
+        const SOLANA_WORDS=/(^|[^\p{L}\p{N}])(solana|xsol|sol)(?=$|[^\p{L}\p{N}])/iu;
+        const canon=v=>v.replace(/^[^:]{2,28}:\s*/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+          .toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+        const imgKey=v=>{try{return decodeURIComponent(new URL(v).pathname).split('/').filter(Boolean).slice(-2).join('/').toLowerCase()}catch{return ''}};
+        for(const a of [...(Array.isArray(solana)?solana:[]),...(Array.isArray(general)?general:[])]) {
           const url=httpsUrl(a?.url), title=text(a?.title,220), at=Date.parse(a?.posted_at);
           if(!url||!title||!Number.isFinite(at)||seen.has(url)) continue;
-          seen.add(url);
+          // The official language parameter is passed above, but CoinGecko's
+          // English feed still returned a Chinese Lookonchain headline
+          // (seen 2026-12-13). For Latin-script UI languages, drop a title
+          // that is substantially another script; never translate/invent.
+          if(['en','id','es','pt','vi','fr','tr'].includes(lang)){
+            const other=(title.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f\u0900-\u097f\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff\u0370-\u03ff]/g)||[]).length;
+            const letters=(title.match(/\p{L}/gu)||[]).length;
+            if(other>=3&&letters&&other/letters>0.15) continue;
+          }
+          const image=cgImage(a.image), ct=canon(title), words=new Set(ct.split(' ').filter(Boolean)), ik=image?imgKey(image):'';
+          // Same story syndicated under another publisher: identical canonical
+          // headline, or same photo with a largely identical headline. A shared
+          // publisher logo alone never drops a different story.
+          if(seenStories.some(x=>{const sim=words.size&&x.words.size?[...words].filter(w=>x.words.has(w)).length/Math.max(words.size,x.words.size):0;
+            const nums=[...words].filter(w=>/\d/.test(w)&&x.words.has(w));return x.ct===ct||(words.size>=5&&sim>=.58)||(nums.length>=2&&sim>=.38)||(ik&&x.ik===ik&&sim>=.5)})) continue;
+          seen.add(url);seenStories.push({ct,words,ik});
+          const topics=[...(SOLANA_WORDS.test(title)?['solana']:[]),...(RWA_WORDS.test(title)?['rwa']:[])];
           items.push({title,url,source:text(a.source_name,60)||'CoinGecko',
-            postedAt:new Date(at).toISOString(),
-            image:cgImage(a.image),
-            relevant:(a.related_coin_ids||[]).includes('solana')||NEWS_KEYWORDS.test(title),
-            // Metadata labels only. CoinGecko /news has no description,
-            // summary or content field (probed 2026-12-12), so TickerOwl
-            // never invents a summary, sentiment or prediction.
-            topics:[...((a.related_coin_ids||[]).includes('solana')||solanaUrls.has(url)||/\bsolana\b/i.test(title)?['solana']:[]),
-              ...(RWA_WORDS.test(title)?['rwa']:[])],
+            postedAt:new Date(at).toISOString(),image,relevant:topics.length>0,topics,
             relatedCoinIds:(Array.isArray(a.related_coin_ids)?a.related_coin_ids:[])
               .filter(x=>typeof x==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(x)).slice(0,12)});
         }
         items.sort((x,y)=>(y.relevant-x.relevant)||(Date.parse(y.postedAt)-Date.parse(x.postedAt)));
-        const data={lang,items:items.slice(0,8),fetchedAt:new Date().toISOString(),
+        const data={lang,items:items.slice(0,12),fetchedAt:new Date().toISOString(),
           source:'CoinGecko /news (original headlines; Solana/RWA first, then latest crypto)'};
         newsCache.set(lang,{at:Date.now(),data}); return data;
       })().finally(()=>newsInFlight.delete(lang)));
@@ -489,7 +523,13 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     // Depth/context are optional sections on a soft budget: past it the
     // response returns the verdict plus the last good copy of each slow
     // section (named in `degraded`), never a hanging Function.
-    depth=await within(depthPromise,remaining(),()=>depthCache?.data||{},()=>degraded.push('depth'));
+    // Cold gate 2026-12-13: depth (40 chart/venue calls) never blocks the
+    // verdict. A cold response ships without it (named degraded, short TTL),
+    // depth keeps filling its 30-minute cache in the background, the client
+    // refetches once, and a detail opened meanwhile lazy-loads its own chart.
+    depth=depthCache?.data||{};
+    if(KEY&&Object.keys(refs).length&&!Object.keys(depth).length) degraded.push('depth');
+    depthPromise.catch(()=>{});
     const assets=[];
     for(const [index,asset] of ASSETS.entries()){ // sequential: polite to the keyless public API
       if(rateLimited&&!poolResults?.get(asset.id)?.pools){
@@ -516,7 +556,19 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       if(!KEY&&!rateLimited&&index<ASSETS.length-1) await new Promise(r=>setTimeout(r,publicPaceMs));
     }
     const fx=await within(fxPromise,remaining(),()=>fxCache?.data||null,()=>degraded.push('fx'));
-    const markets=await within(contextPromise,remaining(),()=>contextCache?.data||null,()=>degraded.push('context'));
+    // Gate 3 (2026-12-13): the old cap was 5s from the START, so a cold
+    // response whose verdict was ready earlier still sat until that wall
+    // when context/overview were slow (measured 5.085s, both degraded).
+    // Optional sections now get 0.7s after the verdict core, awaited in
+    // parallel; past it they ship degraded and the client refetches once
+    // while their own caches keep filling. Profiled cold run: core done
+    // ~3.4s, optional ~1.0s later; a slow overview ships degraded rather
+    // than delaying the verdict, and the client refetch fills it.
+    const optionalMs=()=>Math.max(0,Math.min(remaining(),optionalDeadline-Date.now()));
+    const optionalDeadline=Date.now()+700;
+    const [markets,overviewData]=await Promise.all([
+      within(contextPromise,optionalMs(),()=>contextCache?.data||null,()=>degraded.push('context')),
+      within(overviewPromise,optionalMs(),()=>overviewCache?.data||null,()=>degraded.push('overview'))]);
     // XAU is the one commodity in the strip because GLDx tracks gold. The
     // /exchange_rates XAU row is "Gold - Troy Ounce" in BTC terms and our
     // fx rate is already XAU per USD, so USD per troy ounce is its honest
@@ -543,10 +595,10 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       source:'CoinGecko /exchange_rates conversion rows (indicative, not a broker feed)'}:null;
     const context=markets?{...markets,gold,fxContext}
       :((gold||fxContext)?{items:[],crypto:[],updatedAt:null,gold,fxContext}:null);
-    const data={generatedAt:new Date().toISOString(),mode:KEY?'coingecko_analyst':'public_geckoterminal',market,assets,fx,context,overview:await within(overviewPromise,remaining(),()=>overviewCache?.data||null,()=>degraded.push('overview')),degraded,refError,rateLimited,cooldownUntil:cooldownUntil?new Date(cooldownUntil).toISOString():null,attribution:'Data by CoinGecko API; Solana onchain pool data via GeckoTerminal'};
+    const data={generatedAt:new Date().toISOString(),mode:KEY?'coingecko_analyst':'public_geckoterminal',market,assets,fx,context,overview:overviewData,degraded,refError,rateLimited,cooldownUntil:cooldownUntil?new Date(cooldownUntil).toISOString():null,attribution:'Data by CoinGecko API; Solana onchain pool data via GeckoTerminal'};
     // A degraded response is retried soon, not held for the full two
     // minutes; the slow sections keep loading into their own caches.
-    cache={at:Date.now(),ttl:degraded.length?15000:CACHE_MS,data}; return data;
+    cache={at:Date.now(),ttl:degraded.length?4000:CACHE_MS,data}; return data;
   }
   async function load(){
     if(cache&&Date.now()-cache.at<(cache.ttl??CACHE_MS)) return cache.data;
@@ -554,46 +606,55 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     inFlight??=loadFresh().finally(()=>{inFlight=null});
     return inFlight;
   }
-  // Read-only holdings for a pasted PUBLIC address: two Solana RPC reads
-  // (SPL + Token-2022), filtered to our curated mints. No connect, no signature,
-  // no cache and no storage of the address.
+  // Read-only holdings for a pasted PUBLIC address: CoinGecko Analyst
+  // /onchain/wallets/{address}/balances (Solana since 2026-12-01), matched
+  // to our curated mints by exact mint address only. No connect, no
+  // signature, no cache and no storage of the address; the key stays
+  // server-side and profile logs redact the address. Verified live
+  // 2026-12-14: a public top holder returned all 20 core mints, an unused
+  // address returned zero, and 422 filtered rows paged 100/100/100/100/22
+  // with no duplicates. The app itself sends NO value/reserve minimum --
+  // SLVx total reserve was only $4,494.77 that day, so a reserve floor
+  // could silently drop a core balance -- and pages at the documented
+  // per_page maximum of 100 until total_holdings is exhausted.
+  // token_type=non_native only excludes native SOL, never a core token.
+  // CoinGecko balance equalled balance_raw/10^decimals exactly for every
+  // core row that day, including MCDx whose Token-2022 Scaled UI multiplier
+  // was probed at 1.026136 on 2026-12-13: the endpoint reports raw tokens,
+  // not the wallet-style scaled display balance. Holdings are therefore
+  // derived from balance_raw (what pool prices multiply); if CoinGecko ever
+  // reports a scaled balance, scaledHoldings/multipliers carry it through
+  // without double-scaling. The UI names the raw-token basis.
   async function loadWallet(raw){
     const address=validSolanaAddress(raw);
     if(!address) return {statusCode:400,body:{error:'not a valid Solana public address'}};
-    const programs=['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
+    if(!KEY) return {statusCode:503,body:{error:'wallet balances need the CoinGecko Analyst server mode'}};
     try{
-      const results=await Promise.all(programs.map(async programId=>{
-        const r=await fetchImpl('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},signal:AbortSignal.timeout(15000),
-          body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTokenAccountsByOwner',params:[address,{programId},{encoding:'jsonParsed'}]})});
-        if(!r.ok) throw new UpstreamError(r.status,'solana-rpc');
-        const d=await r.json(); if(d.error) throw new Error('rpc');
-        return d.result?.value||[];
-      }));
+      const page=p=>getJSON(`https://pro-api.coingecko.com/api/v3/onchain/wallets/${address}/balances?networks=solana&token_type=non_native&per_page=100&page=${p}`,{'x-cg-pro-api-key':KEY});
+      const first=await page(1), attrs=first?.data?.attributes||{};
+      const total=Number.isInteger(attrs.total_holdings)&&attrs.total_holdings>=0?attrs.total_holdings:(attrs.balances||[]).length;
+      // A bound, named rather than silent: 10,000 non-native holdings is
+      // 100 upstream pages; past that we refuse instead of returning a
+      // partial wallet that looks complete.
+      if(total>10000) return {statusCode:502,body:{error:'wallet has too many token holdings to read completely'}};
+      const rest=await Promise.all(Array.from({length:Math.max(0,Math.ceil(total/100)-1)},(_,i)=>page(i+2)));
+      const byAddress=new Map();
+      for(const d of [first,...rest]) for(const row of d?.data?.attributes?.balances||[])
+        if(row?.network==='solana'&&row.address&&!byAddress.has(row.address)) byAddress.set(row.address,row);
       const byMint=new Map(ASSETS.map(a=>[a.mint,a.id])), holdings={}, scaledHoldings={};
-      for(const row of results.flat()){
-        const info=row.account?.data?.parsed?.info, id=byMint.get(info?.mint); if(!id)continue;
-        const ta=info.tokenAmount||{};
-        // xStocks carry Token-2022 Scaled UI Amount (probed on chain
-        // 2026-12-13, slot 480703953: 10 of 20 mints have an effective
-        // multiplier above 1, MCDx 1.0261), so the RPC uiAmount is the
-        // share-equivalent display balance, raw x multiplier. DEX pool
-        // prices are per raw token, so valuing uiAmount x pool price would
-        // overstate those holdings by the multiplier. `holdings` is
-        // therefore the raw token amount the pool price multiplies;
-        // `scaledHoldings` keeps the wallet-style display balance and
-        // `multipliers` names the factor between them, both derived from
-        // this same RPC row with no extra call.
-        const raw=/^\d+$/.test(String(ta.amount??''))&&Number.isInteger(ta.decimals)&&ta.decimals>=0&&ta.decimals<=18
-          ? Number(ta.amount)/10**ta.decimals:null;
-        if(!(raw>0))continue;
-        const scaled=num(ta.uiAmount)??num(ta.uiAmountString)??raw;
-        holdings[id]=(holdings[id]||0)+raw;
-        scaledHoldings[id]=(scaledHoldings[id]||0)+(scaled>0?scaled:raw);
+      for(const row of byAddress.values()){
+        const id=byMint.get(row.address); if(!id)continue;
+        const rawTokens=/^\d+$/.test(String(row.balance_raw??''))&&Number.isInteger(row.decimals)&&row.decimals>=0&&row.decimals<=18
+          ? Number(row.balance_raw)/10**row.decimals:null;
+        if(!(rawTokens>0))continue;
+        const shown=num(row.balance);
+        holdings[id]=rawTokens;
+        scaledHoldings[id]=shown>0?shown:rawTokens;
       }
       const multipliers=Object.fromEntries(Object.keys(holdings)
         .map(id=>[id,scaledHoldings[id]/holdings[id]]));
-      return {statusCode:200,body:{holdings,scaledHoldings,multipliers,checked:ASSETS.length,fetchedAt:new Date().toISOString(),source:'Solana public RPC getTokenAccountsByOwner (read-only; holdings are raw tokens for pool pricing, scaledHoldings the Scaled UI display balance)'}};
-    }catch(e){ return {statusCode:e.status===429?429:502,body:{error:'Solana RPC unavailable right now'}}; }
+      return {statusCode:200,body:{holdings,scaledHoldings,multipliers,checked:ASSETS.length,fetchedAt:new Date().toISOString(),source:'CoinGecko API /onchain/wallets/{address}/balances (read-only, exact mint match; holdings are raw tokens for pool pricing)'}};
+    }catch(e){ return {statusCode:e.status===429?429:502,body:{error:'CoinGecko wallet balances unavailable right now'}}; }
   }
   // Lazy per-asset activity (Analyst, verified live 2026-12-12): the main
   // pool's most recent real swap from CoinGecko pool trades, its 24h swap
@@ -603,31 +664,50 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   // distribution is deliberately not shown: issuer/custody wallets make it
   // read as a scare number for beginners.
   async function loadActivity(assetId){
-    const asset=ASSETS.find(a=>a.id===assetId);
+    const asset=anyAsset(assetId);
     if(!asset) return {statusCode:400,body:{error:'unknown asset'}};
     if(!KEY) return {statusCode:503,body:{error:'activity needs the CoinGecko Analyst server mode'}};
     const hit=activityCache.get(assetId);
     if(hit&&Date.now()-hit.at<5*60000) return {statusCode:200,body:hit.data};
     if(!activityInFlight.has(assetId)){
       activityInFlight.set(assetId,(async()=>{
-        const row=(await load()).assets.find(a=>a.id===assetId), main=row?.summary?.main;
+        const main=ASSETS.some(a=>a.id===assetId)
+          ? (await load()).assets.find(a=>a.id===assetId)?.summary?.main
+          : summarizePools(await analystPools(asset),null,marketStatus())?.main;
         if(!main?.address) return null;
         const head={'x-cg-pro-api-key':KEY};
         const [tr,info,hc]=await Promise.all([
           getJSON(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/pools/${encodeURIComponent(main.address)}/trades`,head).catch(e=>{if(e.status===429)throw e;return null}),
           getJSON(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${asset.mint}/info`,head).catch(e=>{if(e.status===429)throw e;return null}),
-          getJSON(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${asset.mint}/holders_chart`,head).catch(()=>null)]);
+          getJSON(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${asset.mint}/holders_chart?days=30`,head).catch(()=>null)]);
         const rows=(Array.isArray(tr?.data)?tr.data:[]).map(x=>x.attributes||{})
           .filter(q=>!q.is_anomalous&&num(q.volume_in_usd)>0&&Number.isFinite(Date.parse(q.block_timestamp)))
           .sort((a,b)=>Date.parse(b.block_timestamp)-Date.parse(a.block_timestamp));
         const tx=main.transactions24h||{};
         const holders=info?.data?.attributes?.holders||null;
-        const data={asset:assetId,pool:main.address,
+        const data={asset:assetId,pool:main.address,poolCreatedAt:main.createdAt||null,
           swaps24h:(num(tx.buys)||0)+(num(tx.sells)||0),buys24h:num(tx.buys),sells24h:num(tx.sells),
           lastSwap:rows[0]?{kind:['buy','sell'].includes(rows[0].kind)?rows[0].kind:null,
             volumeUsd:num(rows[0].volume_in_usd),at:new Date(rows[0].block_timestamp).toISOString()}:null,
           tradesReturned:rows.length,
+          // Buy/sell USD from the trades CoinGecko returned for this pool:
+          // a labelled sample (endpoint caps at the latest trades), never
+          // presented as the whole day.
+          sample:(()=>{if(!rows.length)return null;
+            const sum=k=>rows.filter(q=>q.kind===k).reduce((a,q)=>a+(num(q.volume_in_usd)||0),0);
+            return {trades:rows.length,buyUsd:sum('buy'),sellUsd:sum('sell'),
+              from:new Date(rows[rows.length-1].block_timestamp).toISOString(),
+              to:new Date(rows[0].block_timestamp).toISOString()}})(),
+          // GeckoTerminal token-info security fields, same response, verbatim.
+          security:(()=>{const a=info?.data?.attributes; if(!a) return null;
+            const pick=k=>a[k]??a.holders?.[k]??a.security?.[k]??null;
+            const auth=k=>{const v=pick(k);return ['yes','no','unknown'].includes(v)?v:typeof v==='boolean'?(v?'yes':'no'):null};
+            return {gtScore:num(a.gt_score),gtVerified:typeof a.gt_verified==='boolean'?a.gt_verified:null,
+              mintAuthority:auth('mint_authority'),freezeAuthority:auth('freeze_authority')}})(),
           holders:num(holders?.count),holdersUpdatedAt:holders?.last_updated||null,
+          // CoinGecko token-info honeypot flag, same response: true/false/'unknown'
+          // kept verbatim, never coerced (docs, token info by address).
+          honeypot:(()=>{const v=info?.data?.attributes?.is_honeypot;return v===true||v===false?v:v==='unknown'?'unknown':null})(),
           // Real holder snapshots, thinned to ~40 points, never smoothed.
           holdersHistory:(()=>{const v=(hc?.data?.attributes?.token_holders_list||[])
             .filter(x=>Array.isArray(x)&&Number.isFinite(Date.parse(x[0]))&&num(x[1])>0)
@@ -648,9 +728,8 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   }
   // Official complements, never the CoinGecko core: Jupiter read-only quote
   // (keyless lite API, verified 200 2026-12-12, cached 30s, no transaction)
-  // and SEC EDGAR filings (official, cached 6h). Solana RPC already powers
-  // the read-only wallet check.
-  const quoteCache=new Map(),companyCache=new Map();
+  // and SEC EDGAR filings (official, cached 6h).
+  const quoteCache=new Map(),companyCache=new Map(),decimalsCache=new Map();
   // Curated CIKs, each verified 2026-12-12 against data.sec.gov itself
   // (returned name + tickers matched the asset; QQQ's trust lists no
   // ticker, its name matched). No company_tickers.json lookup at runtime:
@@ -662,7 +741,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     coin:1679788,slv:1330568,gld:1222333,spcx:1181412,gme:1326380,
     hood:1783879,mcd:63908,avgo:1730168,pltr:1321655};
   async function loadQuote(assetId,amountRaw){
-    const asset=ASSETS.find(a=>a.id===assetId),amount=num(amountRaw);
+    const asset=anyAsset(assetId),amount=num(amountRaw);
     if(!asset||!(amount>=10&&amount<=100000)) return {statusCode:400,body:{error:'unknown asset or amount'}};
     const key=assetId+':'+amount,hit=quoteCache.get(key);
     if(hit&&Date.now()-hit.at<30000) return {statusCode:200,body:hit.data};
@@ -671,21 +750,31 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
         outputMint:asset.mint,amount:String(Math.round(amount*1e6)),slippageBps:'50'});
       const j=await getJSON(`https://lite-api.jup.ag/swap/v1/quote?${q}`);
       const out=num(j.outAmount);if(!(out>0)) throw new Error('no route');
-      // xStocks tokens use 8 decimals in the quote response scale observed
-      // live; derive tokens from outAmount/1e8 and label it a route quote.
-      const data={asset:assetId,amountUsd:amount,tokens:out/1e8,
+      // Decimals differ per issuer (xStocks 8 observed live), so read the
+      // mint's own decimals from CoinGecko token info (public GeckoTerminal
+      // without a key) instead of assuming a scale. No Solana RPC anywhere.
+      let dec=decimalsCache.get(asset.mint);
+      if(dec==null){
+        const info=KEY
+          ? await getJSON(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${asset.mint}/info`,{'x-cg-pro-api-key':KEY})
+          : await getJSON(`https://api.geckoterminal.com/api/v2/networks/solana/tokens/${asset.mint}`);
+        const dv=info?.data?.attributes?.decimals; dec=Number.isInteger(dv)?dv:null;
+        if(dec==null||dec<0||dec>18) throw new Error('no decimals');
+        decimalsCache.set(asset.mint,dec);
+      }
+      const data={asset:assetId,amountUsd:amount,tokens:out/10**dec,
         priceImpactPct:num(j.priceImpactPct),routes:Array.isArray(j.routePlan)?j.routePlan.length:null,
         source:'Jupiter lite quote API (read-only, no transaction)',fetchedAt:new Date().toISOString()};
       quoteCache.set(key,{at:Date.now(),data});return {statusCode:200,body:data};
     }catch{return {statusCode:502,body:{error:'Jupiter quote unavailable right now'}}}
   }
   async function loadCompany(assetId){
-    const asset=ASSETS.find(a=>a.id===assetId);
+    const asset=anyAsset(assetId);
     if(!asset) return {statusCode:400,body:{error:'unknown asset'}};
     const hit=companyCache.get(assetId);
     if(hit&&Date.now()-hit.at<6*3600000) return {statusCode:200,body:hit.data};
     try{
-      const cikNum=SEC_CIK[assetId];
+      const cikNum=SEC_CIK[assetId]||asset.cik;
       if(!cikNum) return {statusCode:200,body:{asset:assetId,filings:[],source:'SEC EDGAR'}};
       const head={'user-agent':'TickerOwl-LongTail/0.2 (https://bell-weather.netlify.app; hackathon research)'};
       const cik=String(cikNum).padStart(10,'0');
@@ -716,7 +805,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   // judge clicking around costs a handful of calls. Context data only:
   // no 7-check verdict is invented for crypto.
   const coinDetailCache=new Map(),coinChartCache=new Map(),coinTickerCache=new Map(),
-    coinOhlcCache=new Map(),coinSimilarCache=new Map();let coinCategoryCache=null;
+    coinOhlcCache=new Map(),coinSimilarCache=new Map();let coinCategoryCache=null,exchangeMetaCache=null;
   const COIN_RANGES={'24h':{days:'1',cacheMs:5*60000},'7d':{days:'7',cacheMs:15*60000},
     '30d':{days:'30',cacheMs:30*60000},'90d':{days:'90',cacheMs:30*60000},
     '1y':{days:'365',cacheMs:6*3600000},all:{days:'max',cacheMs:6*3600000}};
@@ -746,7 +835,11 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
         const j=await getJSON(`https://pro-api.coingecko.com/api/v3/coins/${id}?${q}`,head);
         const m=j?.market_data||{},price=num(m.current_price?.usd);
         if(j?.id!==id||!(price>0)) return {statusCode:404,body:{error:'coin not found'}};
-        const cleanDesc=v=>typeof v==='string'?v.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ').trim().slice(0,700):'';
+        // Word-boundary cut with an ellipsis: a raw 700-char slice ended
+        // the live Bitcoin About mid-word ("…permissionless access th").
+        const cleanDesc=v=>{if(typeof v!=='string')return '';
+          const s=v.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ').trim();
+          return s.length<=700?s:s.slice(0,s.lastIndexOf(' ',700)>300?s.lastIndexOf(' ',700):700).replace(/[,;:]+$/,'')+'…'};
         const desc=cleanDesc(j.description?.en);
         // Keep only displayed languages from CoinGecko localization.
         const localized=Object.fromEntries(NEWS_LANGS.map(l=>[l,{name:clean(j.localization?.[l],60),description:cleanDesc(j.description?.[l])}]).filter(([,v])=>v.name||v.description));
@@ -796,19 +889,40 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
        if(hit&&Date.now()-hit.at<15*60000)markets=hit.data;
        else try{
         const j=await getJSON(`https://pro-api.coingecko.com/api/v3/coins/${id}/tickers?page=1`,head);
-        const seen=new Set();
-        const rows=(Array.isArray(j?.tickers)?j.tickers:[])
-         .map(x=>({exchange:clean(x.market?.name,40),pair:clean(x.base,16)+'/'+clean(x.target,16),
+        // Exchange artwork + CoinGecko's own trust score live on /exchanges,
+        // not on the ticker row (ticker trust_score was null on every live
+        // BTC row, 2026-12-13). One call, cached a day, and a failure only
+        // means plain names — never a missing markets table.
+        if(!exchangeMetaCache||Date.now()-exchangeMetaCache.at>24*3600000){
+         try{const list=await getJSON('https://pro-api.coingecko.com/api/v3/exchanges?per_page=250&page=1',head);
+          exchangeMetaCache={at:Date.now(),data:new Map((Array.isArray(list)?list:[])
+            .filter(x=>/^[a-z0-9][a-z0-9_-]{0,79}$/.test(x.id||'')) // bybit_spot, hotcoin_global…
+            .map(x=>[x.id,{image:logo(x.image),trustScore:num(x.trust_score),trustRank:num(x.trust_score_rank)}]))};}
+         catch{exchangeMetaCache=exchangeMetaCache||{at:Date.now(),data:new Map()}}}
+        const seen=new Set(),iso=v=>{const d=typeof v==='string'?Date.parse(v):NaN;
+          return Number.isFinite(d)?new Date(d).toISOString():null};
+        const kept=(Array.isArray(j?.tickers)?j.tickers:[])
+         .map(x=>{const meta=exchangeMetaCache.data.get(x.market?.identifier)||{};
+          return {exchange:clean(x.market?.name,40),exchangeId:clean(x.market?.identifier,60)||null,
+           pair:clean(x.base,16)+'/'+clean(x.target,16),
+           quote:clean(x.target,16),image:meta.image||null,
+           trustScore:meta.trustScore??null,trustRank:meta.trustRank??null,
            price:num(x.converted_last?.usd),volume24h:num(x.converted_volume?.usd),
            trust:['green','yellow','red'].includes(x.trust_score)?x.trust_score:null,
-           spread:num(x.bid_ask_spread_percentage),stale:!!x.is_stale,anomaly:!!x.is_anomaly}))
+           spread:num(x.bid_ask_spread_percentage),
+           // cost_to_move_up/down_usd came back null on every live row
+           // (2026-12-13), so no depth column is offered or invented.
+           lastTradedAt:iso(x.last_traded_at||x.timestamp),
+           stale:!!x.is_stale,anomaly:!!x.is_anomaly}})
          .filter(x=>x.exchange&&x.price>0&&!x.stale&&!x.anomaly
            &&!/futures|perpetual|derivative/i.test(x.exchange)
            &&Math.abs(x.price-detail.price)/detail.price<=.10)
          .sort((a,b)=>(b.volume24h||0)-(a.volume24h||0))
-         .filter(x=>{const k=x.exchange+'|'+x.pair;if(seen.has(k))return false;seen.add(k);return true})
-         .slice(0,10).map(({stale,anomaly,...x})=>x);
-        markets={rows,returned:Array.isArray(j?.tickers)?j.tickers.length:0};
+         .filter(x=>{const k=x.exchange+'|'+x.pair;if(seen.has(k))return false;seen.add(k);return true});
+        const rows=kept.slice(0,30).map(({stale,anomaly,...x})=>
+          ({...x,deviation:(x.price-detail.price)/detail.price*100}));
+        markets={rows,kept:kept.length,fetchedAt:new Date().toISOString(),
+          returned:Array.isArray(j?.tickers)?j.tickers.length:0};
         coinTickerCache.set(id,{at:Date.now(),data:markets});
        }catch{markets=hit?.data||null}}
       {const cat=(detail.categories||[]).find(c=>!/index|holdings/i.test(c));
@@ -892,11 +1006,11 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   }
   async function fxUpstream(url,accept){
     // Not CoinGecko: its 429 cooldown neither applies nor is set here.
-    // 12s timeout: the audit suggested ~8s, but a measured 5-year ECB
-    // window took 6.2s and Frankfurter hangs intermittently, so 8s would
-    // 502 a healthy cold range. Still one bounded call, cached 6 hours.
+    // 18s timeout: a measured 5-year ECB window took 6.2s, Frankfurter
+    // hangs intermittently, and on 2026-12-13 night ECB itself passed 12s
+    // and 502ed a healthy range. Still one bounded call, cached 6 hours.
     const r=await fetchImpl(url,{headers:{accept,'user-agent':'TickerOwl-LongTail/0.2'},
-      signal:AbortSignal.timeout(12000),redirect:'error'});
+      signal:AbortSignal.timeout(18000),redirect:'error'});
     if(!r.ok) throw new UpstreamError(r.status,new URL(url).pathname);
     return r;
   }
@@ -997,7 +1111,105 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       return {statusCode:502,body:{error:'daily reference data unavailable right now'}};
     }
   }
+  // Lazy catalog beyond the 20-asset core (catalog.mjs: audit-screened,
+  // partially verified candidates). Metadata search/pagination costs zero
+  // upstream calls; live=1 checks ONLY the requested page (max 12): one
+  // Solana pools call per uncached asset (10-minute cache) plus at most one
+  // batched /rwas/markets call per asset type for uncached symbols
+  // (30-minute cache, negative results included). Nothing is preloaded with
+  // /api/assets, and no depth/chart/tickers calls are made here. A verdict
+  // exists only when a live eligible pool (price>0, reserve>=$1k) was just
+  // proven and, if CoinGecko has an RWA reference, the main pool is within
+  // 15% of it; otherwise summary is null and the row says why. Thin audit
+  // rows and live main pools under $50k stay labelled thin. Keyless mode
+  // serves metadata only, so the public API is never burst by a catalog page.
+  const catalogPoolCache=new Map(),catalogRefCache=new Map();
+  async function catalogRefs(assets){
+    const out={},missing=[];
+    for(const a of assets){const hit=catalogRefCache.get(a.symbol);
+      if(hit&&Date.now()-hit.at<DEPTH_CACHE_MS) out[a.symbol]=hit.data; else missing.push(a)}
+    for(const type of ['stock','etf']){
+      const rows=missing.filter(a=>a.type===type); if(!rows.length) continue;
+      const q=new URLSearchParams({asset_type:type,
+        symbols:rows.map(a=>a.symbol.toLowerCase()).join(','),
+        per_page:'250',page:'1',sparkline:'true',price_change_percentage:'24h,7d'});
+      const data=await getJSON(`https://pro-api.coingecko.com/api/v3/rwas/markets?${q}`,{'x-cg-pro-api-key':KEY});
+      const bySymbol=new Map();
+      for(const r of Array.isArray(data)?data:[]){
+        const m=r.tokenized_market_data||{};
+        bySymbol.set(String(r.symbol||'').toUpperCase(),{id:r.id||null,
+          image:cgImage(typeof r.image==='string'?r.image:(r.image?.large||r.image?.small)),
+          price:num(m.current_price),change24h:num(m.price_change_percentage_24h),
+          change7d:num(m.price_change_percentage_7d_in_currency),high24h:num(m.high_24h),
+          low24h:num(m.low_24h),totalVolume:num(m.total_volume),marketCap:num(m.market_cap),
+          sparkline7d:(Array.isArray(m.sparkline_in_7d?.price)?m.sparkline_in_7d.price:[]).map(num).filter(v=>v>0),
+          lastUpdated:m.last_updated||null});
+      }
+      for(const a of rows){const ref=bySymbol.get(a.symbol)||null;
+        catalogRefCache.set(a.symbol,{at:Date.now(),data:ref}); out[a.symbol]=ref}
+    }
+    return out;
+  }
+  async function loadCatalog(params){
+    const page=catalogPage({q:params.get('q')||'',type:params.get('type')||'',
+      page:params.get('page'),perPage:params.get('per_page')});
+    const base={...page,audit:CATALOG_AUDIT,coreExcluded:true,
+      note:'Audit-screened Solana candidates beyond the curated core; auditReserveUsd is a dated snapshot, not live liquidity.'};
+    if(params.get('live')!=='1')
+      return {statusCode:200,body:{...base,live:false,
+        assets:page.assets.map(a=>({...a,summary:null,rwa:null,verified:false,thin:a.auditTier==='thin'}))}};
+    if(!KEY) return {statusCode:503,body:{error:'live catalog checks need the CoinGecko Analyst server mode'}};
+    try{
+      const refs=await catalogRefs(page.assets), market=marketStatus();
+      const assets=await Promise.all(page.assets.map(async a=>{
+        let hit=catalogPoolCache.get(a.id);
+        if(!hit||Date.now()-hit.at>=10*60000){
+          hit={at:Date.now(),pools:await analystPools(a)};
+          catalogPoolCache.set(a.id,hit);
+        }
+        const rwa=refs[a.symbol]||null;
+        const summary=summarizePools(hit.pools,rwa?.price,market);
+        const incoherent=summary&&rwa?.price>0&&Math.abs(summary.deviationPct)>15;
+        return {...a,rwa,summary:incoherent?null:summary,
+          verified:!!summary&&!incoherent,
+          thin:a.auditTier==='thin'||(summary?summary.main.reserve<50000:false),
+          unavailableReason:!summary?'no_eligible_solana_pool':incoherent?'price_incoherent_with_coingecko_rwa_reference':null,
+          poolsIndexed:hit.pools.length,fetchedAt:new Date(hit.at).toISOString()};
+      }));
+      return {statusCode:200,body:{...base,live:true,market,assets,
+        source:'CoinGecko onchain Solana pools + /rwas/markets reference when available (this page only)'}};
+    }catch(e){
+      return {statusCode:e.status===429?429:502,
+        body:{error:e.status===429?'upstream rate limited':'catalog data unavailable right now'}};
+    }
+  }
+
+
+  // Owl AI free text beyond the loaded snapshot (gate 6): CoinGecko search
+  // for coins outside the top list. Cached, sanitized, coins only.
+  const searchCache=new Map();
+  async function loadSearch(q){
+    const query=String(q||'').trim().slice(0,60);
+    if(query.length<2) return {statusCode:200,body:{coins:[]}};
+    const hit=searchCache.get(query.toLowerCase());
+    if(hit&&Date.now()-hit.at<10*60000) return {statusCode:200,body:hit.data};
+    try{
+      const url=KEY?`https://pro-api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`
+        :`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`;
+      const j=await getJSON(url,KEY?{'x-cg-pro-api-key':KEY}:{});
+      const coins=(Array.isArray(j?.coins)?j.coins:[]).slice(0,6).map(c=>({
+        id:/^[a-z0-9][a-z0-9-]{0,79}$/.test(c.id||'')?c.id:null,
+        name:String(c.name||'').slice(0,80),symbol:String(c.symbol||'').slice(0,16).toUpperCase(),
+        rank:num(c.market_cap_rank),image:cgImage(typeof c.large==='string'?c.large:c.thumb)})).filter(c=>c.id&&c.name);
+      const data={coins,source:'CoinGecko search',fetchedAt:new Date().toISOString()};
+      searchCache.set(query.toLowerCase(),{at:Date.now(),data});
+      return {statusCode:200,body:data};
+    }catch(e){return {statusCode:e.status===429?429:502,body:{error:'search unavailable right now',coins:[]}}}
+  }
+
   async function handle(pathname,searchParams=new URLSearchParams()){
+    // POST-only; the host adapters read the capped body and call api.ask.
+    if(pathname==='/api/ask') return {statusCode:405,headers:{'content-type':'application/json',allow:'POST'},body:JSON.stringify({error:'method not allowed',fallback:true})};
     if(pathname==='/api/img') return loadImage(searchParams.get('u')||'');
     if(pathname==='/api/health') return {statusCode:200,headers:{'content-type':'application/json'},body:JSON.stringify({ok:true,mode:KEY?'analyst':'public'})};
     if(pathname==='/api/assets'){
@@ -1014,33 +1226,42 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
         : {'content-type':'application/json','cache-control':'no-store'};
       return {statusCode:200,headers,body:JSON.stringify(data)};
     }
+    if(pathname==='/api/search'){
+      const r=await loadSearch(searchParams.get('q')||'');
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=300':'no-store'},body:JSON.stringify(r.body)};
+    }
+    if(pathname==='/api/catalog'){
+      const r=await loadCatalog(searchParams);
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json',
+        'cache-control':r.statusCode===200?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
+    }
     if(pathname==='/api/chart'){
       const r=await loadChart(searchParams.get('asset')||'',searchParams.get('range')||'');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':'public, max-age=60'},body:JSON.stringify(r.body)};
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/candles'){
       const r=await loadCandles(searchParams.get('asset')||'',searchParams.get('interval')||'');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':'public, max-age=60'},body:JSON.stringify(r.body)};
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/news'){
       const r=await loadNews(searchParams.get('lang')||'en');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':'public, max-age=300'},body:JSON.stringify(r.body)};
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=300':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/activity'){
       const r=await loadActivity(searchParams.get('asset')||'');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':'public, max-age=60'},body:JSON.stringify(r.body)};
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/quote'){
       const r=await loadQuote(searchParams.get('asset')||'',searchParams.get('amount')||'100');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':'public, max-age=30'},body:JSON.stringify(r.body)};
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=30':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/company'){
       const r=await loadCompany(searchParams.get('asset')||'');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':'public, max-age=3600'},body:JSON.stringify(r.body)};
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=3600':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/coin'){
       const r=await loadCoin(searchParams.get('id')||'',searchParams.get('range')||'30d',searchParams.get('candles')==='1',searchParams.get('tf')||'4h',searchParams.get('lang')||'en');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':'public, max-age=60'},body:JSON.stringify(r.body)};
+      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/fx'){
       const r=await loadFxDaily(searchParams.get('pair')||'',searchParams.get('range')||'1y');
@@ -1053,17 +1274,40 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     }
     return null;
   }
-  return {mode:KEY?'analyst':'public',handle};
+  return {mode:KEY?'analyst':'public',handle,ask};
 }
 
 // Web-platform Request/Response adapter used by the Netlify Function.
 export function createWebHandler(api){
-  return async request=>{
-    if(request.method!=='GET'){
-      return new Response(JSON.stringify({error:'method not allowed'}),{status:405,headers:{'content-type':'application/json',allow:'GET'}});
-    }
+  return async (request,context)=>{
     try{
-      const u=new URL(request.url), result=await api.handle(u.pathname,u.searchParams);
+      const u=new URL(request.url);
+      if(u.pathname==='/api/ask'){
+        if(request.method!=='POST')
+          return new Response(JSON.stringify({error:'method not allowed',fallback:true}),{status:405,headers:{'content-type':'application/json',allow:'POST'}});
+        if(!/^application\/json\b/i.test(request.headers.get('content-type')||''))
+          return new Response(JSON.stringify({error:'expected application/json',fallback:true}),{status:415,headers:{'content-type':'application/json'}});
+        // Read with the cap enforced while streaming, never buffer first.
+        const chunks=[]; let size=0;
+        if(request.body) for await (const chunk of request.body){
+          size+=chunk.length;
+          if(size>ASK_MAX_BODY_BYTES)
+            return new Response(JSON.stringify({error:'request too large',fallback:true}),{status:413,headers:{'content-type':'application/json'}});
+          chunks.push(chunk);
+        }
+        const bytes=new Uint8Array(size); let at=0;
+        for(const c of chunks){ bytes.set(c,at); at+=c.length }
+        const raw=new TextDecoder().decode(bytes);
+        // Netlify's own client ip first; its connection header second. A
+        // generic x-forwarded-for is client-spoofable, so it is not used.
+        const ip=context?.ip||request.headers.get('x-nf-client-connection-ip')||'unknown';
+        const result=await api.ask(raw,{ip});
+        return new Response(result.body,{status:result.statusCode,headers:result.headers});
+      }
+      if(request.method!=='GET'){
+        return new Response(JSON.stringify({error:'method not allowed'}),{status:405,headers:{'content-type':'application/json',allow:'GET'}});
+      }
+      const result=await api.handle(u.pathname,u.searchParams);
       return result
         ? new Response(result.body,{status:result.statusCode,headers:result.headers})
         : new Response(JSON.stringify({error:'not found'}),{status:404,headers:{'content-type':'application/json'}});

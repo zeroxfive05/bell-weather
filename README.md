@@ -1,104 +1,160 @@
-# TickerOwl — your complete daily market companion, with a 7-check light for Solana stock tokens
+# TickerOwl — check a Solana stock or ETF token before you buy, then keep watching it
 
-For an ordinary person holding or considering Solana stock tokens: check before any transaction, read one plain-language light and its reasons, test the size, then watch or pin it until Calm. The wider market tools are a second layer, not the first answer. TickerOwl executes no trade. A complete daily market companion built around one
-thing: a 30-second traffic light — calm, choppy, or wait —
-before any swap of a tokenized stock or ETF on Solana, with the seven open
-checks behind it. In this build (Analyst mode unless stated otherwise;
-the keyless public mode is narrower — see Limits):
+Stock and ETF tokens keep trading on Solana while the US market sleeps. An
+open pool is not always a fair pool: it can be thin, far from its reference
+price, or out of step with the other Solana pools. TickerOwl turns that into
+one plain-language answer an ordinary person can use before any transaction:
+**Calm, Choppy, or better to wait** — with the seven open checks behind it,
+a test of your amount, and a way to keep watching the token. That is the
+whole product. There is no generic crypto market, coin detail, market-cap or
+dominance overview, Fear & Greed, FX or gold page, derivatives page, or
+general-news page. TickerOwl executes no trade, requires no account or
+wallet connection, and is a conditions check, not a forecast or advice.
 
-- **Stock/ETF tokens**: 20 Solana tokens, Owl Score and 7 checks, Pool gap map,
-  drift since the US close, best pool, uncapped size-pressure simulator
-  (with the size up to which pressure in that one pool stays light),
-  pool ladder, a read-only Jupiter route quote for a fixed US$100 check,
-  SEC EDGAR filings.
-- **Crypto**: CoinGecko Top 100 (first 50 shown, then Load more), an
-  internal coin page for every row (price and performance, 24h range,
-  CoinGecko community up/down votes on that detail page only, area and
-  real OHLC candle charts, spot venues, converter, same-category coins,
-  history with CSV, about, related news) — context only, no invented
-  verdict.
-- **Charts and analysis**: area/candle, MA, and optional candle indicators
-  (EMA, RSI, MACD, Bollinger, Fibonacci, horizontal line and a locally
-  saved two-point trendline). Coin candles are 30m/1h/4h/12h/1d/4d from
-  CoinGecko OHLC (12h is an exact UTC-bucket aggregation of real hourly
-  candles; that endpoint has no per-candle volume, so no candle volume or
-  VWAP is invented); Solana pool candles (1m/5m/15m/1h/4h/12h/1d) add
-  real OHLCV volume and VWAP. Charts expand and scrub; there is no
-  zoom/pan.
-- **Market pulse**: trending, gainers/losers, Fear & Greed speedometer,
-  global overview and 30-day chart, BTC/SOL perpetuals context plus a
-  derivatives list, newly listed coins, indicative FX/XAU rates that open
-  an honest daily reference detail (ECB forex, Frankfurter XAU/XAG;
-  below), deterministic Ask Owl.
-- **News and agenda**: original CoinGecko headlines with metadata labels only (watchlist, Solana, tokenized stocks/RWA, general crypto; CoinGecko /news has no description field, probed 2026-12-12, so no summary, sentiment or prediction is added) plus official
-  Fed/BLS/NYSE dates, with an under-48-hour line.
-- **Yours, locally**: watchlist for tokens and coins, since-your-last-check,
-  pins until Calm, recently viewed, and a read-only Solana wallet exit check.
+**Start with what you were given.** The big input on Today (and the header
+search) accepts a name, a ticker, an exact Solana token address, or a
+Jupiter, GeckoTerminal or Solscan link containing one. Addresses are
+validated as 32-byte base58, case-sensitive, and matched only against the
+TickerOwl stock & ETF catalog (the 20-token core plus the lazy catalog
+below). A match opens a confirmed card with the token's logo, the
+plain-language verdict and its light, in one vocabulary (for example
+"Choppy" with "A little choppy — go slowly", or "Wait" with "Better to
+wait"), the Owl Score, the address, price versus reference,
+liquidity, the US session, source and time with its time zone, and a share
+button. An unknown valid address gets **no score and is not scanned
+upstream**; a malformed address and an ambiguous pool address are refused
+in plain words. **X posts are not fetched**: there is no safe, reliable
+official route without a login or key before the deadline (protected posts,
+terms, and server-side request forgery risk), so a link without an address
+asks for the address itself instead of guessing.
+
+In this build (Analyst mode unless stated otherwise; the keyless public mode
+is narrower — see Limits):
+
+- **Verdict and Owl Score**: one light — Calm, Choppy, or better to wait —
+  named the same way on Today, the address card, the token detail and Owl
+  AI, with a 0–7 Owl Score whose seven checks are shown one by one with
+  pass/fail: price distance from the reference, main-pool depth, agreement
+  between Solana pools, and the regular US session. Score segments follow
+  the light's colour. Nothing is a black box, and the data age is on screen.
+- **Stock/ETF tokens**: a 20-token curated core plus a lazy catalog of 83
+  audit-screened Solana candidates beyond it (the audit snapshot is dated
+  2026-12-12; its reserves are never shown as live), checked live one page
+  at a time (real Solana pool + CoinGecko RWA reference + 7-day history;
+  thin pools labelled, incoherent or unverifiable rows held back — in the
+  local check on 2026-12-13, 72 of 83 had a live pool, a reference and a
+  7-day history and were shown, 35 of them thin-labelled, and 11 were held
+  back; that is a dated reading, not a fixed catalogue size), "Distance from the reference" tiles
+  (main pools versus their references), drift since the US close, best pool,
+  an uncapped size-pressure simulator (with the size up to which pressure
+  in that one pool stays light), a pool ladder, a read-only Jupiter route
+  quote for a fixed US$100 check, and SEC EDGAR filings where they exist.
+- **Simple charts**: Area and Candles, deliberately plain for non-traders —
+  price or candles, timeframe, a crosshair readout, real volume where the
+  source has it, and expand. No trader indicators, indicator panels or
+  drawing tools, and no zoom/pan. Solana pool candles
+  (1m/5m/15m/1h/4h/12h/1d) carry real OHLCV volume.
+- **Yours, locally**: a watchlist of stock/ETF tokens (full names, price,
+  labelled 24-hour change and score, on phone and desktop), since your last
+  check, pins until Calm, recently viewed tokens, and the read-only Wallet
+  page below. Saved catalog tokens are restored after a reload.
+- **US market agenda and related news**: official Fed/BLS/NYSE dates
+  including PPI (below); original CoinGecko headlines only inside a token
+  detail, only when they really match that token.
+- **Owl AI**: loads the relevant CoinGecko/catalog/activity data first and
+  answers from it, with a label on every answer. The page is wired to an
+  optional server-side Cloudflare Workers AI explanation of that snapshot,
+  with a deterministic data fallback; **no real AI answer has been proven
+  live yet**, so the AI is not claimed as working in this build (below).
 - **For everyone**: a first-visit beginner guide (pick a stock, read the
   light, open the seven checks; reopenable from Learn), 12 languages,
-  every CoinGecko display currency in Analyst mode, light/dark/system
-  themes, phone bottom navigation, shareable URLs.
-The owl watches every ticker so you do not have to: stock tokens keep
-trading after the US market closes, crypto never closes at all, and
-TickerOwl reports the conditions as they are right now — calm, a little
-choppy, or better to wait. It is a conditions check, not a forecast. The
-interface is in **English by default**, with Bahasa Indonesia,
-Español, Português, Tiếng Việt, 简体中文, 日本語, 한국어, हिन्दी, Français, Türkçe and ไทย available from the language selector.
-The interface strings — verdicts, reasons, errors, disclaimer and
-attribution — are translated in all 12, not just the headline; upstream
-content follows the source (CoinGecko headlines are requested in the UI
-language, a coin description uses CoinGecko's localisation when present
-and otherwise English, and SEC filing names stay as filed). Built during
-the Superteam × CoinGecko **Long Tail** hackathon, December 2026, for one
-track only: Consumer Apps with CoinGecko Data.
+  display-currency conversion in Analyst mode, light/dark/system themes,
+  phone bottom navigation, and shareable URLs.
+
+The interface is in **English by default**, with Bahasa Indonesia, Español,
+Português, Tiếng Việt, 简体中文, 日本語, 한국어, हिन्दी, Français, Türkçe and
+ไทย available from the language selector. The interface strings — verdicts,
+reasons, errors, disclaimer and attribution — are translated in all 12, not
+just the headline; upstream content follows the source (CoinGecko headlines
+are requested in the UI language, and SEC filing names stay as filed).
+**Ten of the twelve languages are not native-reviewed** (see Limits). Built
+during the Superteam × CoinGecko **Long Tail** hackathon, December 2026, for
+one track only: Consumer Apps with CoinGecko Data.
 
 **Live app: https://bell-weather.netlify.app/** · Public repo: https://github.com/zeroxfive05/bell-weather
 
-Stock tokens keep trading while the US market sleeps. TickerOwl turns that hidden
-risk into one answer a non-crypto person can use in 30 seconds: **calm right
-now, a little choppy, or better to wait** — plus the reasons: how far the main Solana
-pool is from its reference price, how deep its liquidity is, whether Solana
-pools agree with each other, and whether the home market is open.
+**Submission blockers until deployment:** the URL and repo above still carry
+the earlier working-name slug, and this build has **not yet been verified at
+that URL**. The ≤3-minute demo video does not exist yet, and the screenshots
+below are still missing. Nothing here claims this build is live, final, or
+ready to submit.
 
-**Submission blockers until deployment:** the required 2–4 final
-screenshots/GIF must be captured from the deployed app with real data and
-inserted here, and the ≤3-minute demo video does not exist yet. Mocked or
-local test screenshots are never presented as live. The URL and repo above
-still carry the earlier working-name slug; this build must be the one
-verified at that URL before submission.
+## Screenshots
+
+> **Placeholder — the required 2–4 screenshots/GIF are not in this README
+> yet, so that requirement is not met.** They must be captured from the
+> deployed final build with real data, all from one build, and inserted
+> here. Older local screenshots mixed across builds are deliberately not
+> presented as final or live.
 
 ## Why open it again tomorrow?
 
-The top of the app is a daily ritual, not a static dashboard:
-
-- **Today’s session briefing** — whether the regular US session is open,
-  New York time, the next scheduled open/close, and market breadth across
-  the readable tokens in the 20-token catalogue, shown as readable/total
-  (for example 19/20 if one reading is unavailable) rather than presenting
-  a partial reading as the catalogue size.
-- **Since your last check** — the browser locally saves each asset’s
+- **Today's session briefing** — whether the regular US session is open,
+  New York time, the next scheduled open/close, and breadth across the
+  readable tokens in the 20-token core, shown as readable/total (for example
+  19/20 if one reading is unavailable) rather than presenting a partial
+  reading as the catalogue size.
+- **Since your last check** — the browser locally saves each asset's
   verdict, score and main-pool USD price. A comparison is shown only after
   at least four hours, so auto-refresh cannot manufacture a daily change;
   then the fresh reading becomes the next baseline. It follows the
-  watchlist, or TSLA/NVDA/SPY when the watchlist is empty. Nothing is sent
-  to a server.
+  watchlist, or the tokens it names on screen (TSLAx · SPYx · NVDAx) when
+  the watchlist is empty. Nothing is sent to a server.
 - **Pinned until Calm** — pin an asset and it stays in the briefing with its
   current light and score until it turns Calm. This is explicitly a local
   reminder, not a push notification.
+- **The agenda** — the next official US dates that can move the home market
+  while the tokens keep trading (below).
 
-- **Read-only wallet check** — paste a public Solana address (no connect,
-  no signature, never stored or cached). The server reads SPL and
-  Token-2022 token accounts from Solana's public RPC, keeps only the 20
-  curated mints, marks them held in the market table, and shows paper value
-  versus a rough constant-product exit from the main pool alone, before
-  fees — explicitly not a quote, since routers may split routes. xStocks
-  carry Token-2022 Scaled UI Amount (probed on chain 2026-12-13: 10 of 20
-  mints had an effective multiplier above 1, MCDx 1.026136), so the balance
-  shown is the wallet-style scaled balance with its multiplier named, while
-  paper value and exit use the raw tokens the pool price is per — valuing
-  the scaled balance would overstate those holdings by the multiplier. (Sharing
-  is separate: an asset or coin result can be shared as one plain-text
-  line plus its link; the wallet address is never part of it.)
+## Wallet page (read-only, 20 core tokens only)
+
+The wallet check has its own page under Watch (`?view=wallet`, also in the
+footer); the main navigation stays six items. Paste a public Solana address
+— no connect, no signature, no transaction, and the address is never stored
+or cached. The server reads CoinGecko Analyst
+`/onchain/wallets/{address}/balances` (`networks=solana`,
+`token_type=non_native`, the documented `per_page=100` maximum, no
+value/reserve minimum that could drop a thin core token), pages until
+`total_holdings` is exhausted, and keeps only the **20 core stock & ETF
+tokens by exact mint address. The extended lazy catalog is not checked
+here**, and the page says so in every language: an empty result means
+"none of these 20", not "nothing at all". A wallet past 10,000 non-native
+holdings is refused plainly rather than returned partial. The bound is
+deliberate: only the core is already loaded with a price, verdict and exit
+estimate, and a balance whose price is missing still shows, unvalued.
+
+Where holdings are returned, the code shows paper value versus a rough
+constant-product exit from the main pool alone, before fees — explicitly not
+a quote, since routers may split routes — and an allocation donut by paper
+value (no buy price, so no P&L; hiding balances hides the donut too).
+xStocks carry Token-2022 Scaled UI Amount (probed on chain 2026-12-13: 10 of
+20 mints had an effective multiplier above 1, MCDx 1.026136). CoinGecko's
+`balance` equalled `balance_raw / 10^decimals` exactly for every core row
+checked live on 2026-12-14 — raw tokens, not the wallet-style scaled
+display balance — so the page names that basis in all 12 languages and
+values the raw tokens the pool price is per. If CoinGecko ever reports a
+scaled balance, the code carries it as the display balance without
+double-scaling.
+
+**Proof state:** proven live locally on 2026-12-14 through the app itself:
+a public top holder (found via CoinGecko top holders) returned all 20 core
+mints in about 3.6 seconds, an unused address returned zero, and a
+422-row filtered read paged 100/100/100/100/22 with no duplicates. Invalid
+addresses are refused before any upstream call; error and timeout states
+are covered by local intercepts and unit tests. The live deployed build is
+still unproven (Limits). No Solana RPC is used anywhere in the app.
+Sharing is separate: a token result can be shared as one plain-text line
+plus its link; a wallet address is never part of it.
 
 ## Run it
 
@@ -113,248 +169,412 @@ npm test
 npm start              # http://localhost:4173
 ```
 
-`.env.example` ships an empty `COINGECKO_API_KEY=` and `PORT=4173`; change
-`PORT` if 4173 is taken. Check `GET /api/health` — it answers
+`.env.example` contains names only, no real values: an empty
+`COINGECKO_API_KEY=`, `PORT=4173` (change it if 4173 is taken), and the
+optional Owl AI pair `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_AI_TOKEN` plus an
+optional `CLOUDFLARE_AI_MODEL` override. Check `GET /api/health` — it answers
 `{"ok":true,"mode":"analyst"}` with a key and `"mode":"public"` without.
 Without a key the server uses the public GeckoTerminal API, the UI labels
 itself **public data mode**, and the CoinGecko-key surfaces are off (see
-Limits). With a key it uses CoinGecko Analyst endpoints. The key is read
-only server-side (`server.mjs` locally, the Netlify Function when hosted)
-from the environment; it is never sent to the browser or committed.
-
-Locally the server loads a gitignored `.env` beside `server.mjs`; on a host,
-set `COINGECKO_API_KEY` in the host's environment settings instead. An
-existing environment value always wins.
+Limits). With a key it uses CoinGecko Analyst endpoints. Keys are read only
+server-side (`server.mjs` locally, the Netlify Function when hosted) from the
+environment; they are never sent to the browser or committed. Locally the
+server loads a gitignored `.env` beside `server.mjs`; on a host, set the
+variables in the host's environment settings instead. An existing environment
+value always wins. Leaving Cloudflare unset is supported: `/api/ask` returns
+503 and the deterministic data answers carry the page.
 
 ## How CoinGecko API is used
 
-CoinGecko data is the product, not decoration:
+CoinGecko data is the product, not decoration: the RWA reference, the Solana
+pools, the charts, holders and trades, exchange-rate conversion and the
+related detail headlines are what move the verdict.
 
 | Endpoint | Plan / mode in this build | Use in TickerOwl |
 |---|---|---|
-| `GET /rwas/markets?asset_type=stock\|etf` | All plans incl. Demo | Aggregated tokenized reference price, 24h range/volume/market cap and 7-day sparkline for the 20 curated symbols |
+| `GET /rwas/markets?asset_type=stock\|etf` | All plans incl. Demo | Aggregated tokenized reference price, 24h range/volume and 7-day sparkline for the 20 curated symbols (the response also carries a tokenized market-cap field; no market-cap surface is shown) |
 | `GET /rwas/{id}/tickers` | Basic and above (Analyst included) | "Solana vs. everywhere else": median price across live venues/chains after removing CoinGecko-flagged anomalies, stale rows and broken pairs |
 | `GET /rwas/{id}/market_chart?days=1\|7\|30\|90\|365\|max` | Basic and above (Analyst included) | 30m/1H/6H/24H/7D/30D/90D/1Y/All aggregated token chart (the sub-day ranges are timestamp slices of the same 5-minutely 1-day response, refused when too few real points exist; `tokenized_total_volumes` is rolling 24h volume, so it appears only in the tooltip, never as per-interval bars), fetched lazily one asset/range at a time and cached (5m–6h); shorter real histories are labelled with their start date, never stretched |
-| `GET /exchange_rates` + `GET /simple/price` | Analyst | Every display-currency row plus SOL/USDC, cached 15 minutes; the same rows supply a small indicative FX context row (XAU/USD, XAG/USD, EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CHF, USD/CAD, NZD/USD, USD/CNY, USD/IDR), labelled not a broker feed; each item opens the separate daily reference detail below, and the indicative reading is never mixed into that series. All scoring stays USD; conversion is display-only and falls back to USD without a rate |
-| `GET /onchain/networks/solana/tokens/{address}/pools?include=dex` | All | Solana pools per mint: price, reserves, 24h volume/change, DEX names. The UI shows up to the 8 deepest base-token pools with at least $1k reserve, and states how many are shown, how many clear $1k, and how many base-token pools the API returned for the mint |
-| `GET /coins/markets?order=market_cap_desc&per_page=100&sparkline=true&price_change_percentage=1h,24h,7d` | Analyst | One two-minute-cached call for market context only: the Market tab's separate Top crypto segment (CoinGecko's own top 100, price/1h/24h/7d/market cap/24h volume/circulating supply/7-day sparkline, first 50 shown then Load more, rows open an internal context page, no verdict) and the Market context strip (first 10 non-stablecoins with a real 24h) |
+| `GET /exchange_rates` + `GET /simple/price` | Analyst | Display-currency conversion only, cached 15 minutes (below). All scoring stays USD; conversion falls back to USD without a rate. There is no FX page |
+| `GET /onchain/networks/solana/tokens/{address}/pools?include=dex` | All | Solana pools per mint: price, reserves, 24h volume/change, DEX names. The UI shows up to the 8 deepest base-token pools with at least $1k reserve, and states how many are shown, how many clear $1k, and how many base-token pools the API returned for the mint. The Market table labels its column liquidity across all pools shown; the detail labels the money in the main pool |
 | `GET /onchain/networks/solana/tokens/{address}/ohlcv/{minute\|hour\|day}` | Analyst key used here | Real pool OHLCV candles 1m/5m/15m/1h/4h/12h/1d from the token's most liquid pool, one lazy call per asset/interval, cached 1 minute–1 hour by interval; fewer than eight real candles is an error, never filler |
 | `GET /onchain/networks/solana/pools/{pool}/trades` + `GET /onchain/networks/solana/tokens/{address}/info` + `.../holders_chart` | Analyst | Lazy pool activity per stock/ETF token: last main-pool swap, swaps in 24h, holder count and holder snapshots, five-minute cache; context, not a signal |
-| `GET /global` + `GET /global/market_cap_chart?days=30` + `GET /global/fear_and_greed_chart?days=30` | Analyst key used here | Market overview (total market cap, 24h volume, BTC/ETH dominance, 30-day market-cap/volume chart) and the Fear & Greed speedometer with its 30-day history; one 15-minute overview cache, context only |
-| `GET /search/trending` + `GET /coins/top_gainers_losers?duration=24h&top_coins=300` + `GET /derivatives?include_tickers=unexpired` + `GET /coins/list/new` | Analyst key used here | Same 15-minute overview cache: trending searches, official 24h gainers/losers, the largest-open-interest BTC/SOL perpetual per coin plus a derivatives list (venue named, never a signal), and newly activated coins (no price shown until one is opened) |
-| `GET /coins/{id}` | Analyst key used here | Internal coin page detail, cached 5 minutes: price, 1h/24h/7d/30d/1y when present, 24h range, market cap/FDV/supply/ATH/ATL, categories, localised name and description when CoinGecko has them, and CoinGecko's community up/down vote percentages (detail page only, labelled context) |
-| `GET /coins/{id}/market_chart?days=1\|7\|30\|90\|365\|max` | Analyst key used here | Coin area chart 24H/7D/30D/90D/1Y/All, cached per range (5 minutes–6 hours); its `total_volumes` is a rolling 24h figure shown only in the tooltip, and History/CSV use the last real point per UTC day |
-| `GET /coins/{id}/ohlc` | Analyst key used here | Lazy coin candles 30m/1h/4h/12h/1d/4d (auto granularity plus paid `interval=hourly`/`daily`; 12h is exact UTC-bucket aggregation of real hourly candles), cached 5–60 minutes by timeframe. This endpoint has no per-candle volume, so none — and no VWAP — is invented |
-| `GET /coins/{id}/tickers?page=1` | Analyst key used here | Where it trades: top spot venues by 24h volume, stale/anomalous/futures-like rows and prices over 10% from the coin price removed, trust shown only when the API returns it, no trade links; 15-minute cache |
-| `GET /coins/categories/list` + `GET /coins/markets?category=...` | Analyst key used here | Same-CoinGecko-category coins on the coin page; categories list cached 24 hours, category markets 30 minutes |
-| `GET /news?language=...` (+ `coin_id=solana`) | Analyst | Original CoinGecko headlines in the UI language (all 12 codes), Solana/RWA first, 30-minute cache (below) |
+| `GET /news?language=...` (+ `coin_id=solana`) | Analyst | Original CoinGecko headlines, shown only inside a token detail when the id, token or name really matches, 30-minute cache. There is no general-news page |
 | Public fallback: `GET https://api.geckoterminal.com/api/v2/networks/solana/tokens/{mint}/pools` | Keyless, rate-limited | Same onchain pool fields before an Analyst key exists |
 
-Official non-CoinGecko complements, never the core and never a substitute
-price (the brief welcomes other APIs beside the CoinGecko core): the
-European Central Bank's daily euro reference rates and Frankfurter v2
-blended central-bank rates for the daily FX/XAU/XAG detail (below),
-Jupiter's keyless lite quote API (`lite-api.jup.ag/swap/v1/quote`,
-read-only route quote, 30-second cache, no transaction), SEC EDGAR
-submissions (`data.sec.gov`, curated CIKs, 6-hour cache), and Solana's
-public RPC (`getTokenAccountsByOwner`, read-only, no cache). CoinGecko
-artwork (coin logos, news photos) is served same-origin through a narrow
-`/api/img` proxy that allows exactly the two CoinGecko image hosts the API
-itself returns — https only, no redirects, raster types only, size-capped;
-the bytes are the API's own image, never redrawn. The browser only ever
-talks to TickerOwl's own routes: `/api/health`, `/api/assets`,
-`/api/chart`, `/api/candles`, `/api/news`, `/api/activity`, `/api/quote`,
-`/api/company`, `/api/coin`, `/api/fx`, `/api/wallet` and `/api/img`.
+The address/link check is a catalog user, not a scanner: a pasted address is
+matched against the core and lazy catalog the app already knows, an unknown
+address makes **no upstream call**, and a lazy match loads that one token's
+catalog reading. An exact id or mint resolves to that one token.
 
-**Daily FX/XAU/XAG reference detail** (`GET /api/fx?pair=...&range=90d|1y|5y`,
-allowlisted pairs only). A source audit on 2026-12-13 found no free,
-keyless, licence-clean spot forex/XAU OHLC for a public site, so this is
-deliberately one honest value per day, never candles: ECB euro reference
-rates for EUR/USD, GBP/USD, USD/JPY, USD/IDR, AUD/USD, USD/CHF, USD/CNY,
-USD/CAD and NZD/USD (one cached ECB call per range; USD pairs other than
-EUR/USD are cross rates calculated by TickerOwl from the same date's two
-legs and labelled as calculated, as the ECB requires; information only,
-not a live or transaction price, no weekends or TARGET holidays), and
-Frankfurter v2 blended central-bank rates for XAU/XAG in USD per troy ounce
-(not spot or LBMA; weekend dates can carry the latest published
-observations, and the label says so). Six-hour in-memory cache per
-upstream and range, last good copy labelled stale when a source does not
-answer, an honest error when there is none. The page shows the last daily
-observation with its date, change versus the previous observation / 30
-days / 1 year from real points, a line/area chart on a time axis, and
-optional descriptive analysis from the daily values only (MA 7/25
-observations, EMA, RSI, MACD, Bollinger, last-value line, two-point
-trendline — no volume, VWAP, ATR, stochastic or Fibonacci is invented).
-No Owl Score, and the pair unit never follows the display-currency picker.
-Real gold-token candles stay on the CoinGecko coin page: XAU links to PAX
-Gold (PAXG), labelled a 24/7 gold-backed token, not spot XAU.
+Official non-CoinGecko complements, never the core and never a substitute
+price (the brief welcomes other APIs beside the CoinGecko core): Jupiter's
+keyless lite quote API (`lite-api.jup.ag/swap/v1/quote`, read-only route
+quote, 30-second cache, no transaction), SEC EDGAR submissions
+(`data.sec.gov`, curated CIKs, 6-hour cache), the official Fed/BLS/NYSE
+agenda dates in code. Wallet balances are CoinGecko core
+(`/onchain/wallets/{address}/balances`, read-only, no cache, 20 core mints). CoinGecko artwork (token logos, news
+photos) is served same-origin through a narrow `/api/img` proxy that allows
+exactly the two CoinGecko image hosts the API itself returns — https only, no
+redirects, raster types only, size-capped; the bytes are the API's own image,
+never redrawn. The browser only ever talks to TickerOwl's own routes:
+`/api/health`, `/api/assets`, `/api/catalog`, `/api/chart`, `/api/candles`,
+`/api/news` (related detail only), `/api/activity`, `/api/quote`,
+`/api/company`, `/api/wallet`, `/api/img`, and `POST /api/ask` (the one POST
+route: the optional Owl AI explanation below, which answers an honest 503
+when Cloudflare is not configured or does not answer).
+
+**Display currency is conversion, consciously.** The single cached
+`/exchange_rates` call returns fiat, crypto and commodity rows, and the
+searchable picker keeps those groups (Suggested, Fiat, Crypto, Commodities;
+SOL/USDC from `/simple/price`) so a reader can see a token price in a unit
+they think in. That is a display unit only: it opens no crypto, FX or gold
+page, adds no crypto context, and never changes a score — internal math
+stays USD, tiny BTC/XAU values keep significant digits, and SATS/VND/IDR stay
+whole.
 
 **Honesty constraint found in the docs:** CoinGecko states
 `tokenized_market_data` is the aggregated onchain tokenized market, *not* the
-underlying asset's spot market. TickerOwl therefore never claims a live
-underlying-stock price. It compares the main Solana pool with (a) the
+underlying asset's spot market. **The reference price is therefore an
+aggregated tokenized price, never a live underlying-stock spot price**, and
+TickerOwl never claims one. It compares the main Solana pool with (a) the
 CoinGecko aggregated tokenized price in Analyst mode, or (b) a
 liquidity-weighted Solana pool average in public mode, and labels which one
 is on screen.
 
-Scores and labels are computed by TickerOwl from transparent rules in `lib.mjs`
-(price distance, liquidity depth, cross-pool spread, regular US market
-hours). They are not CoinGecko fields and not investment advice. The venue
-median and 30-day range position are likewise TickerOwl calculations over
-CoinGecko rows, with the filtering rules in `lib.mjs` and unit tests.
+Scores and labels are computed by TickerOwl from transparent rules in
+`lib.mjs` (price distance, liquidity depth, cross-pool spread, regular US
+market hours). They are not CoinGecko fields and not investment advice. The
+venue median and 30-day range position are likewise TickerOwl calculations
+over CoinGecko rows, with the filtering rules in `lib.mjs` and unit tests.
+One server snapshot feeds every surface: the client never recomputes a score,
+so Today, Market, Watch, the address card and the detail cannot disagree
+within a snapshot (checked locally on 2026-12-14 with one fixed response;
+scores still change between snapshots because the data changes).
 
 Verified live with the hackathon Analyst key on 2026-12-12 for the first
 eight assets: each returned an aggregated reference, Solana pools, 57–88
 live venues, and a 30-day chart, with no upstream errors. MSFTx, METAx,
-CRCLx, COINx and GLDx were checked that day against real public Solana
-pools and their on-chain issuer metadata, and SLVx against its real very
-thin pool. The six newest catalogue entries (SPCXx, GMEx, HOODx, MCDx,
-AVGOx, PLTRx), the full 20-asset Analyst responses, the 12-language UI and
-the coin OHLC timeframes still need the post-deploy live check on the
-deployed build, so this README does not claim them as live-verified yet;
-unit tests and local runs are not presented as live proof. Caches are
-in-memory per server/Function instance: assets and Top 100 two minutes,
-references/depth and news thirty minutes, currencies and overview fifteen
-minutes, daily FX/metals six hours, charts and candles per range/interval
-as tabled above. A slow optional section past its soft budget is named in
-`degraded` and the UI says so in a plain note, instead of silently
-showing an old or empty section.
+CRCLx, COINx and GLDx were checked that day against real public Solana pools
+and their on-chain issuer metadata, and SLVx against its real very thin pool.
+That is a dated reading. The six newest catalogue entries (SPCXx, GMEx,
+HOODx, MCDx, AVGOx, PLTRx), the full 20-asset Analyst responses, the
+12-language UI, the address/link check and the focused surface still need the
+post-deploy live check on the deployed build, so this README does not claim
+them as live-verified yet; unit tests and local runs are not presented as
+live proof. Caches are in-memory per server/Function instance: core assets
+two minutes, catalog pools ten minutes, references/depth and related news
+thirty minutes, display currencies fifteen minutes, charts and candles per
+range/interval as tabled above. A slow optional section past its soft budget
+is named in `degraded` and the UI says so in a plain note, instead of
+silently showing an old or empty section.
 
-**Data by CoinGecko API.** Solana onchain pool data via GeckoTerminal.
-In the app, "Data powered by CoinGecko" with the official CoinGecko API
-logo and "On-chain data powered by GeckoTerminal" are permanent in the
-footer of every view, and data surfaces carry their own source and update
-time (CoinGecko News, context and overview stamps, chart and Ask Owl
-source lines, the coin page's CoinGecko link).
+**Data powered by CoinGecko. On-chain data powered by GeckoTerminal.** In the
+app, "Data powered by CoinGecko" with the CoinGecko API logo and "On-chain
+data powered by GeckoTerminal" with the GeckoTerminal logo are permanent in
+the footer of every view, in light and dark themes, self-hosted unmodified
+and linked, and data surfaces carry their own source and update time with
+its time zone. Their rendering on the deployed final build is part of the
+post-deploy check, not claimed from local screenshots.
 
 ## How Solana is used
 
-The pool numbers in the verdict come from Solana onchain DEX pools for 20
-real xStocks token mints — 16 stocks (TSLAx, AAPLx, NVDAx, GOOGLx, AMZNx,
-MSTRx, MSFTx, METAx, CRCLx, COINx, SPCXx, GMEx, HOODx, MCDx, AVGOx, PLTRx)
-and 4 ETFs (SPYx, QQQx, SLVx, GLDx), US stocks/ETFs only so the New York
-session check stays truthful — filtered so the asset is the pool's base
-token. (The remaining verdict inputs are the labelled reference price and
-the scheduled US session, above.) The app shows the mint address, main
-pool, competing pools and DEXes, reserves, 24h volume, pool candles and
-activity, links each pool to its official GeckoTerminal page, preselects
-the mint in a Jupiter deep link, and can read a pasted public address's
-SPL/Token-2022 accounts from Solana's public RPC. No wallet connection,
-signature, transaction, or spend is required — or possible — in TickerOwl.
+The pool numbers in the verdict come from Solana onchain DEX pools for 20 real
+xStocks token mints — 16 stocks (TSLAx, AAPLx, NVDAx, GOOGLx, AMZNx, MSTRx,
+MSFTx, METAx, CRCLx, COINx, SPCXx, GMEx, HOODx, MCDx, AVGOx, PLTRx) and 4 ETFs
+(SPYx, QQQx, SLVx, GLDx), US stocks/ETFs only so the New York session check
+stays truthful — filtered so the asset is the pool's base token. The lazy
+catalog beyond that core is the same onchain reading, not a second data
+source: each of its 83 candidates (audit snapshot 2026-12-12, above) carries
+its real Solana mint, and only the page actually requested is checked — that
+mint's live Solana pools through the CoinGecko onchain endpoint, filtered the
+same way, plus the CoinGecko RWA reference when one exists. A catalog row gets
+a light only when an eligible live pool was just proven for its mint and the
+price is coherent with that reference; otherwise it is held back with the
+reason, and the dated audit reserve is never presented as live liquidity.
+(The remaining verdict inputs are the labelled reference price and the
+scheduled US session, above.)
+
+Solana is also how a person arrives: an exact mint address, or a Jupiter,
+GeckoTerminal or Solscan link containing one, is matched to the catalog
+(above) — the address someone sent you is the thing being checked, not a name
+that could be a copy. The app shows the mint address, main pool, competing
+pools and DEXes, reserves, 24h volume, pool candles and activity, links each
+pool to its official GeckoTerminal page, preselects the mint in a Jupiter
+deep link, can request Jupiter's read-only route quote, and can read a pasted
+public address's balances for the 20 core mints from CoinGecko
+(Wallet, above). No wallet
+connection, signature, transaction, or spend is required — or possible — in
+TickerOwl.
+
+## Pages
+
+Six main navigation items; TickerOwl's own features lead, and generic market
+patterns are only the tidiness standard, not another platform's layout, brand
+or copy.
+
+- **Today** — the big name/ticker/address/link input and the selected token's
+  verdict and Owl Score first, the first-visit beginner guide when it has not
+  been dismissed, the session briefing / since-your-last-check /
+  pinned-until-Calm cards, the "Distance from the reference" tiles, and a stock & ETF preview linking
+  to Market. No full table is stacked here.
+- **Market** — the full 20-token table (search, all/stocks/ETFs/watchlist
+  filter, sort, column choices, 7-day CoinGecko sparklines, sticky column
+  labels on desktop), the lazy live-checked catalog beyond the core (search +
+  pagination, one page checked at a time, thin tokens labelled), the "Distance from the reference"
+  tiles and recently viewed tokens. Old generic deep links (coin, FX, fear,
+  trending, gainers, losers, derivatives, new) return here.
+- **Token detail** (by click, address/link, shareable URL, breadcrumb) — the
+  confirmed address card when you arrived by address, then verdict, reasons
+  and the seven checks before the chart; sticky
+  Summary/Info/Simulator/Pools/News/Similar/History anchors (one scrolling row
+  on phones), price + 24h, the four prices in order (main, reference, middle
+  price elsewhere, cheapest pool), a descriptive "what changed in the reading"
+  card (light, gap, liquidity, pool activity, and a CoinGecko headline only
+  when the id or title really matches — never a claimed cause), Area/Candles
+  chart, pool ladder, size-pressure simulator, pools, token info (issuer,
+  type, network, holders, mint, sources), SEC filings, related headlines only,
+  similar tokens of the same type, a recent-history table from the 30-day
+  CoinGecko history already fetched (last real point per UTC day; volume
+  labelled rolling 24h), four questions answered from its own live reading,
+  copy-token-address with visible feedback, and a Jupiter deep link that
+  preselects the token.
+- **Watch** — the tokens you starred, since your last check, and pins until
+  Calm, saved only in this browser.
+- **Wallet** — its own page under Watch: the read-only public-address check
+  for the 20 core tokens, extended catalog explicitly not checked (above).
+- **Owl AI** — a typed asset/topic or 18 suggested questions (beginner how-to
+  first), answered from the CoinGecko/TickerOwl data loaded for the question,
+  with source, update time and internal links (below).
+- **Market agenda** — official Fed/BLS/NYSE dates only (below).
+- **Learn** — the seven open rules, a plain-words glossary, sources, limits,
+  local-only privacy, and reopening the beginner guide.
+
+Rejected on purpose: trading/Buy, accounts, ads, community, open-ended or
+ungrounded AI chat, yield, liquidations, airdrops, TickerOwl-invented
+sentiment, price predictions, and every generic market surface named at the
+top — they would dilute the one Solana stock-token problem.
+
+## Market agenda and related news
+
+**Agenda: official scheduled dates only.** FOMC decisions
+(federalreserve.gov, tentative until confirmed, through 2028-01-26; the
+October 2027 strategy meeting is not a decision), BLS CPI, Employment
+Situation and **PPI** (bls.gov, 08:30 New York time; PPI on 2026-12-15 was
+added from BLS's December 2026 schedule list, with 2027 dates), and NYSE
+holidays and 13:00 early closes from the code table. Each row shows the New
+York date and time and the reader's own local date and time from the same
+instant — an early close on Thursday 24 December in New York is 01:00 on
+25 December in Jakarta, and the row says exactly that — plus a countdown.
+**No Actual, Forecast or Previous numbers**: there is no safe free licensed
+consensus source, the keyless BLS route is too rate-limited for a shared IP,
+and derived values are revision-prone, so the agenda is labelled a schedule,
+not results. CoinGecko has no economic calendar, so none is scraped; earnings
+dates are likewise absent for want of a reliable official free source for
+this catalog.
+
+**Related news only.** Original CoinGecko `/news` headlines in the UI language
+appear inside a token detail only when the coin id, token or name really
+matches that token — 30-minute cache, https-only links, CoinGecko-hosted
+images only, metadata labels only, no added sentiment, summary or prediction,
+and an honest empty state when nothing matches. There is no news page and no
+general crypto headlines.
+
+## Owl AI
+
+Type an asset, ticker or topic, or tap one of 18 suggested questions (beginner
+how-to first). Answers are read directly from the current CoinGecko/TickerOwl
+data — tokens (with pool activity), the live Solana catalog, agenda, thin
+pools, gaps, drift and your watchlist — with the asset logo when one is
+available, numbers, source, update time and an internal link. The page is
+wired to `POST /api/ask`: it loads the relevant data first, sends a bounded
+snapshot (no wallet address, mint, pool address or browser watchlist;
+prediction and watchlist questions never reach a model), and labels each
+answer by what actually happened — "Cloudflare AI answer from CoinGecko data"
+only after a real model success, otherwise the deterministic card labelled
+"not AI". When the server has Cloudflare Workers AI configured
+(`CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_TOKEN`, server-side only; model
+`@cf/zai-org/glm-4.7-flash`, GLM-4.7-Flash, verified in Cloudflare's docs
+2026-12-13), the endpoint sends the question, the UI language and a compact,
+size-capped snapshot of the data already loaded — nothing else — under a
+system prompt that allows only that snapshot, copies numbers exactly, names
+CoinGecko as the source, and refuses predictions and advice. The token never
+reaches the browser, questions are not logged or stored by TickerOwl, and the
+endpoint is rate-limited per IP with a 7.5-second timeout (inside a
+synchronous Netlify Function). Without that configuration, or on any upstream
+failure, quota limit or timeout, the endpoint answers an honest 503 and Owl AI
+falls back to its deterministic data rules (typed keyword matching, not
+language understanding; see Limits) — never a fake AI reply and never an error
+page.
+
+**The host secrets are stored, but no real AI answer is claimed or proven
+until an approved deployment is tested live; local tests used a controlled
+mock upstream.** Until then the labelled data answer is the answer. An AI
+answer would still be model output grounded by prompt, not a proof: the
+numbers on the page itself remain the source of truth. Unknown topics and
+prediction questions get an honest no-data answer. No prediction, signal or
+advice.
+
+## Two chart modes
+
+**Area (default)** is the CoinGecko combined tokenized price
+(`/rwas/{id}/market_chart`): 30m/1H/6H are timestamp slices of the same
+5-minutely one-day response, plus 24H/7D/30D/90D/1Y/All, with a hairline price
+grid, direction-coloured gradient, last-price line, expand toggle, crosshair
+tooltip (price, change in range, rolling 24h volume), keyboard scrubbing and a
+labelled low–today–high range for the active timeframe. Its
+`tokenized_total_volumes` is a rolling 24-hour figure per timestamp (the
+endpoint is documented as "price, market cap and 24hrs volume"), so it is
+shown only as a labelled tooltip number, never as per-interval bars. There is
+no underlying-share overlay, because that live spot series is not data we have.
+
+**Candles** are real CoinGecko onchain OHLCV
+(`/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`, Analyst,
+server-side only) from the token's most liquid pool — one Solana pool, not the
+combined price, and the UI says it may differ from the main pool we score.
+Intervals 1m/5m/15m/1H/4H/12H/1D (minute 1/5/15, hour 1/4/12, day 1, modest
+per-interval limits), per-interval volume bars, OHLC + volume + change in the
+header OHLCV readout (never a tooltip over the candles), hairline grid, last
+price, high/low, expand, touch and keyboard scrubbing, per-interval server
+cache. Intervals without swaps are skipped upstream and stay skipped; fewer
+than eight real candles is an honest error, never filled in. Nothing is
+invented for sparse intervals, there are no trader indicators or drawing
+tools, and there is no zoom/pan.
+
+Since-the-last-close drift uses the real CoinGecko history point nearest the
+scheduled NYSE close.
 
 ## Architecture
 
 - `lib.mjs` — framework-free assets, market-hours and verdict logic, reusable
   by another client.
-- `api-core.mjs` — zero-dependency server-side API shared by the local
-  server and the Netlify Function; per-surface in-memory caches (above),
-  coalesced concurrent refreshes, a bounded lane for CoinGecko/
-  GeckoTerminal calls, paced keyless requests, a cooldown after HTTP 429,
-  in-memory last-good data labelled stale when reused, a soft time budget
-  so a slow optional section returns its last good copy (named in
-  `degraded`) instead of holding the verdict hostage, and the API key
-  kept server-side.
+- `catalog.mjs` — the lazy catalog candidates and their exact id/mint lookup.
+- `api-core.mjs` — zero-dependency server-side API shared by the local server
+  and the Netlify Function; per-surface in-memory caches (above), coalesced
+  concurrent refreshes, a bounded lane for CoinGecko/GeckoTerminal calls,
+  paced keyless requests, a cooldown after HTTP 429, in-memory last-good data
+  labelled stale when reused, a soft time budget so a slow optional section
+  returns its last good copy (named in `degraded`) instead of holding the
+  verdict hostage, and the API key kept server-side.
 - `server.mjs` — local Node server for the static UI plus that API.
-- `netlify/functions/api.mjs` — hosted `/api/*` Function; it reads
-  `COINGECKO_API_KEY` only from the host environment.
-- `public/` — consumer UI in English by default, with a 12-language selector (English, Bahasa Indonesia, Español,
-  Português, Tiếng Việt, 简体中文, 日本語, 한국어, हिन्दी, Français, Türkçe,
-  ไทย): daily check, explicit watchlist tab in local
-  storage, the seven score points shown one by one with pass/fail, lowest
-  pool price and cheapest-to-dearest gap in dollars per token, an
-  after-hours gap versus the reference, a NYSE open/close countdown from the
-  scheduled calendar, purchase-size pressure estimate with $100/$500/$1,000/$5,000/
-  $25,000/$100,000 presets, a logarithmic $10–$100,000 quick slider and an uncapped custom
-  dollar amount (amounts outside the slider stay exact and are labelled;
-  oversized orders warn that the pool cannot fill them near the shown price;
-  labelled rough, not a quote), clickable pool rows linking to the official
-  GeckoTerminal pool page,
-  searchable, filterable (all/stocks/ETFs/crypto/watchlist), sortable
-  market table with 7-day CoinGecko sparklines, a price header and stats
-  rail, a flag-and-full-name language menu and a searchable currency menu
-  (flags for the suggested currencies), shareable links
-  (`?view=&asset=&lang=&currency=`, plus `coin=` or `list=` where they
-  apply), a two-way currency ↔ token estimate, and interactive 30m/1H/6H/24H/7D/30D/90D/1Y/All charts with hairline price grid, direction-coloured gradient, last-price line, expand toggle, crosshair tooltip (price, change in range, rolling 24h volume)
-  and keyboard scrubbing, a labelled low–today–high range for the active timeframe, a
-  labelled pool rows, copy-token-address with visible feedback, skeleton /
-  error / stale states, and refresh that keeps your asset and scroll position,
-  prominent data age, a traffic-light summary above the fold on phones, the
-  four prices in order (main, reference, middle price elsewhere, cheapest
-  pool), New York event times always labelled ET, and a Jupiter deep link
+- `netlify/functions/api.mjs` — hosted `/api/*` Function; it reads its secrets
+  only from the host environment.
+- `public/` — the consumer UI in English by default with a 12-language
+  selector: the address/link check, daily check, watchlist and Wallet page,
+  the seven score points one by one, lowest pool price and cheapest-to-dearest
+  gap in dollars per token, an after-hours gap versus the reference, a NYSE
+  open/close countdown from the scheduled calendar (New York times always
+  labelled, local times with their zone), purchase-size pressure estimate with
+  $100/$500/$1,000/$5,000/$25,000/$100,000 presets, a logarithmic
+  $10–$100,000 quick slider and an uncapped custom amount (amounts outside the
+  slider stay exact and are labelled; oversized orders warn that the pool
+  cannot fill them near the shown price; labelled rough, not a quote),
+  clickable pool rows linking to the official GeckoTerminal pool page, the
+  searchable, filterable (all/stocks/ETFs/watchlist), sortable token table, a
+  price header and stats rail, a flag-and-full-name language menu and a
+  searchable currency menu, shareable links (`?view=&asset=&lang=&currency=`),
+  a two-way currency ↔ token estimate, skeleton / error / stale states, refresh
+  that keeps your asset and scroll position, prominent data age, a
+  traffic-light summary above the fold on phones, and a Jupiter deep link
   beside the pool conclusion that preselects the token
   (`jup.ag/swap?sell=<USDC mint>&buy=<mint>`) — Jupiter may route through a
-  different pool; a separate button fetches Jupiter's read-only route
-  quote for a fixed US$100 check, timestamped and labelled not an order,
-  and TickerOwl executes nothing. Phones get bottom navigation and
-  list-style rows. "Data powered by CoinGecko" (official CoinGecko API logo
-  asset, self-hosted unmodified and linked) and "On-chain data powered by GeckoTerminal"
-  plus a GitHub link are permanent in the column footer, per CoinGecko's
-  attribution guide. A Learn tab explains the seven open rules, data
-  sources, limits and local-only privacy; each asset page answers four
-  questions from its own live reading (closed-market trading, liquidity,
-  token versus share, data source) and links the other readable tokens
-  of the same type (stocks with stocks, ETFs with ETFs).
+  different pool; a separate button fetches Jupiter's read-only route quote for
+  a fixed US$100 check, timestamped and labelled not an order, and TickerOwl
+  executes nothing. Phones get bottom navigation and list-style rows. Light,
+  dark or system theme, persistent, with no wrong-theme flash.
+
+**Focused surface and legacy server code.** The user-facing build intentionally
+has no generic crypto, BTC/ETH/SOL context, market-cap or dominance overview,
+Fear & Greed, FX or gold page, derivatives, general news, or coin detail; SOL
+appears only as the network, a pool quote, a display unit and the wallet chain.
+Some unreachable legacy server/client code and cached payload fields for those
+removed surfaces remain near the deadline to avoid a risky endpoint/test
+refactor: the UI does not link to them, old deep links return to Market, and
+this README does not claim them as features.
 
 Fourteen token logos are cached locally in `public/logos/` as unmodified
-official images, so a slow image CDN cannot leave blanks for them;
-initials remain the fallback everywhere. The first eight are the images
-returned by the CoinGecko API, MSFTx, METAx, CRCLx, COINx and GLDx use the
-PNG named in each mint's own on-chain Token-2022 metadata, hosted by the
-issuer at `xstocks-metadata.backed.fi` (mint → metadata JSON → `image`,
-checked 2026-12-12; nothing was redrawn), and SLVx is cached locally too.
-The six newest tokens have no local file: in Analyst mode they use the
-image CoinGecko's RWA response returns, through the same-origin image
-proxy above, and initials when that is absent (including public mode).
-Coin logos and news photos likewise come from the CoinGecko API. Company,
-token and CoinGecko marks remain their owners' trademarks, shown
-unmodified only to identify the asset or the data source, and the owl is
-TickerOwl's own (below).
-Inter is OFL 1.1 (`public/fonts/OFL.txt`). No licence file is included for
-the TickerOwl code itself.
+official images, so a slow image CDN cannot leave blanks for them; initials
+remain the fallback everywhere. The first eight are the images returned by the
+CoinGecko API; MSFTx, METAx, CRCLx, COINx and GLDx use the PNG named in each
+mint's own on-chain Token-2022 metadata, hosted by the issuer at
+`xstocks-metadata.backed.fi` (mint → metadata JSON → `image`, checked
+2026-12-12; nothing was redrawn), and SLVx is cached locally too. The six
+newest tokens have no local file: in Analyst mode they use the image
+CoinGecko's RWA response returns, through the same-origin image proxy above,
+and initials when that is absent (including public mode). Related-news photos
+likewise come from the CoinGecko API. Company, token and CoinGecko marks remain
+their owners' trademarks, shown unmodified only to identify the asset or the
+data source. The brand mark is TickerOwl's own original owl on a deep-teal
+squircle (mint shield-shaped owl, two large eyes, amber beak, a cream chart
+line rising across the base), chosen by the owner from generated options and
+shipped as clean PNG header, favicon and PWA 192/512/maskable icons, checked
+small in light and dark themes. Layout patterns were studied across 12
+top-tier platforms; identity, copy, order and the Owl Score are TickerOwl's
+own. Inter is self-hosted (Google Fonts v21 latin + latin-ext + vietnamese
+subsets, OFL 1.1 in `public/fonts/OFL.txt`) with tabular numbers; 简体中文,
+日本語, 한국어, हिन्दी and ไทย render in the system font. No licence file is
+included for the TickerOwl code itself.
 
 ## Limits
 
+- **Not proven yet:** this build on the live URL (including cold start, the
+  host badge and an old browser cache), a real Cloudflare AI answer, the
+  Wallet on the deployed build (proven locally, above), the 2–4 final screenshots/GIF,
+  the demo video, iOS/Safari, a real screen reader, field
+  Lighthouse/INP, and real users. No users, traction, accuracy or savings are
+  claimed anywhere.
 - Regular New York hours plus scheduled NYSE holidays and 13:00 early closes
   for 2026–2028; unscheduled halts/closures and later years are not covered.
-- Curated 20 US stock/ETF tokens. This is a monitor, so SLVx is included
-  with a very-thin-pool badge and its real ~$3k main pool shown, not hidden;
-  empty pools (IWMx/VOOx) and incoherent data (TQQQx pools around twice the
-  reference) stay out, and VTIx (one ~$1.5k pool, one $25 swap, no second
-  pool to disagree with) was left out on the 2026-12-12 evidence.
+  The agenda is a schedule: no Actual/Forecast/Previous and no earnings dates
+  (above).
+- Curated 20 US stock/ETF tokens, and the Wallet page reads those 20 only.
+  This is a monitor, so SLVx is included with a very-thin-pool badge and its
+  real ~$3k main pool shown, not hidden; empty pools (IWMx/VOOx) and
+  incoherent data (TQQQx pools around twice the reference) stay out, and VTIx
+  (one ~$1.5k pool, one $25 swap, no second pool to disagree with) was left out
+  on the 2026-12-12 evidence. The lazy catalog is checked a page at a time and
+  a row whose pool or reference is not coherent is held back, not scored.
+- An address outside the catalog gets no score and no scan, X posts are not
+  fetched, and a token this catalog does not know is out of scope even if it
+  is real.
 - A stock token is not an ordinary share; issuer, rights and regional rules
   may differ. TickerOwl does not sell anything, and it describes current
   conditions only — it never predicts where a price will go.
-- No live underlying-stock spot price anywhere (above), no zoom/pan on
-  charts (expand and scrub only), no push notifications (pins and
-  since-your-last-check are local to one browser), no account, no AI chat,
-  and no offline mode: the manifest and icons exist, but there is no
-  service worker.
+- No live underlying-stock spot price anywhere (above), no chart overlay of
+  the underlying, no zoom/pan on charts (expand and scrub only), no push
+  notifications (pins and since-your-last-check are local to one browser), no
+  account, no open-ended AI chat (Owl AI answers only from CoinGecko/TickerOwl
+  data it loads for the question), and no offline mode: the manifest and icons
+  exist, but there is no service worker.
 - Keyless public mode is deliberately narrower: Solana pools from public
   GeckoTerminal (paced, so a cold load is slow), the light against a
   liquidity-weighted pool average, the agenda, and the read-only
-  wallet/Jupiter/SEC complements, and the keyless ECB/Frankfurter daily
-  FX detail by direct link (the strip that normally opens it is CoinGecko
-  data). References, venues, token and coin
-  charts and candles, Top 100 and coin pages, overview, news, activity
-  and display currencies need the server-side CoinGecko key; without it
-  those surfaces are off or empty rather than faked, and prices stay USD.
+  Jupiter/SEC complements (Wallet needs the Analyst key). References, venues, the lazy catalog, token
+  charts and candles, related news, activity and display currencies need the
+  server-side CoinGecko key; without it those surfaces are off or empty rather
+  than faked, and prices stay USD. Old FX and coin deep links return to Market
+  in both modes.
 - Cold start: caches live in one warm server/Function instance, so a cold
-  instance refetches upstream data (bounded and coalesced, with the soft
-  budget above); a rate-limited upstream can mean labelled last-good data
-  or missing optional sections, never invented numbers.
-- Translations: the seven newest language packs (简体中文, 日本語, 한국어,
-  हिन्दी, Français, Türkçe, ไทย) are complete key-for-key but not
-  native-reviewed. Countdown units and Ask Owl are localised in all 12
-  (suggestion chips carry an explicit intent, and free text matches
-  tickers, asset names and per-language topic keywords), but Ask Owl is
-  deterministic keyword matching, not language understanding, so a phrasing
-  outside those keywords still gets the honest no-match answer. Inter
-  covers latin and Vietnamese; other scripts
-  use the system font.
+  instance refetches upstream data (bounded and coalesced, with the soft budget
+  above); a rate-limited upstream can mean labelled last-good data or missing
+  optional sections, never invented numbers. A spam-heavy wallet can cost
+  many CoinGecko pages (1,881 holdings observed); the read is bounded and
+  uncached, so quota is a real operating cost.
+- Translations: **ten of the twelve languages are not native-reviewed.** The
+  strings added for the address/link check, PPI, the Wallet bound and the
+  focused surface were checked in all 12 languages locally (presence and phone
+  overflow), but full runtime key-for-key parity across every pack is not
+  exported by the code, so no total key count or complete-parity claim is made
+  here. Countdown units and Owl AI are localised in all 12 (suggestion chips
+  carry an explicit intent, and the deterministic fallback matches tickers,
+  asset names and per-language topic keywords). When the Cloudflare AI is
+  configured it is asked to answer in the UI language; that is model output,
+  not a reviewed translation, and when it is not configured or fails, a
+  phrasing outside the fallback keywords still gets the honest no-match answer.
 - The Jupiter quote button checks a fixed US$100 route; the size simulator
   itself is uncapped paper math, not a quote. SEC filings exist only where
-  EDGAR has matching recent forms, and a thin or empty pool can leave a
-  token unreadable — shown as such, not scored.
+  EDGAR has matching recent forms, and a thin or empty pool can leave a token
+  unreadable — shown as such, not scored.
 
 Sources: Long Tail Builder Kit (https://faint-thicket-5vqq.here.now/KIT.md),
 CoinGecko RWA docs (https://docs.coingecko.com/reference/rwas-markets),
@@ -362,224 +582,19 @@ CoinGecko changelog (https://docs.coingecko.com/changelog?page=3).
 
 ## Deployment
 
-`netlify.toml` defines the Netlify Free deployment: tests first, the static
-UI plus shared `lib.mjs` in `dist/`, and one server-side Function behind
-`/api/*`. `COINGECKO_API_KEY` is entered only in Netlify's environment-variable
-UI and is never stored in Git or sent to the browser. (Netlify Free does not
-allow narrowing the variable scope to Functions only; the value is still a
-server-side secret and never reaches the client bundle.)
-The API cache lives in a warm Function instance, so a cold instance fetches
-upstream data again. The public address is
-https://bell-weather.netlify.app/ (Netlify Free, no card, earlier
-working-name slug); the Jupiter deep link was clicked in a real browser on
-2026-12-12 and landed with USDC → TSLAx preselected. Before submission
+`netlify.toml` defines the Netlify Free deployment: tests first, the static UI
+plus shared `lib.mjs` in `dist/`, and one server-side Function behind `/api/*`.
+`COINGECKO_API_KEY` is entered only in Netlify's environment-variable UI and is
+never stored in Git or sent to the browser. (Netlify Free does not allow
+narrowing the variable scope to Functions only; the value is still a
+server-side secret and never reaches the client bundle.) The optional Owl AI
+pair follows exactly the same rule. See `.env.example`. The API cache lives in
+a warm Function instance, so a cold instance fetches upstream data again. The
+public address is https://bell-weather.netlify.app/ (Netlify Free, no card,
+earlier working-name slug); the Jupiter deep link was clicked in a real browser
+on 2026-12-12 and landed with USDC → TSLAx preselected. **Before submission
 this exact build must be deployed there and checked live, the 2–4
-screenshots/GIF captured from it, and the ≤3-minute demo video recorded —
-none of that is claimed here yet. See `DEPLOY.md`.
-`render.yaml` remains only as an alternative Node-host configuration.
-
-
-## Two chart modes
-
-**Area (default)** is the CoinGecko combined tokenized price
-(`/rwas/{id}/market_chart`): 30m/1H/6H are timestamp slices of the same
-5-minutely one-day response, plus 24H/7D/30D/90D/1Y/All. Its
-`tokenized_total_volumes` is a rolling 24-hour figure per timestamp (the
-endpoint is documented as "price, market cap and 24hrs volume"), so it is
-shown only as a labelled tooltip number, never as per-interval bars.
-
-**Candles** are real CoinGecko onchain OHLCV
-(`/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`, Analyst,
-server-side only) from the token's most liquid pool — one Solana pool, not
-the combined price, and the UI says it may differ from the main pool we
-score. Intervals 1m/5m/15m/1H/4H/12H/1D (minute 1/5/15, hour 1/4/12, day 1,
-modest per-interval limits), per-interval volume bars, OHLC + volume + change in the
-header OHLCV readout (never a tooltip over the candles), hairline grid, last price, high/low, toggleable MA7/MA25
-when enough candles exist, expand, touch and keyboard scrubbing, per-interval
-server cache. Intervals without swaps are skipped upstream and stay skipped;
-fewer than eight real candles is an honest error, never filled in.
-Optional descriptive analysis (below) is computed from those real candles;
-nothing is invented for sparse intervals, and there is no zoom/pan.
-
-Coin candles are the separate CoinGecko OHLC endpoint tabled above:
-30m/1h/4h/12h/1d/4d, 12h aggregated exactly from real hourly candles, no
-per-candle volume and therefore no volume bars or VWAP on coins.
-
-
-## Currencies, news, agenda, type
-
-- **Every CoinGecko currency**: the single cached `/exchange_rates` call
-  already returns all fiat, crypto and commodity rows; the server keeps
-  them all with CoinGecko's name/type/unit metadata (SOL/USDC from
-  `/simple/price`), no per-currency calls. Searchable picker: Suggested,
-  Fiat, Crypto, Commodities. Internal math stays USD; tiny BTC/XAU values
-  keep significant digits and SATS/VND/IDR stay whole.
-- **News** (News page): up to eight CoinGecko `/news` original headlines in
-  the UI language (en/id/es/pt/vi/zh/ja/ko/hi/fr/tr/th), watchlist matches
-  and Solana-tagged or tokenized-stock/RWA headlines first, then latest
-  crypto, 30-minute cache, https-only links, CoinGecko-hosted images only.
-  Metadata labels only — no added sentiment, summary or prediction, and a
-  language with few headlines simply shows few. CoinGecko has no economic
-  calendar, so none is scraped.
-- **Market agenda** (News page): official dates only — FOMC decisions
-  (federalreserve.gov, tentative until confirmed, through 2028-01-26; the
-  October 2027 strategy meeting is not a decision), BLS CPI and Employment
-  Situation (bls.gov, 08:30 ET, through December 2027), NYSE holidays and
-  early closes from the code table. ET plus the reader's local time and a
-  countdown; no forecast/actual/previous numbers.
-- **Inter** variable font self-hosted (Google Fonts v21 latin + vietnamese
-  subsets, OFL 1.1 in `public/fonts/OFL.txt`), tabular numbers; 简体中文,
-  日本語, 한국어, हिन्दी and ไทย render in the system font.
-
-
-## Context is separate from the verdict
-
-Stock and ETF tokens are the default Market view and the only assets with a
-TickerOwl light. Crypto is context: a separate Top crypto segment with
-CoinGecko's top 100 and a Market strip with the first 10 non-stablecoins, both
-from the same two-minute-cached `/coins/markets` call, labelled with
-CoinGecko's update time rather than pretending to tick every second. A crypto
-row opens an internal context page (below); external links there are a
-small CoinGecko source link and, when the API gives them, the coin's
-official site and whitepaper. The FX row is
-indicative CoinGecko conversion math (XAU/XAG are reciprocals of the
-troy-ounce exchange-rates rows), explicitly not a broker or trading
-feed; clicking an item opens the separate ECB/Frankfurter daily reference
-detail above, where that indicative reading is shown as a different,
-newer number and never mixed into the daily series. Since-the-last-close drift uses the real CoinGecko history point nearest
-the scheduled NYSE close and labels that timestamp; if no point is close
-enough, nothing is shown. An agenda event inside 48 hours also gets one line
-on Today and News.
-
-## Market overview, data answers, token detail
-
-- **Market overview** (Market page, hideable): CoinGecko
-  Analyst `/global` + `/global/market_cap_chart?days=30`, 15-minute cache —
-  total market cap + 24h, 24h volume, BTC/ETH dominance, an interactive
-  30-day market-cap line with volume bars (pointer/keyboard readout, no
-  misleading second axis), and the CoinGecko update time. The three summary
-  bullets are deterministic from data already on the page (token breadth,
-  global numbers, next official agenda item with its source); a missing
-  input removes its bullet. No copied CoinGecko text, no invented causes.
-  If the chart call fails or is rate-limited, the stats stay and the chart
-  is omitted; the verdict never depends on it.
-- **Ask Owl** (its own page in the main navigation): type an asset, ticker
-  or topic, or tap one of 16 suggested questions. Answers are read directly
-  from the current CoinGecko/TickerOwl data — tokens, Bitcoin and the Top 100,
-  trending, gainers/losers, Fear & Greed, XAU/FX, news, agenda, thin pools,
-  gaps, drift and your watchlist — with the asset logo when one is
-  available, numbers, source, update time and an internal link. Typed
-  keyword matching, not language understanding (see Limits). Deliberately labelled "answers
-  from data — not AI": free server-side LLM routes were audited on
-  2026-12-12 and none was reliable and safe for a public production site
-  without a key or signup, so no fake AI is shipped. Unknown topics and
-  prediction questions get an honest no-data answer. No prediction, signal
-  or advice.
-- **Token detail**: sticky Summary/Info/Simulator/Pools/News/Similar/History
-  anchors (one scrolling row on phones),
-  price + 24h + BTC/SOL equivalents from the real cached rates, a
-  descriptive "what changed in the reading" card (light, gap, liquidity,
-  pool activity, and a CoinGecko headline only when the coin id or title
-  really matches — never a claimed cause), token info (issuer, type,
-  network, holders, mint, sources), similar tokens of the same type, and a
-  recent-history table from the 30-day CoinGecko history already fetched
-  (last real point per UTC day; volume labelled rolling 24h).
-- **Local portfolio**: the read-only public-address check adds an allocation
-  donut by paper value when holdings exist. No buy price, so no P&L; hiding
-  balances hides the donut too.
-- Brand mark is TickerOwl's own original owl on a deep-teal squircle
-  (mint shield-shaped owl, two large eyes, amber beak, a cream chart line
-  rising across the base), chosen by the owner from generated options and
-  shipped as clean PNG header, favicon and PWA 192/512/maskable icons,
-  checked small in light and dark themes.
-  Layout patterns were studied across 12 top-tier platforms; identity,
-  copy, order and the Owl Score are TickerOwl's own.
-
-## Redesign, themes, analysis, official complements (2026-12-12)
-
-The interface is a dense daily market platform in light, dark, or system
-theme (persistent, no wrong-theme flash): global strip, header search across
-the curated tokens and the CoinGecko top 100, highlights, and the verdict
-first. CoinGecko additions, all cached and labelled context only:
-`/search/trending`, `/coins/top_gainers_losers` (top 300, 24h),
-`/global/fear_and_greed_chart`, a BTC/SOL perpetuals context line from
-`/derivatives` (largest open interest per coin plus a derivatives list,
-venue named, never a signal), `/coins/list/new`, and token
-`holders_chart` snapshots. TickerOwl's own surfaces stay central:
-the 7-check light, a gap map of main pools versus their references, drift
-since the last US close, session window, pool split, size-pressure simulator,
-pins until Calm, since-last-check, and a read-only wallet exit check.
-
-Optional candle analysis (EMA 12/26, RSI 14, MACD, Bollinger, Fibonacci,
-a saved horizontal line and a locally saved two-point trendline, plus VWAP
-only where real volume exists) is computed in `lib.mjs` from the real pool
-OHLCV or coin OHLC; sparse intervals disable what they cannot support,
-and it is descriptive only, never a signal. Official
-complements never replace CoinGecko: a timestamped read-only Jupiter route
-quote (no transaction), SEC EDGAR company filings, and Solana public RPC.
-
-## Pages, and the internal crypto context page
-
-TickerOwl's own features lead; generic market patterns are only the
-tidiness standard, not another platform's layout, brand or copy.
-
-- **Today** — the first-visit beginner guide when it has not been
-  dismissed, the selected token's Owl Score first, then the
-  crypto context cards with the Fear & Greed speedometer clearly visible
-  (plus trending and gainers/losers), the Pool gap map with a round official
-  logo on tiles that have one (initials otherwise), the session briefing / since-your-last-check /
-  pinned-until-Calm cards, and a five-token preview linking to Market. No full table, global
-  overview, news or agenda is stacked here.
-- **Market** — CoinGecko global overview, the full 20-token table and Top
-  crypto 100 (first 50, then Load more) with search/filter/sort and
-  column choices, top-coin and indicative FX/XAU context, the BTC/SOL
-  perpetuals line, and tabs into list pages for trending, gainers, losers,
-  Fear & Greed history, derivatives, newly listed coins and recently
-  viewed tokens.
-- **Ask Owl** — data answers (not AI) from a typed asset/topic or 16
-  suggested questions, with source, update time and internal links.
-- **News** — the under-48-hour line when one exists, CoinGecko headlines,
-  and the official Fed/BLS/NYSE agenda.
-- **Watch** — since-last-check and pins, watched tokens, watched coins, and
-  the read-only Solana wallet exit check.
-- **Learn** — the seven open rules, a plain-words glossary, sources,
-  limits, local-only privacy, and reopening the beginner guide.
-- **Token detail** (by click, shareable URL, breadcrumb) — verdict, reasons
-  and the seven checks before the chart; then pool ladder, size-pressure
-  simulator and pools, and only afterwards news/info/activity/SEC/history.
-- **Crypto context page** (by click, shareable URL, breadcrumb, Market stays
-  highlighted) — deliberately no Owl Score, verdict, signal or prediction.
-  TickerOwl's own anchors: Context (price, 1h/24h/7d/30d/1y when the API
-  gives them, a visual 24h range, CoinGecko community up/down votes on
-  this detail page only, area chart, lazy real CoinGecko OHLC candles
-  30m/1h/4h/12h/1d/4d — that endpoint has no per-candle volume, so none
-  is invented, and the grouped 12h is labelled — stats, a coin ↔
-  selected-currency
-  converter, related CoinGecko headlines), Where it trades (top spot venues
-  by 24h volume from `/coins/{id}/tickers`, stale/anomalous/futures and
-  prices over 10% from the coin price removed, trust shown only when the API
-  returns it, no trade links), same-CoinGecko-category coins (categories
-  list cached 24h, category markets 30 minutes), History (last real point
-  per UTC day from the fetched range, plus CSV download), and About.
-  Watchlist and share are local. Detail is cached 5 minutes, tickers 15,
-  charts/OHLC per range; an optional panel failing never takes the page down.
-
-Probed live server-side on 2026-12-12 (key never printed): Bitcoin tickers
-200 with 100 rows (trust_score null on page 1, so no trust column is faked),
-OHLC 200 for 1/7/30/90/365/max days, categories list and category markets
-200, and the app's own `/api/coin` returning 10 filtered spot venues and
-six same-category coins with no verdict field. That probe predates the
-current 30m–4d timeframe set, which still needs the post-deploy live
-check above.
-
-Rejected on purpose: trading/Buy, accounts, ads, community, AI chat, yield,
-liquidations, airdrops, TickerOwl-invented sentiment and price predictions
-(the only sentiment shown is CoinGecko's own community up/down votes, on
-the coin detail page, labelled context). Treasuries and
-market-cycle pages are also rejected for this build: a treasury table would
-need per-coin company-holdings coverage we have not verified across coins,
-and "cycle" phases have no open, reproducible methodology we can show a
-consumer — both would dilute the Solana stock-token core. No separate
-exchanges or categories directory is built near the deadline either; spot
-venues and one same-category row on the coin page carry the useful part at
-a fraction of the quota.
+screenshots/GIF captured from it, the public repo synced to it, and the
+≤3-minute demo video recorded — none of that is claimed here yet.** See
+`DEPLOY.md`. `render.yaml` remains only as an alternative Node-host
+configuration.

@@ -13,7 +13,7 @@ export const ASSETS=[
  {id:'meta',symbol:'META',token:'METAx',name:'Meta',type:'stock',mint:'Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu',hue:220,blurb:{id:'Facebook, Instagram, dan WhatsApp',en:'Facebook, Instagram, and WhatsApp',es:'Facebook, Instagram y WhatsApp',pt:'Facebook, Instagram e WhatsApp',vi:'Facebook, Instagram và WhatsApp'}},
  {id:'crcl',symbol:'CRCL',token:'CRCLx',name:'Circle',type:'stock',mint:'XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1',hue:190,blurb:{id:'Penerbit stablecoin USDC',en:'Issuer of the USDC stablecoin',es:'Emisor de la stablecoin USDC',pt:'Emissora da stablecoin USDC',vi:'Nhà phát hành stablecoin USDC'}},
  {id:'coin',symbol:'COIN',token:'COINx',name:'Coinbase',type:'stock',mint:'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu',hue:225,blurb:{id:'Bursa crypto AS',en:'US crypto exchange',es:'Bolsa de criptomonedas de EE. UU.',pt:'Corretora de cripto dos EUA',vi:'Sàn giao dịch tiền mã hóa của Mỹ'}},
- {id:'slv',symbol:'SLV',token:'SLVx',name:'iShares Silver Trust',type:'etf',mint:'XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm',hue:210,blurb:{id:'ETF perak AS — pool Solana sangat tipis',en:'US silver ETF — very thin Solana pools',es:'ETF de plata de EE. UU.: pools de Solana muy finos',pt:'ETF de prata dos EUA — pools da Solana muito finas',vi:'ETF bạc của Mỹ — pool Solana rất mỏng'}},
+ {id:'slv',symbol:'SLV',token:'SLVx',name:'iShares Silver Trust',type:'etf',mint:'XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm',hue:210,blurb:{id:'ETF perak AS — uang di pool Solananya sangat sedikit',en:'US silver ETF — very little money in its Solana pools',es:'ETF de plata de EE. UU.: muy poco dinero en sus pools de Solana',pt:'ETF de prata dos EUA — muito pouco dinheiro nas pools da Solana',vi:'ETF bạc của Mỹ — các pool Solana có rất ít tiền'}},
  {id:'gld',symbol:'GLD',token:'GLDx',name:'SPDR Gold Shares',type:'etf',mint:'Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re',hue:45,blurb:{id:'ETF emas AS',en:'US gold ETF',es:'ETF de oro de EE. UU.',pt:'ETF de ouro dos EUA',vi:'ETF vàng của Mỹ'}},
  {id:'spcx',symbol:'SPCX',token:'SPCXx',name:'SpaceX',type:'stock',mint:'Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8',hue:215,blurb:{id:'Roket dan Starlink',en:'Rockets and Starlink',es:'Cohetes y Starlink',pt:'Foguetes e Starlink',vi:'Tên lửa và Starlink'}},
  {id:'gme',symbol:'GME',token:'GMEx',name:'GameStop',type:'stock',mint:'Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc',hue:0,blurb:{id:'Toko game AS',en:'US game retailer',es:'Tienda de videojuegos de EE. UU.',pt:'Loja de games dos EUA',vi:'Nhà bán lẻ game Mỹ'}},
@@ -67,11 +67,12 @@ export function nextMarketEvent(now=new Date()){
  }
  return null;
 }
-// Event instants travel as UTC ISO strings; they must be rendered in New
-// York time, never the viewer's (or a headless browser's UTC) zone. ET is
-// the generic label, correct in both EST and EDT.
-export function formatNewYorkEvent(at,locale='en-US'){
- return new Date(at).toLocaleString(locale,{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit'})+' ET';
+// Event instants travel as UTC ISO strings; the New York rendering uses
+// America/New_York (DST-safe), never the viewer's zone. The label is the
+// city's plain name, not a bare "ET" a first-time user cannot read; the
+// caller may pass the localized name and add the viewer's local time.
+export function formatNewYorkEvent(at,locale='en-US',name='New York'){
+ return new Date(at).toLocaleString(locale,{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit'})+' '+name;
 }
 // DEX names arrive with mechanism jargon ("Raydium (CLMM)"); a beginner
 // needs the place, not the engine type.
@@ -271,6 +272,25 @@ export function formatDisplayAmount(value,locale='en-US',digits){
  const d=a>=100000?0:2;
  return v.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d});
 }
+// Compact money, one tidy rule in every locale and currency. Intl compact
+// stops at its largest unit (id-ID trillions), so a rupiah market cap is a
+// four- or five-digit mantissa: the old western-mantissa decimal rule printed
+// "Rp 4051,18 T" beside "Rp 32.912,2 T" — no grouping under five digits
+// (CLDR auto) and spurious decimals. Grouping is therefore always on, and
+// decimals follow the mantissa Intl actually chose (ja/hi units differ from
+// powers of a thousand): under ten keeps two ($1.79T, $3.04B), two digits
+// one ($37.5B), three or more none (Rp 32.912 T, Rp 4.051 T, $977B). The unit
+// itself stays CLDR's; no larger unit is invented. currency=null formats the
+// bare number for non-fiat units, whose code the caller appends.
+export function formatCompactAmount(value,locale='en-US',currency=null){
+ const v=Number(value);if(!Number.isFinite(v))return '';
+ const make=d=>new Intl.NumberFormat(locale,{...(currency?{style:'currency',currency,currencyDisplay:'symbol'}:{}),
+  notation:'compact',useGrouping:true,maximumFractionDigits:d});
+ const probe=make(2);
+ const digits=probe.formatToParts(v).filter(p=>p.type==='integer')
+  .reduce((n,p)=>n+p.value.length,0);
+ return (digits<=1?probe:make(digits===2?1:0)).format(v);
+}
 // Countdown units in the five UI languages (not English d/h/m everywhere).
 const COUNTDOWN_UNITS={en:['d','h','m'],id:['hari','jam','mnt'],es:['d','h','min'],pt:['d','h','min'],vi:['ngày','giờ','phút']};
 export function formatCountdown(mins,lang='en'){
@@ -368,25 +388,53 @@ export function vwap(candles){let pv=0,vv=0;
 //   2027-01-13 .. 2027-12-10.
 // - Employment Situation: bls.gov/schedule/news_release/empsit.htm,
 //   08:30 ET, releases 2027-01-08 .. 2027-12-03.
+// - PPI: BLS December 2026 and 2027 selected-release schedules, 08:30 ET.
 // - NYSE holidays/early closes: the 2026-2028 table above.
+// Re-verified date by date 2026-12-13 against the Fed's revised tentative
+// 2027 schedule (2026-11-12), both BLS release schedules, and the NYSE
+// Group 2026/2027/2028 holiday and early-closings calendar (2025-12-23):
+// every date already matched, including no 2028 New Year's Day closure
+// (1 Jan 2028 is a Saturday). The 14:00 ET FOMC time is the usual statement
+// time; the 2027 schedule release itself prints no time.
 // No forecast/actual/previous numbers and no prediction: dates only.
+// `impact` is TickerOwl's own classification for scanning the calendar
+// (FOMC/CPI/jobs high, PPI and NYSE holidays/early closes medium), never an
+// official Fed/BLS/NYSE rating, and the UI labels it that way.
 export const AGENDA_SOURCES={
  fomc:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
  cpi:'https://www.bls.gov/schedule/news_release/cpi.htm',
- nfp:'https://www.bls.gov/schedule/news_release/empsit.htm'};
+ nfp:'https://www.bls.gov/schedule/news_release/empsit.htm',
+ ppi:'https://www.bls.gov/news.release/ppi.htm',
+ nyse:'https://www.nyse.com/trade/hours-calendars'};
 const FOMC_DECISIONS=['2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-11-17','2028-01-26'];
 const CPI_RELEASES=['2027-01-13','2027-02-11','2027-03-10','2027-04-13','2027-05-12','2027-06-10','2027-07-14','2027-08-11','2027-09-14','2027-10-14','2027-11-10','2027-12-10'];
 const NFP_RELEASES=['2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-05-07','2027-06-04','2027-07-02','2027-08-06','2027-09-03','2027-10-08','2027-11-05','2027-12-03'];
+const PPI_RELEASES=['2026-12-15','2027-01-14','2027-02-12','2027-03-12','2027-04-14','2027-05-13','2027-06-11','2027-07-15','2027-08-10','2027-09-10','2027-10-15','2027-11-12','2027-12-15'];
 export function upcomingAgenda(now=new Date(),limit=6){
  const at=(date,h,mi)=>{const [y,mo,d]=date.split('-').map(Number);return nyToUtc(y,mo,d,h,mi)};
  const events=[
-  ...FOMC_DECISIONS.map(date=>({kind:'fomc',date,at:at(date,14,0),et:'14:00',tentative:true,source:AGENDA_SOURCES.fomc})),
-  ...CPI_RELEASES.map(date=>({kind:'cpi',date,at:at(date,8,30),et:'08:30',source:AGENDA_SOURCES.cpi})),
-  ...NFP_RELEASES.map(date=>({kind:'nfp',date,at:at(date,8,30),et:'08:30',source:AGENDA_SOURCES.nfp})),
-  ...[...NYSE_HOLIDAYS].map(date=>({kind:'holiday',date,at:at(date,0,0),et:null})),
-  ...[...NYSE_EARLY_CLOSES].map(date=>({kind:'early',date,at:at(date,13,0),et:'13:00'}))];
+  ...FOMC_DECISIONS.map(date=>({kind:'fomc',impact:'high',date,at:at(date,14,0),et:'14:00',tentative:true,source:AGENDA_SOURCES.fomc})),
+  ...CPI_RELEASES.map(date=>({kind:'cpi',impact:'high',date,at:at(date,8,30),et:'08:30',source:AGENDA_SOURCES.cpi})),
+  ...PPI_RELEASES.map(date=>({kind:'ppi',impact:'medium',date,at:at(date,8,30),et:'08:30',source:AGENDA_SOURCES.ppi})),
+  ...NFP_RELEASES.map(date=>({kind:'nfp',impact:'high',date,at:at(date,8,30),et:'08:30',source:AGENDA_SOURCES.nfp})),
+  ...[...NYSE_HOLIDAYS].map(date=>({kind:'holiday',impact:'medium',date,at:at(date,0,0),et:null,source:AGENDA_SOURCES.nyse})),
+  ...[...NYSE_EARLY_CLOSES].map(date=>({kind:'early',impact:'medium',date,at:at(date,13,0),et:'13:00',source:AGENDA_SOURCES.nyse}))];
  return events.filter(e=>e.at>now).sort((a,b)=>a.at-b.at).slice(0,limit)
   .map(e=>({...e,at:e.at.toISOString(),inMinutes:Math.max(0,Math.round((e.at-now)/60000))}));
+}
+// Calendar ranges are read off the New York date each event already
+// carries, so a viewer's timezone can never move an event into another
+// week or month: 'week' is the current Monday-Sunday week in New York,
+// 'month' the current New York calendar month, 'all' everything in code.
+export function filterAgenda(events,range,now=new Date()){
+ if(range!=='week'&&range!=='month') return events;
+ const p=nyParts(now),iso=d=>d.toISOString().slice(0,10);
+ const today=new Date(Date.UTC(p.year,p.month-1,p.day));
+ let start,end;
+ if(range==='week'){start=new Date(today);start.setUTCDate(today.getUTCDate()-(today.getUTCDay()+6)%7);
+  end=new Date(start);end.setUTCDate(start.getUTCDate()+6)}
+ else{start=new Date(Date.UTC(p.year,p.month-1,1));end=new Date(Date.UTC(p.year,p.month,0))}
+ return events.filter(e=>e.date>=iso(start)&&e.date<=iso(end));
 }
 
 // Most recent scheduled NYSE close at or before `now` (holidays and early
@@ -427,7 +475,7 @@ export function poolGapPer1000(summary){
  return 1000*summary.poolRangeUsd/summary.bestPool.price;
 }
 
-// Ask Owl is a data lookup, not an LLM: a typed question is matched against
+// Owl AI is a data lookup, not an LLM: a typed question is matched against
 // the assets/coins actually loaded and a fixed topic list (English and
 // Indonesian keywords, plus the obvious Spanish/Portuguese/Vietnamese
 // words). No match means the UI says so; nothing is ever generated.
@@ -452,8 +500,86 @@ const ASK_TOPICS=[
  ['global',['global','market cap','seberapa besar','how big','dominasi','dominance','total crypto','pasar crypto','crypto market','cuanto vale cripto','tamanho da cripto','crypto hien lon']],
  ['breadth',['token token','tokens look','bagaimana token','kondisi token','owl score','lampu','tenang','calm','semua token','all tokens','los tokens','os tokens','cac token']],
 ];
+// New-user help, still a fixed lookup and not an LLM. A first-time visitor
+// asks "gimana cara pakek platform ini", not a ticker, and used to get
+// "no match". These intents cover the 12 UI languages (en id es pt vi zh ja
+// ko hi fr tr th), casual Indonesian/English and common typos, and are
+// matched compositionally (how/where/meaning markers x topic words) rather
+// than as one memorised sentence per question. Guards keep data intents
+// intact: a named asset with no explicit help verb ("tesla", "gimana
+// tesla"), a bare data topic ("fear", "selisih pool", "pantauan saya") and
+// prediction asks never become help. Answers live in app.js, built mostly
+// from the already-translated guide/glossary/method strings.
+export function normalizeAskUnicode(v){
+ return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+}
+const H_HOW=['gimana','gmn','gmna','bagaimana','cara','caranya','kek mana','kayak mana','kayak gimana','how','como','lam sao','cach','the nao','怎么','如何','どうやって','どうすれば','使い方','어떻게','कैसे','comment','nasıl','ยังไง','อย่างไร','วิธี'];
+const H_WHERE=['di mana','dimana','dmn','where','donde','onde','o dau','在哪','哪里','どこ','어디','कहाँ','कहां','ou est','ou sont','nerede','ที่ไหน'];
+const H_MEAN=['apa','apaan','arti','artinya','maksud','maksudnya','jelaskan','jelasin','penjelasan','what','meaning','mean','explain','que es','que significa','explica','o que','significa','explique','la gi','nghia','giai thich','是什么','什么意思','解释','とは','意味','何','説明','무엇','뭐','뜻','설명','क्या','मतलब','समझा','qu est','c est quoi','signifie','explique','nedir','ne demek','anlamı','คืออะไร','อะไร','หมายถึง','อธิบาย'];
+const H_CHANGE=['ganti','ubah','change','switch','cambiar','mudar','trocar','đoi','换','更改','変更','変え','바꾸','बदल','changer','degistir','değiştir','เปลี่ยน'];
+const H_ADD=['tambah','tambahin','nambah','add','simpan','save','bintang','star','agregar','anadir','adicionar','them','添加','追加','추가','जोड़','ajouter','ekle','เพิ่ม'];
+const H_SEE=['cek','ngecek','check','lihat','liat','melihat','look','see','cari','nyari','search','find','buka','open','revisar','reviso','revisa','ver','buscar','verificar','procurar','xem','kiem tra','tim','查看','查','搜索','找','検索','見','確認','확인','검색','찾','देख','खोज','जाँच','voir','chercher','verifier','bak','ara','kontrol','ดู','ค้นหา','เช็ก','ตรวจสอบ'];
+const H_DEFS=[
+ ['def-score',['owl score','skor','skornya','score','lampu','lampunya','traffic light','light','semaforo','puntuacion','pontuacao','đen','diem','信号灯','评分','ライト','スコア','신호등','점수','लाइट','स्कोर','feu','ışık','puan','ไฟ','คะแนน','tenang bergejolak','calm choppy','7 cek','seven checks','tujuh cek']],
+ ['def-pool',['pool','kolam','池子','资金池','プール','풀','पूल','พูล']],
+ ['def-gap',['gap','selisih','brecha','diferenca','chenh lech','差距','差价','差','차이','अंतर','ecart','fark','ส่วนต่าง']],
+ ['def-liq',['likuiditas','liquidity','likuid','liquidez','thanh khoan','流动性','流動性','유동성','तरलता','liquidite','likidite','สภาพคล่อง']],
+ ['def-candle',['candle','candlestick','lilin','vela','velas','nen','蜡烛','k线','ローソク','캔들','कैंडल','bougie','mum','แท่งเทียน']],
+ ['def-rsi',['rsi','macd','indikator','indicator','indicadores','indicador','chi bao','指标','指標','지표','संकेतक','indicateur','gosterge','gösterge','ตัวชี้วัด']],
+ ['def-fear',['fear','greed','takut','serakah','miedo','codicia','medo','ganancia','so hai','tham lam','恐惧','贪婪','恐怖','強欲','공포','탐욕','डर','लालच','peur','cupidite','korku','acgozluluk','ความกลัว','ความโลภ']],
+ ['def-rpc',['rpc','remote procedure call']],
+ ['def-mint',['mint','alamat token','token address','contract address','alamat kontrak','direccion del token','endereco do token','dia chi token','代币地址','トークンアドレス','토큰 주소','टोकन पता','adresse du token','token adresi','ที่อยู่โทเคน']],
+ ['def-sec',['sec','securities and exchange','filing','filings','dokumen resmi','laporan perusahaan','informes','relatorios','bao cao','文件','申告','공시','फाइलिंग','depots','bildirimler','เอกสารยื่น']],
+ ['def-jupiter',['jupiter','jup ag']],
+ ['def-ref',['acuan','harga acuan','reference','reference price','referencia','tham chieu','参考价','基準価格','기준 가격','संदर्भ','prix de reference','referans','ราคาอ้างอิง']],
+ ['def-slip',['slippage','quote','kuotasi','kutipan harga','cotizacion','cotacao','bao gia','滑点','スリッページ','슬리피지','स्लिपेज','glissement','kayma','สลิปเพจ']],
+ ['def-issuer',['issuer','penerbit','emisor','emissor','nha phat hanh','发行方','発行者','발행자','जारीकर्ता','emetteur','ihracci','ผู้ออก']],
+ ['def-etf',['etf','exchange traded fund','dana bursa']],
+ ['def-rwa',['rwa','token saham','saham token','stock token','stock tokens','tokenized','tokenisasi','acciones tokenizadas','acoes tokenizadas','co phieu ma hoa','股票代币','株式トークン','주식 토큰','स्टॉक टोकन','actions tokenisees','hisse token','โทเคนหุ้น','real world asset']],
+];
+export function matchAskHelp(query,{named=false}={}){
+ const u=normalizeAskUnicode(query); if(!u) return null;
+ const padded=' '+u+' ', words=u.split(' ').filter(Boolean);
+ // Latin phrases match on word boundaries (so "ver" is not inside
+ // "verificar"); scripts without spaces match as substrings.
+ const has=(...list)=>list.flat().some(raw=>{const w=normalizeAskUnicode(raw);
+  return !!w&&(/^[a-z0-9đı ]+$/.test(w)?padded.includes(' '+w+' '):u.includes(w))});
+ // A coin named in its own script is still a named asset, not small talk.
+ if(has(['比特币','ビットコイン','비트코인','बिटकॉइन','บิตคอยน์','ソラナ','솔라나','सोलाना','โซลานา','以太坊','イーサリアム','이더리움','एथेरियम','อีเธอเรียม'])) named=true;
+ const how=has(H_HOW), where=has(H_WHERE), mean=has(H_MEAN), see=has(H_SEE);
+ if(has(['kamu ai','ini ai','ai bukan','bukan ai','are you ai','is this ai','an ai','chatbot','llm','robot','eres ia','es ia','voce e ia','ban la ai','你是ai','ai吗','aiですか','aiなの','ai인가','ai हो','ai है','tu es une ia','c est une ia','yapay zeka','เป็น ai','ai หรือ'])||u==='ai'||u==='ia') return 'notai';
+ if(has(['tidak muncul','ga muncul','gak muncul','nggak muncul','ngga muncul','kosong','blank','error','gagal muat','gagal dimuat','tidak bisa dimuat','loading terus','data hilang','data tidak ada','datanya mana','basi','stale','not loading','wont load','won t load','no data','empty','missing data','data missing','no aparece','vacio','nao aparece','vazio','khong hien','trong','不显示','没有数据','空的','表示されない','データがない','안 보여','데이터가 없','नहीं दिख','डेटा नहीं','ne s affiche','aucune donnee','vide','gorunmuyor','görünmüyor','veri yok','ไม่แสดง','ไม่มีข้อมูล','ว่างเปล่า'])) return 'missing';
+ if(has(['bisa beli','bisa jual','bisa swap','bisa trading','beli di sini','beli disini','jual di sini','cara beli','cara jual','cara swap','cara trading','beli gimana','login','daftar','bikin akun','buat akun','perlu akun','harus login','akun','bayar','berbayar','gratis','biaya','langganan','premium','can i buy','can i sell','can i trade','can i swap','buy here','sell here','how to buy','how to sell','how to trade','sign up','log in','register','account','is it free','free to use','do i pay','subscription','puedo comprar','comprar aqui','como comprar','iniciar sesion','registrarme','cuenta','gratis','pagar','posso comprar','como comprar','fazer login','cadastrar','conta','mua duoc','mua o day','cach mua','dang nhap','dang ky','tai khoan','mien phi','tra phi','可以买','能买','怎么买','登录','注册','账户','免费','付费','買え','買い方','ログイン','登録','アカウント','無料','有料','살 수','구매할 수','사는 법','로그인','가입','계정','무료','유료','खरीद सक','कैसे खरीद','लॉगिन','खाता','मुफ्त','भुगतान','acheter ici','puis je acheter','comment acheter','se connecter','compte','gratuit','payer','inscription','satın alabilir','nasıl alınır','giris','hesap','ucretsiz','ücretsiz','odeme','ซื้อได้','วิธีซื้อ','เข้าสู่ระบบ','สมัคร','บัญชี','ฟรี','จ่ายเงิน'])) return 'trade';
+ const wallet=has(['wallet','dompet','billetera','carteira','vi','钱包','ウォレット','지갑','वॉलेट','portefeuille','cüzdan','cuzdan','กระเป๋า','seed phrase','private key','read only','read-only','alamat publik','public address']);
+ if(wallet) return 'wallet';
+ if(has(['simulator','simulasi','simulador','mo phong','模拟','シミュレータ','시뮬레이터','सिम्युलेटर','simulateur','simülatör','ตัวจำลอง','จำลอง','hitung ukuran','size simulator','kalau beli sebesar','if i buy','berapa dapat','how much would i get'])) return 'simulator';
+ const watchWords=has(['watchlist','pantauan','favorit','favorites','favourites','favoritos','theo doi','关注列表','お気に入り','ウォッチリスト','관심 목록','वॉचलिस्ट','favoris','izleme listesi','รายการโปรด']);
+ if(has(['pin','alert','notifikasi','notification','notifications','pengingat','reminder','notificaciones','notificacoes','thong bao','提醒','通知','ピン','알림','핀','अलर्ट','bildirim','แจ้งเตือน','ปักหมุด'])||(watchWords&&(how||where||has(H_ADD)||mean))) return 'watchpin';
+ const setting=has(['bahasa','language','idioma','ngon ngu','语言','言語','언어','भाषा','langue','dil','ภาษา','mata uang','currency','moneda','moeda','tien te','货币','通貨','통화','मुद्रा','devise','para birimi','สกุลเงิน','tema','theme','giao dien','主题','テーマ','테마','थीम','thème','ธีม','dark mode','light mode','mode gelap','mode terang','tema gelap','tema terang','modo oscuro','modo escuro','che do toi','深色','暗色','ダークモード','다크 모드','डार्क','mode sombre','karanlik','karanlık','โหมดมืด']);
+ if((setting&&words.length<=3&&has(['bahasa','language','idioma','tema','theme','ngon ngu','语言','言語','언어','भाषा','langue','ภาษา','dark mode','light mode']))||(setting&&(how||where||has(H_CHANGE)||has(['dark mode','light mode','mode gelap','mode terang','tema gelap','tema terang','modo oscuro','modo escuro','深色','ダークモード','다크 모드','mode sombre','โหมดมืด'])))) return 'settings';
+ const newsWords=has(['berita','news','noticias','noticia','manchete','tin tuc','新闻','ニュース','뉴스','समाचार','खबर','actualites','nouvelles','haber','ข่าว','agenda','jadwal','kalender','calendar','calendario','lich','日程','日历','予定','カレンダー','일정','एजेंडा','कैलेंडर','calendrier','ajanda','takvim','กำหนดการ','ปฏิทิน','fomc','cpi','nfp']);
+ if(newsWords&&(where||(how&&see))) return 'newsagenda';
+ if(has(['sumber','data dari','datanya dari','source','sources','where does the data','data come from','data comes from','fuentes','fuente','fonte','fontes','nguon','数据来源','来源','出典','データ元','출처','स्रोत','kaynak','แหล่งข้อมูล','realtime','real time','seberapa sering','tiap berapa','berapa menit','kapan update','how often','how fresh','cada cuanto','com que frequencia','bao lau','多久更新','更新频率','更新頻度','업데이트 주기','कितनी बार','a quelle frequence','ne sıklıkla','ne siklikla','บ่อยแค่ไหน'])||(!named&&has(['update','diperbarui','pembaruan','actualiza','atualiza','cap nhat','更新','업데이트','अपडेट','mise a jour','guncelle','güncelle','อัปเดต'])&&(how||has(['kapan','when','cuando','quando','khi nao','什么时候','いつ','언제','कब','quand','ne zaman','เมื่อไหร่','terakhir','last'])))) return 'source';
+ const price=has(['harga','price','precio','preco','gia','价格','価格','가격','कीमत','prix','fiyat','ราคา']);
+ const differs=has(['beda','berbeda','kok beda','different','differs','difiere','diferente','khac','不同','違う','다르','달라','अलग','differente','farklı','farkli','ต่างจาก','ไม่ตรง','tidak sama','gak sama','not the same','mismatch']);
+ if((price&&differs)||(differs&&has(['kenapa','why','por que','porque','tai sao','为什么','なぜ','왜','क्यों','pourquoi','neden','ทำไม','coingecko','bursa','exchange']))) return 'pricediff';
+ const closed=has(['bursa tutup','market closed','tutup','closed','cerrado','fechado','dong cua','收盘','休場','閉ま','폐장','बंद','ferme','kapalı','kapali','ปิดตลาด','ตลาดปิด','after hours','setelah tutup','akhir pekan','weekend','jam bursa','market hours','market open','bursa buka','pasar buka','us market','jam pasar','buka jam','when does the market','horario del mercado','horario do mercado','gio thi truong','交易时间','取引時間','거래 시간','बाज़ार का समय','heures du marche','piyasa saat','เวลาตลาด']);
+ if(closed&&(has(['kenapa','kalau','arti','artinya','apa','kapan','when','why','what','if','weekend','akhir pekan','malam','sabtu','jam','hours','horario','gio','que pasa','o que acontece','thi sao','为什么','怎么','どうなる','なぜ','왜','어떻게','क्यों','क्या','pourquoi','que se passe','neden','ne olur','ทำไม','ถ้า','gimana','gmn','bagaimana','how','como'])||has(['jam bursa','market hours','jam pasar']))) return 'closed';
+ if(has(['risiko','risikonya','resiko','risk','risks','bahaya','rugi','aman','jaminan','pasti untung','pasti cuan','guarantee','guaranteed','safe','disclaimer','riesgo','peligro','seguro','risco','rui ro','an toan','风险','安全吗','リスク','安全','위험','안전','जोखिम','सुरक्षित','risque','güvenli','guvenli','ความเสี่ยง','ปลอดภัย'])) return 'risk';
+ for(const [topic,terms] of H_DEFS)
+  if(has(terms)&&(mean||(['def-rsi','def-candle','def-rwa','def-rpc','def-sec','def-jupiter','def-etf','def-mint','def-slip'].includes(topic)&&words.length<=4))) return topic;
+ if((how||where)&&see) return 'check';
+ if(has(['cari token','cari coin','cari saham','search token','find a token','find a coin','token mana','daftar token','list token','token apa aja','coin apa aja','what tokens','which tokens','semua aset','all assets'])) return 'check';
+ const use=has(['pakai','pakek','pake','make','gunakan','guna','pakainya','pakeknya','pakenya','makenya','gunain','menggunakan','use','usar','uso','usa','dung','用','使','사용','इस्तेमाल','उपयोग','utiliser','kullan','kullanılır','kullanmak','kullanırım','ใช้','kerja','work','works','funciona','hoat dong','marche','çalış','calis']);
+ const platform=has(['platform','aplikasi','app','ini','tickerowl','this','site','website','situs','esto','esta','isto','isso','nay','đây','这','これ','이것','이거','이게','यह','ceci','bu','นี่','owl']);
+ if(has(['mulai dari mana','mulai gimana','mulainya','baru di sini','orang baru','pengguna baru','pemula','bingung','tutorial','panduan','ajarin','tolong ajarin','langkah langkah','langkahnya','getting started','get started','where do i start','where to start','i m new','im new','new here','beginner','confused','walk me through','show me how','first time','por donde empiezo','soy nuevo','principiante','guia','por onde comeco','sou novo','iniciante','bắt đầu từ đâu','bắt đầu','moi den','nguoi moi','huong dan','怎么开始','从哪开始','新手','教程','始め方','初心者','어디서 시작','초보','처음이에요','कहाँ से शुरू','कहां से शुरू','नया हूँ','नया हूं','par ou commencer','je debute','nouveau ici','nereden başlarım','nereden başla','yeniyim','rehber','เริ่มจากไหน','มือใหม่','bantuan','help','ayuda','ajuda','giup','帮助','ヘルプ','도움말','मदद','aide','yardım','yardim','ช่วยเหลือ'])) return 'start';
+ if(how&&(use||platform||words.length<=2)&&!named) return 'start';
+ if(has(['fitur','fiturnya','features','bisa apa','ngapain','funciones','funcoes','tinh nang','功能','機能','기능','सुविधा','fonctionnalites','özellik','ฟีเจอร์','buat apa','untuk apa','fungsinya','fungsi','what does this do','purpose','para que sirve','para que serve','de lam gi','有什么用','何のため','무슨 용도','किस लिए','a quoi ca sert','ne ise yarar','ne işe yarar','ใช้ทำอะไร','qu est ce','bu ne','bu nedir'])||(mean&&platform&&!named)) return 'what';
+ return null;
+}
 export function matchAskQuery(query,{assets=[],coins=[]}={}){
- const q=normalizeAsk(query); if(!q) return {kind:'unknown'};
+ const q=normalizeAsk(query); if(!q&&!normalizeAskUnicode(query)) return {kind:'unknown'};
  const padded=' '+q+' ';
  const find=(rows,fields)=>{let best=null;
   for(const r of rows) for(const f of fields){const v=normalizeAsk(r?.[f]);
@@ -461,9 +587,15 @@ export function matchAskQuery(query,{assets=[],coins=[]}={}){
   return best?.row||null};
  const asset=find(assets,['token','name','symbol','id']);
  const coin=find(coins,['name','symbol','id']);
- for(const [kind,words] of ASK_TOPICS)
-  if(words.some(w=>padded.includes(' '+w+' ')||q.includes(w)))
-   return {kind,assetId:asset?.id||null,coinId:coin?.id||null,query:q};
+ const topic=([kind,words])=>words.some(w=>padded.includes(' '+w+' ')||(q&&q.includes(w)));
+ if(topic(ASK_TOPICS[0])) return {kind:'prediction',assetId:asset?.id||null,coinId:coin?.id||null,query:q};
+ const help=matchAskHelp(query,{named:!!(asset||coin)});
+ if(help) return {kind:'help',topic:help,assetId:asset?.id||null,coinId:coin?.id||null,query:q||normalizeAskUnicode(query)};
+ for(const entry of ASK_TOPICS.slice(1))
+  // A named asset beats a whole-market topic: "is Tesla calm right now?"
+  // must answer Tesla, not the breadth line (gate 4 new-person test).
+  if(topic(entry)&&!(asset&&['breadth','thin','gap','drift','watch','global'].includes(entry[0])))
+   return {kind:entry[0],assetId:asset?.id||null,coinId:coin?.id||null,query:q};
  if(asset) return {kind:'asset',assetId:asset.id,coinId:coin?.id||null,query:q};
  if(coin) return {kind:'coin',coinId:coin.id,assetId:null,query:q};
  return {kind:'unknown',query:q};

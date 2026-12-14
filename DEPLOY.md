@@ -3,7 +3,7 @@
 This build: 20 curated Solana stock/ETF tokens (16 stocks, 4 ETFs,
 including very-thin SLVx), CoinGecko Top 100 (first 50, then Load more)
 with internal coin pages, six main pages
-(Today/Market/Ask Owl/News/Watch/Learn) plus token, coin, daily
+(Today/Market/Owl AI/News/Watch/Learn) plus token, coin, daily
 ECB/Frankfurter FX/XAU/XAG and list pages,
 12 UI languages, and a first-visit beginner guide. It is not
 live-verified until step 4 below passes on the deployed build; local runs
@@ -43,7 +43,7 @@ them; do not claim a new URL before that is done.
    reference pages (90D/1Y/5Y, analysis from daily values, no candles,
    PAXG shortcut from XAU), a wallet with a Scaled UI multiplier above 1
    (scaled balance shown, value from raw tokens), news labels, Fear &
-   Greed speedometer, Ask Owl,
+   Greed speedometer, Owl AI,
    CoinGecko attribution in the footer, all 12 languages at least
    switching cleanly, and phone layout. A cold first load may be slow or
    return labelled degraded sections; check again warm before calling a
