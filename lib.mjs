@@ -284,8 +284,10 @@ export function formatDisplayAmount(value,locale='en-US',digits){
 // bare number for non-fiat units, whose code the caller appends.
 export function formatCompactAmount(value,locale='en-US',currency=null){
  const v=Number(value);if(!Number.isFinite(v))return '';
+ // minimumFractionDigits must be explicit: Node 22 otherwise derives it
+ // from the currency and prints $50.0 where Node 24 prints $50.
  const make=d=>new Intl.NumberFormat(locale,{...(currency?{style:'currency',currency,currencyDisplay:'symbol'}:{}),
-  notation:'compact',useGrouping:true,maximumFractionDigits:d});
+  notation:'compact',useGrouping:true,minimumFractionDigits:0,maximumFractionDigits:d});
  const probe=make(2);
  const digits=probe.formatToParts(v).filter(p=>p.type==='integer')
   .reduce((n,p)=>n+p.value.length,0);
