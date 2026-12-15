@@ -13,7 +13,7 @@ test('batch akhir: footer theme button gone, header and phone menu kept',()=>{
  assert.ok(!app.includes('id="themeSystem"')&&!app.includes("$('#themeSystem')")&&!app.includes("'#themeSystem'"));
  assert.match(app,/\['system',THEME_ICON\.system,t\.themeSystem\]/);
  assert.match(app,/\[\['system',t\.themeSystem\],\['light',t\.themeLight\],\['dark',t\.themeDark\]\]/);
- assert.equal([...html.matchAll(/20261215ak/g)].length,2);
+ assert.equal([...html.matchAll(/20261215al/g)].length,2);
  assert.ok(!html.includes('Nothing is shown without it')&&html.includes('No prices are shown without it'));
 });
 
@@ -52,9 +52,9 @@ test('batch akhir: honest final text in 12 languages',()=>{
 
 test('batch akhir: Owl prompt ground truth and generic upstream errors',()=>{
  for(const x of ['You are Owl Assistant inside TickerOwl','UI GROUND TRUTH',
-   'never in the footer','6 tabs','20 core tokens plus 80 catalog',
+   'never in the footer','5 or 6 tabs','20 core tokens plus 70 catalog',
    'no Similar section','no candle chart','no glossary search',
-   'phones show 5 pools plus a Show button','every 120 seconds',
+   'phones show up to 5 pools','every 120 seconds',
    'data is REST','no per-transaction live feed','20 core tokens only',
    'one amount simulator','Never invent a location'])
   assert.ok(ask.includes(x),x);

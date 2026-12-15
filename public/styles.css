@@ -7175,3 +7175,28 @@ html[data-theme=dark]{color-scheme:only dark}
 .checker-sim:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .checker-sim:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){.checker-sim:active{transform:none}}
+
+/* Patch ak2 2026-12-15: flags are 36x24 (3:2); 22x15 cover cropped the
+   sides. Exact ratio, no crop, own colours in both themes, no filter.
+   Quetta system-dark recolouring is NOT proven fixed by this alone. */
+.flag{width:21px;height:14px;object-fit:contain;color-scheme:only light;
+ forced-color-adjust:none;filter:none;opacity:1;background:#fff}
+.fx-icons .flag{width:21px;height:14px}
+.watch-main .fx-icons .flag{width:27px;height:18px}
+.cur-coin{color-scheme:only light;forced-color-adjust:none;filter:none;opacity:1}
+@media(max-width:768px){.flag{width:18px;height:12px}}
+
+/* Visual audit 23:57: one agenda note box (coverage dates once),
+   symmetric Learn scale on phones, OWL SCORE head on one line. */
+.agenda-note span{display:block;margin-bottom:6px}
+@media(max-width:640px){
+ .lr-scale-labels button{flex-direction:column;flex-wrap:nowrap;align-items:center;
+  justify-content:center;text-align:center;gap:3px;padding:8px 4px}
+ .lr-scale-labels b{white-space:nowrap}
+}
+@media(max-width:719px){
+ table.market-table th:nth-child(2){width:104px}
+ table.market-table th:nth-child(9){width:84px}
+ table.market-table th:nth-child(9) .sort-head{white-space:nowrap;
+  font-size:10.5px;letter-spacing:0}
+}

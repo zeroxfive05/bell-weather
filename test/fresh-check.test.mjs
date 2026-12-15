@@ -111,10 +111,10 @@ test('quote fetched per check, coalesced in flight, unstored',async()=>{
 
 test('client: open/refresh triggers, race guards, 12-language freshness line',async()=>{
   const js=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
-  assert.match(js,/if\(view==='asset'&&found\)requestFresh\(found\.id\)/);
+  assert.match(js,/view==='asset'\|\|\(view==='watch'&&watchedNow\.includes\(found\.id\)\)\)\)requestFresh\(found\.id\)/);
   assert.match(js,/rn\.onclick=async\(\)=>\{await load\(\);requestFresh\(selected,true\)\}/);
   assert.match(js,/cur\.seq!==seq/,'late answer cannot overwrite a newer check');
-  assert.match(js,/if\(selected!==id\)return/,'late answer for another token never repaints');
+  assert.match(js,/if\(!onScreen\(\)\)return/,'late answer repaints only selected or its Watch row');
   assert.match(js,/userBusy\(\)&&tries\+\+<20/,'typing is never interrupted');
   assert.match(js,/cache:'no-store'/);
   for(const l of ['en','id','es','pt','vi','zh','ja','ko','hi','fr','tr','th'])

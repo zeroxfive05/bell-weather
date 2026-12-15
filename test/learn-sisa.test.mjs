@@ -40,11 +40,15 @@ test('Learn sources name every production source, in Learn and Owl',()=>{
 test('Learn heading order is h1 then h2 then h3, look pinned in CSS',()=>{
  const a=app.indexOf('function renderMethod(){');
  const seg=app.slice(a,app.indexOf('const scrollToId=',a));
- assert.equal(seg.split('<h1').length-1,1);
+ // Learn is rendered while hidden on other views, so its title is only
+ // the page h1 on Learn itself; elsewhere the same styled title is an h2.
+ const title="<${view==='learn'?'h1':'h2'} class=\"page-h1\">";
+ assert.equal(seg.split(title).length-1,1);
+ assert.equal(seg.split('<h1').length-1,0);
  assert.equal(seg.split('<h2>').length-1,10); // 7 section heads + sources/limits/privacy
  assert.equal(seg.split('<h3>').length-1,1);  // one template, three why cards
  assert.ok(!seg.includes('<h4>'));
- assert.ok(seg.indexOf('<h1')<seg.indexOf('<h2>'));
+ assert.ok(seg.indexOf(title)<seg.indexOf('<h2>'));
  assert.ok(seg.indexOf('<h2>')<seg.indexOf('<h3>'));
  // Global h1,h2 line-height/text-wrap and global h3 letter-spacing would
  // otherwise change the rendered look under the correct tags.

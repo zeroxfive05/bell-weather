@@ -64,7 +64,7 @@ test('patch x/ai: detail simulator is the only amount simulation',()=>{
 });
 
 test('patch x: build version x, repo links, no render host',()=>{
-  assert.equal([...html.matchAll(/20261215ak/g)].length,2); // bumped by patch z
+  assert.equal([...html.matchAll(/20261215al/g)].length,2); // bumped by patch z
   assert.ok(!/20261215[wxyz](?![a-z])/.test(html));
   assert.ok(!/bell-weather/.test(app+read('README.md')+read('DEPLOY.md')));
   assert.match(app,/github\.com\/zeroxfive05\/tickerowl/);

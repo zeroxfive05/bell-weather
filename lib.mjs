@@ -277,7 +277,7 @@ export const DEFAULT_DAILY_IDS=['tsla','nvda','spy'];
 const VERDICTS=new Set(['calm','careful','wait']);
 // Browser-storage id lists (watch/pins/recent): format-checked, deduped and
 // capped, so corrupt or bloated localStorage cannot drive one catalog
-// fetch per invented id on load. 150 covers the 100-token catalog.
+// fetch per invented id on load. 150 covers the 90-token catalog.
 export function storedIds(value,cap=150){
  return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&/^[a-z0-9]{2,10}$/.test(x)))].slice(0,cap):[];}
 export function dailyAssetIds(watchIds,assets){

@@ -13,14 +13,14 @@ const pool=(mint,price='100',reserve='1000000')=>({data:[{attributes:{
   included:[{id:'d',attributes:{name:'Mock DEX'}}]});
 
 test('catalog is audit-only, disjoint from the core, and paginated',()=>{
-  assert.equal(CATALOG.length,80);
-  assert.equal(CATALOG.filter(a=>a.auditTier==='passed').length,50);
-  assert.equal(CATALOG.filter(a=>a.auditTier==='thin').length,30);
+  assert.equal(CATALOG.length,70);
+  assert.equal(CATALOG.filter(a=>a.auditTier==='passed').length,43);
+  assert.equal(CATALOG.filter(a=>a.auditTier==='thin').length,27);
   assert.ok(CATALOG.every(a=>!ASSETS.some(c=>c.symbol===a.symbol||c.mint===a.mint)));
   assert.ok(CATALOG.every(a=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a.mint)&&a.issuer));
-  assert.equal(new Set(CATALOG.map(a=>a.mint)).size,80);
+  assert.equal(new Set(CATALOG.map(a=>a.mint)).size,70);
   const p=catalogPage({perPage:999});
-  assert.equal(p.perPage,12); assert.equal(p.assets.length,12); assert.equal(p.total,80);
+  assert.equal(p.perPage,12); assert.equal(p.assets.length,12); assert.equal(p.total,70);
   assert.equal(catalogPage({q:'netflix'}).assets[0].symbol,'NFLX');
   assert.ok(catalogPage({type:'etf'}).assets.every(a=>a.type==='etf'));
   assert.equal(catalogPage({page:999}).page,catalogPage({}).pages);
@@ -34,11 +34,11 @@ test('catalog is audit-only, disjoint from the core, and paginated',()=>{
   assert.ok(CATALOG.every(a=>catalogPage({q:a.id}).assets[0]?.id===a.id));
   // Owner rule: a token with no logo source is not listed. The three
   // audit rows without CoinGecko artwork are gone from catalog/search.
-  for(const id of ['bros','pusa','tko']){
+  for(const id of ['bros','pusa','tko','sndk','rklb','nbis','ionq','intc','arm','wen','dfdv','vida','fwdi']){
     assert.ok(!CATALOG.some(a=>a.id===id),id+' removed');
     assert.equal(catalogPage({q:id}).total,0,id+' not searchable');
   }
-  assert.equal(ASSETS.length+CATALOG.length,100,'20 core + 80 catalog');
+  assert.equal(ASSETS.length+CATALOG.length,90,'20 core + 70 catalog');
 });
 
 test('metadata catalog makes zero upstream calls; live needs Analyst mode',async()=>{
