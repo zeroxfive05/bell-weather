@@ -11,5 +11,5 @@ test('phone theme in drawer only, desktop header menu kept',()=>{
   // desktop header button + menu wiring untouched
   assert.ok(html.includes('id="themeBtn"'));
   assert.match(app,/\$\('#themeBtn'\)\.onclick/);
-  assert.equal([...html.matchAll(/20261215ai/g)].length,2);
+  assert.equal([...html.matchAll(/20261215aj/g)].length,2);
 });
