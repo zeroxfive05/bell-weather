@@ -9,18 +9,12 @@ test('patch z: six-word glossary has no search or dead wiring',()=>{
   assert.match(app,/Six plain words only/);
 });
 
-test('patch z: detail columns share height, tabs land under measured sticky',()=>{
+test('detail sections full width in order, tab bar jumps (user 2026-12-15)',()=>{
   assert.match(css,/\.v-check-list\{flex:1;display:flex;flex-direction:column\}/);
-  assert.match(css,/\.v-check-item\{flex:1;/);
-  assert.match(app,/window\._tabClicked=b\.dataset\.anchor/);
-  assert.match(app,/mini-head\.show/);
-  // Tab order is the section order in the render.
-  const i=app.indexOf("['d-summary',t.tabSummary]"); const tabs=app.slice(i,i+300);
-  assert.ok(tabs.indexOf('d-simulator')<tabs.indexOf('d-pools'));
-  assert.ok(tabs.indexOf('d-pools')<tabs.indexOf('d-news'));
-  assert.ok(tabs.indexOf('d-news')<tabs.indexOf('d-info'));
-  assert.ok(tabs.indexOf('d-info')<tabs.indexOf('d-history'));
-  assert.ok(tabs.indexOf('d-history')<tabs.indexOf('d-similar'));
+  assert.ok(app.includes('data-anchor="${id}"'));
+  assert.match(css,/\.tools\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.ok(app.includes('<section class="history-card" id="d-history">')&&!app.includes('d-similar'));
+  assert.ok(app.indexOf('id="d-simulator"')<app.indexOf('id="d-pools"'));
 });
 
 test('patch z: Owl Assistant follows the page container',()=>{

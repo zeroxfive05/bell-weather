@@ -56,16 +56,15 @@ test('patch x: Owl phone composer sticky, stacked clearances gone',()=>{
   assert.match(css,/body\.host-badge\[data-view=ask\] footer\{padding-bottom:calc\(154px/);
 });
 
-test('patch x: one nominal for checker and simulator',()=>{
+test('patch x/ai: detail simulator is the only amount simulation',()=>{
   assert.match(app,/function syncAmountInputs\(source\)/);
-  assert.match(app,/\[100,500,1000\]\.map\(v=>`<button type="button" class="\$\{amount===v\?'on':''\}" data-home-amount=/,
-    'checker presets match simulator presets');
-  assert.match(app,/amount=raw\/rate\(\);syncAmountInputs\('home'\)/);
+  assert.ok(!app.includes('data-home-amount')&&!app.includes('homeAmount'),
+    'checker mini simulation removed 2026-12-15 (patch ai)');
   assert.match(app,/syncAmountInputs\(keepInput\?'detail':null\)/);
 });
 
 test('patch x: build version x, repo links, no render host',()=>{
-  assert.equal([...html.matchAll(/20261215aa/g)].length,2); // bumped by patch z
+  assert.equal([...html.matchAll(/20261215ai/g)].length,2); // bumped by patch z
   assert.ok(!/20261215[wxyz](?![a-z])/.test(html));
   assert.ok(!/bell-weather/.test(app+read('README.md')+read('DEPLOY.md')));
   assert.match(app,/github\.com\/zeroxfive05\/tickerowl/);

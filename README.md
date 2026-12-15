@@ -47,7 +47,9 @@ or investment advice.
 - **Fresh where the decision is, labelled where it is not.** Opening or refreshing a token
   re-reads that token's Solana pools, CoinGecko comparison and venue median on demand, over
   REST, with the key kept on the server. Between checks the reading stays as it was, with
-  its clock on screen; nothing updates silently in the background. The comparison is the
+  its clock on screen; the selected token does not change silently between checks, while
+  the market list has a labelled 120-second poll when the tab is visible and online. The
+  comparison is the
   labelled REST RWA aggregate (see Freshness below), and neither side is the actual share
   price.
 - **Solana is real.** Twenty curated xStocks mints plus a lazy catalog of 80 audit-screened
@@ -290,7 +292,7 @@ transaction, or spend is required — or possible — in TickerOwl. No Solana RP
   CoinGecko headlines first when they really match that token (up to three, with source and
   time), a short honest empty state with the agenda when none do, and the reading's numbers
   below — never a claimed cause; chart, simulator, pools, token info, SEC filings where they
-  exist, recent history, similar tokens of the same type, and a Jupiter deep link that
+  exist, recent history, and a Jupiter deep link that
   preselects the token.
 - **Watch and Wallet** — starred tokens, since your last check and pins until Calm, saved only
   in this browser; the Wallet page is the read-only public-address check for the 20 core
@@ -308,7 +310,7 @@ Actual/Forecast/Previous or earnings, for want of a reliable free licensed sourc
 news is CoinGecko `/news` inside a token detail only when it really matches; no news page.
 
 **Charts.** One plain area chart: range buttons, a compact readout of the point
-you inspect, and expand — no indicators, drawing tools or zoom/pan. Volume is
+you inspect — no indicators, drawing tools or zoom/pan. Volume is
 rolling 24-hour, never per-interval bars.
 
 ## Owl Assistant
@@ -357,8 +359,10 @@ against the server data, not a proof: the numbers on the page itself remain the 
   simulator, pools, watchlist, Wallet, Owl Assistant, agenda and Learn; phone bottom navigation,
   light/dark/system, shareable URLs.
 
-Some unreachable code from removed generic surfaces remains server-side; the UI does not link
-to it, old deep links return to Market, and none of it is claimed as a feature. Token/source
+Some code from removed generic surfaces remains in both the server and the client bundle;
+production disables the legacy routes (the old search/coin/FX endpoints return 404, overview
+and context are null, old coin/FX deep links return to Market, and lists are recent-only), the
+UI does not link to it, and none of it is claimed as a feature. Token/source
 marks remain their owners' trademarks, shown unmodified only for identification; the owl mark
 is TickerOwl's own. Inter is self-hosted (OFL 1.1); some scripts use the system font.
 
@@ -368,7 +372,7 @@ is TickerOwl's own. Inter is self-hosted (OFL 1.1); some scripts use the system 
   is CoinGecko's all-issuer RWA aggregate (above), a labelled REST reading that can lag a
   minute or two, and a small gap is not proof of a bargain. Pool prices and reserves are
   the on-demand REST check, the lists and charts are readings with their times on screen,
-  and nothing updates between checks. Conditions only — never a forecast, signal or
+  and the selected token does not update between checks (the market list polls, labelled, every 120 seconds). Conditions only — never a forecast, signal or
   advice, and a stock token is not an ordinary share; issuer, rights and regional rules
   may differ.
 - A 20-token curated core plus 80 lazy-catalog candidates (100 tokens in all; audit

@@ -53,16 +53,16 @@ test('static performance: small logo slots use 96px WebP, install icons stay PNG
     assert.match(config,/icon-maskable-512\.png/);
   }
   const ids=['tsla','aapl','nvda','googl','amzn','mstr','spy','qqq','msft','meta','crcl','coin','gld','slv'];
-  let png=0,webp=0;
+  // The 14 old PNG logos (266,465 bytes) were deleted; the UI only uses WebP.
+  let webp=0;
   for(const id of ids){
-    const [a,b]=await Promise.all([
-      stat(new URL(`public/logos/${id}.png`,root)),
-      readFile(new URL(`public/logos/${id}.webp`,root))]);
+    await assert.rejects(stat(new URL(`public/logos/${id}.png`,root)),id);
+    const b=await readFile(new URL(`public/logos/${id}.webp`,root));
     assert.equal(b.subarray(0,4).toString(),'RIFF',id);
     assert.equal(b.subarray(8,12).toString(),'WEBP',id);
-    png+=a.size; webp+=b.length;
+    webp+=b.length;
   }
-  assert.ok(webp<png/4,`${webp} WebP bytes vs ${png} PNG bytes`);
+  assert.ok(webp<266465/4,`${webp} WebP bytes`);
   const [iconPng,iconWebp]=await Promise.all([
     stat(new URL('public/icon-192.png',root)),
     stat(new URL('public/icon-96.webp',root))]);

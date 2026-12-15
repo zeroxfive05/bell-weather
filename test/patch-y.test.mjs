@@ -29,7 +29,7 @@ test('patch y: snapshot saving and comparison logic untouched',()=>{
 });
 
 test('patch y: build version z, README names the Watch location',()=>{
-  assert.equal([...html.matchAll(/20261215aa/g)].length,2);
+  assert.equal([...html.matchAll(/20261215ai/g)].length,2);
   assert.ok(!/20261215[wxyz](?![a-z])/.test(html));
   assert.match(read('README.md'),/\*\*Since your last check\*\* \(on the Watch page, not Today\)/);
 });
@@ -47,7 +47,7 @@ test('patch y: since card is compact (counts + top 3, never 20 rows/chips)',()=>
 
 test('patch y: small Powered by Netlify footer link, badge untouched, CoinGecko clear',()=>{
   assert.equal([...app.matchAll(/Powered by Netlify/g)].length,1);
-  assert.match(app,/class="attr-row host-credit"><a lang="en" href="https:\/\/www\.netlify\.com"/);
+  assert.match(app,/class="attr-row host-credit"><small lang="en">Powered by Netlify<\/small><a href="https:\/\/www\.netlify\.com"/);
   assert.match(app,/Powered by Coingecko/);
   assert.match(app,/host-badge/);
   assert.ok(!/netlify[^\n]{0,80}display:\s*none/i.test(css),'injected badge must never be hidden');
