@@ -28,9 +28,9 @@ test('patch y: snapshot saving and comparison logic untouched',()=>{
   assert.match(lib,/export const DAILY_GAP_MS=4\*60\*60\*1000;/);
 });
 
-test('patch y: build version y, README names the Watch location',()=>{
-  assert.equal([...html.matchAll(/20261215y/g)].length,2);
-  assert.ok(!/20261215[wx]/.test(html));
+test('patch y: build version z, README names the Watch location',()=>{
+  assert.equal([...html.matchAll(/20261215z/g)].length,2);
+  assert.ok(!/20261215[wxy]/.test(html));
   assert.match(read('README.md'),/\*\*Since your last check\*\* \(on the Watch page, not Today\)/);
 });
 

@@ -65,8 +65,8 @@ test('patch x: one nominal for checker and simulator',()=>{
 });
 
 test('patch x: build version x, repo links, no render host',()=>{
-  assert.equal([...html.matchAll(/20261215y/g)].length,2); // bumped by patch y
-  assert.ok(!/20261215[wx]/.test(html));
+  assert.equal([...html.matchAll(/20261215z/g)].length,2); // bumped by patch z
+  assert.ok(!/20261215[wxy]/.test(html));
   assert.ok(!/bell-weather/.test(app+read('README.md')+read('DEPLOY.md')));
   assert.match(app,/github\.com\/zeroxfive05\/tickerowl/);
   assert.equal(existsSync(new URL('../render.yaml',import.meta.url)),false);

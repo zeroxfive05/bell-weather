@@ -7075,3 +7075,21 @@ body[data-view=today] #breadth .daily-grid{grid-template-columns:minmax(0,1fr)}
 
 /* Small host credit text link (user 2026-12-15); the injected Netlify badge stays untouched. */
 .host-credit a{color:var(--muted);font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Detail columns end together (user 2026-12-15): in the two-column
+   layout the seven checks used to finish halfway down, leaving a big
+   empty hole under them while the why column kept going. Rows now share
+   the column height evenly; single-column phones/order untouched. */
+@media(min-width:861px){
+ .v-cols{align-items:stretch}
+ .v-why,.v-checks{display:flex;flex-direction:column;min-height:0}
+ .v-check-list{flex:1;display:flex;flex-direction:column}
+ .v-check-item{flex:1;display:flex;flex-direction:column;justify-content:center}
+ .v-check-item[open]{justify-content:flex-start}
+ .v-why .v-rows{flex:1}
+}
+/* Owl Assistant follows the page container (user 2026-12-15): no narrow
+   760px card floating in empty margins. Chips go four-up on wide screens
+   so they do not stretch into long empty pills. */
+body[data-view=ask] .ask-panel{max-width:none;margin-inline:0;width:100%}
+@media(min-width:1200px){body[data-view=ask] .ask-beginner-first{grid-template-columns:repeat(4,minmax(0,1fr))}}

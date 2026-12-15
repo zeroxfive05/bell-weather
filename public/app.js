@@ -1936,7 +1936,7 @@ let menuOpen=false,dropOpen=false,menuGroup='',menuScrollKept=0; // Gate 8: draw
 // the two menus can never drift apart.
 const marketMenuGroups=t=>[
  [t.tabStocks,[['rwa',ICON.market,t.tabStocks],['stocks',ICON.bank,t.stocksTab],
-   ['etfs',ICON.basket,t.etfsTab],['heat',ICON.grid,t.heatTitle],['recent',ICON.history,t.recentTitle]]]];
+   ['etfs',ICON.basket,t.etfsTab],['recent',ICON.history,t.recentTitle]]]];
 const menuCurrent=()=>view==='list'?listKind:view==='fx'?'fx'
  :view==='market'?({stock:'stocks',etf:'etfs'}[filter]||'rwa')
  :view==='news'?'agenda':view; // rows are rwa/agenda; overview/news never matched
@@ -1967,7 +1967,6 @@ function menuGo(act){closeMenu();dropOpen=false;
  else if(act==='top')market('all');
  else if(act==='stocks')market('stock');
  else if(act==='etfs')market('etf');
- else if(act==='heat'){goView('today',false);menuScroll('highlights')}
  else if(LIST_KINDS.includes(act))goList(act);
  else if(act==='fx')market('all');
  else if(act==='ask')goView('ask',false);
@@ -2057,25 +2056,25 @@ document.addEventListener('pointerdown',e=>{
 // Learn page 2026-12-13: a short education path instead of a wall of text
 // cards — light scale, three starting steps, one REAL light from the reading
 // already loaded (never invented numbers), the seven checks as an accordion
-// wired to that example, a searchable glossary, sources/limits/privacy, and
+// wired to that example, a six-word glossary, sources/limits/privacy, and
 // next-step CTAs. Almost every string is an existing UI string; the few new
 // labels below exist in all 12 languages.
 const PASS_LEARN2={
- en:{learnLiveTitle:'A real light, right now',learnLiveNote:'From the reading already loaded in this tab · {time}. Nothing in this example is made up.',learnLiveOff:'No token is readable in the current reading, so no example is shown.',learnOpenAsset:'Open {token}',learnPass:'Passes',learnFail:'Does not pass',learnGlossSearch:'Search a word…',learnGlossNone:'No word matches that search.',learnNext:'Where to go next'},
- id:{learnLiveTitle:'Contoh lampu nyata, sekarang',learnLiveNote:'Dari bacaan yang sudah dimuat di tab ini · {time}. Tidak ada angka contoh yang dikarang.',learnLiveOff:'Tidak ada token yang terbaca pada bacaan sekarang, jadi tidak ada contoh yang ditampilkan.',learnOpenAsset:'Buka {token}',learnPass:'Lolos',learnFail:'Belum lolos',learnGlossSearch:'Cari istilah…',learnGlossNone:'Tidak ada istilah yang cocok.',learnNext:'Lanjut ke mana'},
- es:{learnLiveTitle:'Una luz real, ahora mismo',learnLiveNote:'De la lectura ya cargada en esta pestaña · {time}. Nada en este ejemplo es inventado.',learnLiveOff:'Ningún token es legible en la lectura actual, así que no se muestra ningún ejemplo.',learnOpenAsset:'Abrir {token}',learnPass:'Cumple',learnFail:'No cumple',learnGlossSearch:'Buscar una palabra…',learnGlossNone:'Ninguna palabra coincide.',learnNext:'A dónde ir ahora'},
- pt:{learnLiveTitle:'Uma luz real, agora',learnLiveNote:'Da leitura já carregada nesta aba · {time}. Nada neste exemplo é inventado.',learnLiveOff:'Nenhum token está legível na leitura atual, por isso nenhum exemplo é mostrado.',learnOpenAsset:'Abrir {token}',learnPass:'Passa',learnFail:'Não passa',learnGlossSearch:'Buscar uma palavra…',learnGlossNone:'Nenhuma palavra corresponde.',learnNext:'Para onde ir agora'},
- vi:{learnLiveTitle:'Một đèn thật, ngay lúc này',learnLiveNote:'Từ số đọc đã tải trong tab này · {time}. Không có gì trong ví dụ này là bịa ra.',learnLiveOff:'Không có token nào đọc được trong số đọc hiện tại, nên không hiện ví dụ nào.',learnOpenAsset:'Mở {token}',learnPass:'Đạt',learnFail:'Chưa đạt',learnGlossSearch:'Tìm một từ…',learnGlossNone:'Không có từ nào khớp.',learnNext:'Đi đâu tiếp theo'},
- zh:{learnLiveTitle:'一个真实的信号灯，就在现在',learnLiveNote:'来自此标签页已加载的读数 · {time}。这个例子里没有任何编造的数字。',learnLiveOff:'当前读数中没有可读的代币，因此不显示例子。',learnOpenAsset:'打开 {token}',learnPass:'通过',learnFail:'未通过',learnGlossSearch:'搜索词语…',learnGlossNone:'没有匹配的词语。',learnNext:'接下来去哪里'},
- ja:{learnLiveTitle:'今この瞬間の本物の信号',learnLiveNote:'このタブに読み込み済みのデータから · {time}。この例に作り話の数字はありません。',learnLiveOff:'現在のデータで読み取れるトークンがないため、例は表示されません。',learnOpenAsset:'{token} を開く',learnPass:'合格',learnFail:'不合格',learnGlossSearch:'言葉を検索…',learnGlossNone:'一致する言葉はありません。',learnNext:'次にどこへ行くか'},
- ko:{learnLiveTitle:'지금 이 순간의 실제 신호등',learnLiveNote:'이 탭에 이미 불러온 측정값에서 · {time}. 이 예시의 숫자는 지어낸 것이 없습니다.',learnLiveOff:'현재 측정값에서 읽을 수 있는 토큰이 없어 예시를 표시하지 않습니다.',learnOpenAsset:'{token} 열기',learnPass:'통과',learnFail:'통과하지 못함',learnGlossSearch:'단어 검색…',learnGlossNone:'일치하는 단어가 없습니다.',learnNext:'다음에 갈 곳'},
- hi:{learnLiveTitle:'अभी की एक असली लाइट',learnLiveNote:'इस टैब में पहले से लोड रीडिंग से · {time}। इस उदाहरण में कुछ भी बनाया हुआ नहीं है।',learnLiveOff:'वर्तमान रीडिंग में कोई टोकन पढ़ने योग्य नहीं है, इसलिए कोई उदाहरण नहीं दिखाया गया है।',learnOpenAsset:'{token} खोलें',learnPass:'पास',learnFail:'पास नहीं',learnGlossSearch:'शब्द खोजें…',learnGlossNone:'कोई शब्द मेल नहीं खाता।',learnNext:'आगे कहाँ जाएँ'},
- fr:{learnLiveTitle:'Un vrai feu, maintenant',learnLiveNote:'D’après la lecture déjà chargée dans cet onglet · {time}. Rien dans cet exemple n’est inventé.',learnLiveOff:'Aucun token n’est lisible dans la lecture actuelle, donc aucun exemple n’est affiché.',learnOpenAsset:'Ouvrir {token}',learnPass:'Réussi',learnFail:'Non réussi',learnGlossSearch:'Rechercher un mot…',learnGlossNone:'Aucun mot ne correspond.',learnNext:'Où aller ensuite'},
- tr:{learnLiveTitle:'Gerçek bir ışık, şu anda',learnLiveNote:'Bu sekmede zaten yüklenmiş okumadan · {time}. Bu örnekte hiçbir şey uydurulmadı.',learnLiveOff:'Güncel okumada okunabilen token yok, bu yüzden örnek gösterilmiyor.',learnOpenAsset:'{token} öğesini aç',learnPass:'Geçiyor',learnFail:'Geçemiyor',learnGlossSearch:'Kelime ara…',learnGlossNone:'Eşleşen kelime yok.',learnNext:'Sırada nereye gidilir'},
- th:{learnLiveTitle:'ไฟจริง ในตอนนี้',learnLiveNote:'จากค่าที่โหลดไว้แล้วในแท็บนี้ · {time} ตัวอย่างนี้ไม่มีตัวเลขที่แต่งขึ้น',learnLiveOff:'ไม่มีโทเคนที่อ่านได้ในค่าปัจจุบัน จึงไม่แสดงตัวอย่าง',learnOpenAsset:'เปิด {token}',learnPass:'ผ่าน',learnFail:'ไม่ผ่าน',learnGlossSearch:'ค้นหาคำ…',learnGlossNone:'ไม่มีคำที่ตรงกัน',learnNext:'ไปไหนต่อ'}};
+ en:{learnLiveTitle:'A real light, right now',learnLiveNote:'From the reading already loaded in this tab · {time}. Nothing in this example is made up.',learnLiveOff:'No token is readable in the current reading, so no example is shown.',learnOpenAsset:'Open {token}',learnPass:'Passes',learnFail:'Does not pass',learnNext:'Where to go next'},
+ id:{learnLiveTitle:'Contoh lampu nyata, sekarang',learnLiveNote:'Dari bacaan yang sudah dimuat di tab ini · {time}. Tidak ada angka contoh yang dikarang.',learnLiveOff:'Tidak ada token yang terbaca pada bacaan sekarang, jadi tidak ada contoh yang ditampilkan.',learnOpenAsset:'Buka {token}',learnPass:'Lolos',learnFail:'Belum lolos',learnNext:'Lanjut ke mana'},
+ es:{learnLiveTitle:'Una luz real, ahora mismo',learnLiveNote:'De la lectura ya cargada en esta pestaña · {time}. Nada en este ejemplo es inventado.',learnLiveOff:'Ningún token es legible en la lectura actual, así que no se muestra ningún ejemplo.',learnOpenAsset:'Abrir {token}',learnPass:'Cumple',learnFail:'No cumple',learnNext:'A dónde ir ahora'},
+ pt:{learnLiveTitle:'Uma luz real, agora',learnLiveNote:'Da leitura já carregada nesta aba · {time}. Nada neste exemplo é inventado.',learnLiveOff:'Nenhum token está legível na leitura atual, por isso nenhum exemplo é mostrado.',learnOpenAsset:'Abrir {token}',learnPass:'Passa',learnFail:'Não passa',learnNext:'Para onde ir agora'},
+ vi:{learnLiveTitle:'Một đèn thật, ngay lúc này',learnLiveNote:'Từ số đọc đã tải trong tab này · {time}. Không có gì trong ví dụ này là bịa ra.',learnLiveOff:'Không có token nào đọc được trong số đọc hiện tại, nên không hiện ví dụ nào.',learnOpenAsset:'Mở {token}',learnPass:'Đạt',learnFail:'Chưa đạt',learnNext:'Đi đâu tiếp theo'},
+ zh:{learnLiveTitle:'一个真实的信号灯，就在现在',learnLiveNote:'来自此标签页已加载的读数 · {time}。这个例子里没有任何编造的数字。',learnLiveOff:'当前读数中没有可读的代币，因此不显示例子。',learnOpenAsset:'打开 {token}',learnPass:'通过',learnFail:'未通过',learnNext:'接下来去哪里'},
+ ja:{learnLiveTitle:'今この瞬間の本物の信号',learnLiveNote:'このタブに読み込み済みのデータから · {time}。この例に作り話の数字はありません。',learnLiveOff:'現在のデータで読み取れるトークンがないため、例は表示されません。',learnOpenAsset:'{token} を開く',learnPass:'合格',learnFail:'不合格',learnNext:'次にどこへ行くか'},
+ ko:{learnLiveTitle:'지금 이 순간의 실제 신호등',learnLiveNote:'이 탭에 이미 불러온 측정값에서 · {time}. 이 예시의 숫자는 지어낸 것이 없습니다.',learnLiveOff:'현재 측정값에서 읽을 수 있는 토큰이 없어 예시를 표시하지 않습니다.',learnOpenAsset:'{token} 열기',learnPass:'통과',learnFail:'통과하지 못함',learnNext:'다음에 갈 곳'},
+ hi:{learnLiveTitle:'अभी की एक असली लाइट',learnLiveNote:'इस टैब में पहले से लोड रीडिंग से · {time}। इस उदाहरण में कुछ भी बनाया हुआ नहीं है।',learnLiveOff:'वर्तमान रीडिंग में कोई टोकन पढ़ने योग्य नहीं है, इसलिए कोई उदाहरण नहीं दिखाया गया है।',learnOpenAsset:'{token} खोलें',learnPass:'पास',learnFail:'पास नहीं',learnNext:'आगे कहाँ जाएँ'},
+ fr:{learnLiveTitle:'Un vrai feu, maintenant',learnLiveNote:'D’après la lecture déjà chargée dans cet onglet · {time}. Rien dans cet exemple n’est inventé.',learnLiveOff:'Aucun token n’est lisible dans la lecture actuelle, donc aucun exemple n’est affiché.',learnOpenAsset:'Ouvrir {token}',learnPass:'Réussi',learnFail:'Non réussi',learnNext:'Où aller ensuite'},
+ tr:{learnLiveTitle:'Gerçek bir ışık, şu anda',learnLiveNote:'Bu sekmede zaten yüklenmiş okumadan · {time}. Bu örnekte hiçbir şey uydurulmadı.',learnLiveOff:'Güncel okumada okunabilen token yok, bu yüzden örnek gösterilmiyor.',learnOpenAsset:'{token} öğesini aç',learnPass:'Geçiyor',learnFail:'Geçemiyor',learnNext:'Sırada nereye gidilir'},
+ th:{learnLiveTitle:'ไฟจริง ในตอนนี้',learnLiveNote:'จากค่าที่โหลดไว้แล้วในแท็บนี้ · {time} ตัวอย่างนี้ไม่มีตัวเลขที่แต่งขึ้น',learnLiveOff:'ไม่มีโทเคนที่อ่านได้ในค่าปัจจุบัน จึงไม่แสดงตัวอย่าง',learnOpenAsset:'เปิด {token}',learnPass:'ผ่าน',learnFail:'ไม่ผ่าน',learnNext:'ไปไหนต่อ'}};
 for(const k of Object.keys(PASS_LEARN2))Object.assign(T[k],PASS_LEARN2[k]);
 // Accordion/search state survives the 2-minute auto-refresh re-render.
-const learn2State={lang:'',check:'price_near',gloss:'',terms:new Set(['gScore']),inside:false};
+const learn2State={lang:'',check:'price_near',terms:new Set(['gScore']),inside:false};
 const LEARN_PRIVACY_AI={en:'If Owl Assistant uses the Cloudflare model, your question and a compact TickerOwl data snapshot are sent to Cloudflare to write that answer; TickerOwl does not store the question.',id:'Bila Owl Assistant memakai model Cloudflare, pertanyaanmu dan ringkasan data TickerOwl dikirim ke Cloudflare untuk menulis jawaban itu; TickerOwl tidak menyimpan pertanyaannya.',es:'Si Owl Assistant usa el modelo de Cloudflare, tu pregunta y un resumen de datos de TickerOwl se envían a Cloudflare para escribir esa respuesta; TickerOwl no guarda la pregunta.',pt:'Se o Owl Assistant usar o modelo da Cloudflare, sua pergunta e um resumo dos dados do TickerOwl são enviados à Cloudflare para escrever a resposta; o TickerOwl não guarda a pergunta.',vi:'Nếu Owl Assistant dùng mô hình Cloudflare, câu hỏi của bạn và bản tóm tắt dữ liệu TickerOwl được gửi tới Cloudflare để viết câu trả lời; TickerOwl không lưu câu hỏi.',zh:'如果 Owl Assistant 使用 Cloudflare 模型，你的问题和一份简要的 TickerOwl 数据快照会发送给 Cloudflare 来生成回答；TickerOwl 不保存该问题。',ja:'Owl Assistant が Cloudflare モデルを使う場合、質問と簡潔な TickerOwl データのスナップショットが回答作成のため Cloudflare に送られます。TickerOwl は質問を保存しません。',ko:'Owl Assistant가 Cloudflare 모델을 쓰면 질문과 간략한 TickerOwl 데이터 스냅샷이 답변을 쓰기 위해 Cloudflare로 전송됩니다. TickerOwl은 질문을 저장하지 않습니다.',hi:'अगर Owl Assistant Cloudflare मॉडल इस्तेमाल करे, तो आपका सवाल और TickerOwl डेटा का छोटा स्नैपशॉट जवाब लिखने के लिए Cloudflare को भेजा जाता है; TickerOwl सवाल नहीं रखता।',fr:'Si Owl Assistant utilise le modèle Cloudflare, votre question et un résumé des données TickerOwl sont envoyés à Cloudflare pour rédiger la réponse ; TickerOwl ne conserve pas la question.',tr:'Owl Assistant Cloudflare modelini kullanırsa sorunuz ve kısa bir TickerOwl veri özeti yanıtı yazmak için Cloudflare’e gönderilir; TickerOwl soruyu saklamaz.',th:'หาก Owl Assistant ใช้โมเดล Cloudflare คำถามของคุณและข้อมูลสรุปของ TickerOwl จะถูกส่งไป Cloudflare เพื่อเขียนคำตอบ TickerOwl ไม่เก็บคำถามไว้'};
 const LEARN_SOURCES_MORE={en:'CoinGecko also supplies the headlines. Jupiter supplies the read-only route quote when you check an amount, SEC EDGAR the company reports, and the Federal Reserve, BLS and NYSE the agenda dates. If Owl Assistant uses the Cloudflare model, Cloudflare writes that answer from the TickerOwl data it is given.',id:'CoinGecko juga menyediakan judul berita. Jupiter menyediakan quote rute read-only saat kamu mengecek nominal, SEC EDGAR laporan perusahaan, dan Federal Reserve, BLS, serta NYSE tanggal agenda. Bila Owl Assistant memakai model Cloudflare, Cloudflare menulis jawaban itu dari data TickerOwl yang diberikan.',es:'CoinGecko también aporta los titulares. Jupiter aporta la cotización de ruta de solo lectura cuando revisas un importe, SEC EDGAR los informes de las empresas, y la Reserva Federal, el BLS y la NYSE las fechas de la agenda. Si Owl Assistant usa el modelo de Cloudflare, Cloudflare escribe esa respuesta a partir de los datos de TickerOwl que recibe.',pt:'A CoinGecko também fornece as manchetes. A Jupiter fornece a cotação de rota só de leitura quando você verifica um valor, a SEC EDGAR os relatórios das empresas, e o Federal Reserve, o BLS e a NYSE as datas da agenda. Se o Owl Assistant usar o modelo da Cloudflare, a Cloudflare escreve essa resposta a partir dos dados do TickerOwl que recebe.',vi:'CoinGecko cũng cung cấp tiêu đề tin. Jupiter cung cấp báo giá tuyến chỉ đọc khi bạn kiểm tra số tiền, SEC EDGAR cung cấp báo cáo công ty, còn Federal Reserve, BLS và NYSE cung cấp ngày trong lịch. Nếu Owl Assistant dùng mô hình Cloudflare, Cloudflare viết câu trả lời đó từ dữ liệu TickerOwl được đưa cho nó.',zh:'CoinGecko 还提供新闻标题。检查金额时，Jupiter 提供只读路径报价，SEC EDGAR 提供公司报告，Federal Reserve、BLS 和 NYSE 提供日历日期。如果 Owl Assistant 使用 Cloudflare 模型，Cloudflare 会根据给它的 TickerOwl 数据写出该回答。',ja:'CoinGecko はニュースの見出しも提供します。金額を確認するときの読み取り専用ルート見積もりは Jupiter、会社の報告書は SEC EDGAR、カレンダーの日付は Federal Reserve・BLS・NYSE が提供します。Owl Assistant が Cloudflare モデルを使う場合、その回答は渡された TickerOwl データから Cloudflare が書きます。',ko:'CoinGecko는 뉴스 제목도 제공합니다. 금액을 확인할 때 읽기 전용 경로 견적은 Jupiter, 회사 보고서는 SEC EDGAR, 달력 날짜는 Federal Reserve, BLS, NYSE가 제공합니다. Owl Assistant가 Cloudflare 모델을 쓰면 그 답변은 전달받은 TickerOwl 데이터로 Cloudflare가 씁니다.',hi:'CoinGecko खबरों की सुर्खियाँ भी देता है। रकम जाँचने पर सिर्फ़-पढ़ने वाला रूट कोट Jupiter देता है, कंपनी रिपोर्ट SEC EDGAR, और एजेंडा की तारीखें Federal Reserve, BLS और NYSE देते हैं। अगर Owl Assistant Cloudflare मॉडल इस्तेमाल करे, तो वह जवाब दिए गए TickerOwl डेटा से Cloudflare लिखता है।',fr:'CoinGecko fournit aussi les titres d’actualité. Jupiter fournit le devis de route en lecture seule quand vous vérifiez un montant, SEC EDGAR les rapports des entreprises, et la Federal Reserve, le BLS et le NYSE les dates de l’agenda. Si Owl Assistant utilise le modèle Cloudflare, Cloudflare rédige cette réponse à partir des données TickerOwl qui lui sont données.',tr:'CoinGecko haber başlıklarını da sağlar. Tutar kontrol ederken salt okunur rota teklifini Jupiter, şirket raporlarını SEC EDGAR, ajanda tarihlerini Federal Reserve, BLS ve NYSE sağlar. Owl Assistant Cloudflare modelini kullanırsa o yanıtı, kendisine verilen TickerOwl verilerinden Cloudflare yazar.',th:'CoinGecko ให้หัวข้อข่าวด้วย Jupiter ให้ราคาประเมินเส้นทางแบบอ่านอย่างเดียวเมื่อคุณตรวจจำนวนเงิน SEC EDGAR ให้รายงานบริษัท และ Federal Reserve, BLS และ NYSE ให้วันที่ในปฏิทิน หาก Owl Assistant ใช้โมเดล Cloudflare คำตอบนั้น Cloudflare เขียนจากข้อมูล TickerOwl ที่ได้รับ'};
 // QA-H detail-spacing-hp: the Learn next-step card reused the full
@@ -2084,9 +2083,7 @@ const LEARN_SOURCES_MORE={en:'CoinGecko also supplies the headlines. Jupiter sup
 // only; the full sources/no-advice text still renders on Owl Assistant.
 const LEARN_ASK_CTA={en:'Pick a question or type an asset, ticker or topic.',id:'Pilih pertanyaan atau ketik aset, ticker, atau topik.',es:'Elige una pregunta o escribe un activo, ticker o tema.',pt:'Escolha uma pergunta ou digite um ativo, ticker ou tema.',vi:'Chọn một câu hỏi hoặc gõ tài sản, mã hoặc chủ đề.',zh:'选择一个问题，或输入资产、代码或主题。',ja:'質問を選ぶか、資産・ティッカー・テーマを入力してください。',ko:'질문을 고르거나 자산, 티커, 주제를 입력하세요.',hi:'कोई सवाल चुनें या एसेट, टिकर या विषय लिखें।',fr:'Choisissez une question ou tapez un actif, un ticker ou un sujet.',tr:'Bir soru seçin ya da varlık, ticker veya konu yazın.',th:'เลือกคำถามหรือพิมพ์สินทรัพย์ สัญลักษณ์ หรือหัวข้อ'};
 function renderMethod(){const t=T[lang],box=$('#method');if(!box)return;
- if(learn2State.lang!==lang){learn2State.lang=lang;learn2State.gloss=''}
- const prevFocus=document.activeElement;
- if(prevFocus?.id==='learnGlossSearch')renderMethod._glossFocus=[prevFocus.selectionStart,prevFocus.selectionEnd];
+ if(learn2State.lang!==lang)learn2State.lang=lang;
  const st=learn2State,checks=['price_near','price_tight','liquidity_present','liquidity_deep_check','pools_close','pools_tight','market_open_check'];
  const a=data?.assets?.find(x=>x.id==='tsla'&&x.summary)||data?.assets?.find(x=>x.summary),s=a?.summary,m=data?.market;
  const passOf=id=>s?.checks?.find(c=>c.id===id)?.pass;
@@ -2144,12 +2141,11 @@ function renderMethod(){const t=T[lang],box=$('#method');if(!box)return;
  </div>
  <div class="lr-lower">
   <section class="lr-card"><div class="lr-sec-head"><h2>${t.glossary}</h2><span class="lr-count">${terms.length}</span></div>
-   <label class="lr-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="learnGlossSearch" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t.learnGlossSearch)}" aria-label="${esc(t.learnGlossSearch)}" value="${esc(st.gloss)}"></label>
+   
    <div class="lr-terms">${terms.map(k=>{const [term,def]=splitTerm(k),open=st.terms.has(k);return `<div class="lr-term${open?' open':''}" data-lr-term="${k}" data-lr-text="${esc((term+' '+def).toLowerCase())}">
      <button type="button" class="lr-term-btn" aria-expanded="${open}" aria-controls="lr-term-${k}" id="lr-termbtn-${k}"><b>${term}</b>${chev}</button>
      <div class="lr-panel" id="lr-term-${k}" role="region" aria-labelledby="lr-termbtn-${k}"${open?'':' hidden'}><p>${cap(def)}</p></div></div>`}).join('')}
-    <p class="lr-none" id="learnGlossNone" hidden>${t.learnGlossNone}</p></div></section>
+    </div></section>
   <div class="lr-trust">
    <article class="lr-card"><h2>${t.sourcesTitle}</h2><p>${t.sourcesBody} ${esc(LEARN_SOURCES_MORE[lang]||LEARN_SOURCES_MORE.en)}</p><p class="lr-note">${t.autoNote}</p></article>
    <article class="lr-card lr-limits" id="limitsCard"><h2>${t.limitsTitle}</h2><p>${t.limitsBody}</p></article>
@@ -2175,27 +2171,13 @@ function renderMethod(){const t=T[lang],box=$('#method');if(!box)return;
  const gr=$('#guideReopen');if(gr)gr.onclick=()=>{store.set('tickerOwlGuideSeen','0');goView('today')};
  const ib=$('#learnInsideBtn');if(ib)ib.onclick=()=>{st.inside=!st.inside;ib.setAttribute('aria-expanded',String(st.inside));
   ib.closest('.lr-inside').classList.toggle('open',st.inside);$('#learnInside').hidden=!st.inside};
- // Glossary: typing filters in place (no re-render, focus is never lost) and
- // expands the matches; clearing the box restores the reader's own open terms.
- const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- const applyGloss=()=>{const q=norm(st.gloss);let shown=0;
-  box.querySelectorAll('[data-lr-term]').forEach(el=>{const hit=!q||norm(el.dataset.lrText).includes(q);
-   el.hidden=!hit;if(hit)shown++;
-   const open=hit&&(q?true:st.terms.has(el.dataset.lrTerm));
-   el.classList.toggle('open',!!open);el.querySelector('.lr-term-btn').setAttribute('aria-expanded',String(!!open));
-   el.querySelector('.lr-panel').hidden=!open});
-  const none=$('#learnGlossNone');if(none)none.hidden=shown>0};
- box.querySelectorAll('[data-lr-term] .lr-term-btn').forEach(b=>b.onclick=()=>{const k=b.closest('[data-lr-term]').dataset.lrTerm;
-  if(st.gloss){const el=b.closest('[data-lr-term]'),open=el.querySelector('.lr-panel').hidden;
-   el.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));el.querySelector('.lr-panel').hidden=!open;
-   open?st.terms.add(k):st.terms.delete(k);return}
-  st.terms.has(k)?st.terms.delete(k):st.terms.add(k);applyGloss()});
- const gs=$('#learnGlossSearch');
- if(gs){gs.oninput=()=>{st.gloss=gs.value;applyGloss()};applyGloss();
-  // Auto-refresh re-rendered the page under the reader's fingers: put the
-  // caret back where it was instead of dropping the keyboard.
-  if(renderMethod._glossFocus){const [a1,b1]=renderMethod._glossFocus;renderMethod._glossFocus=null;
-   gs.focus({preventScroll:true});try{gs.setSelectionRange(a1,b1)}catch{}}}
+ // Six plain words only (user 2026-12-15): no glossary search, just the
+ // accordion. Open terms survive re-renders in st.terms.
+ box.querySelectorAll('[data-lr-term] .lr-term-btn').forEach(b=>b.onclick=()=>{
+  const el=b.closest('[data-lr-term]'),k=el.dataset.lrTerm,open=!st.terms.has(k);
+  open?st.terms.add(k):st.terms.delete(k);
+  el.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));
+  el.querySelector('.lr-panel').hidden=!open});
 }
 function renderFooter(){const t=T[lang],box=$('#siteFooter');if(!box)return;
  const viewBtn=(v,label)=>`<button type="button" data-foot-view="${v}">${ICON[v]||''}<span>${label}</span></button>`;
@@ -4231,7 +4213,14 @@ function render(){renderInstant=new Date();text();renderNav();renderGuide();rend
  <div class="tool" id="d-pools"><h3>${t.pools}</h3><div class="best ${hasOutsideRef(s)&&gapTone(bestDev)==='gap-far'?'best-far':''}"><span>${t.bestPool}</span><div class="big">${money(s.bestPool.price)}</div><p><b>${esc(s.bestPool.name)}</b> · ${esc(plainDexName(s.bestPool.dex))} · ${compact(s.bestPool.reserve)}<br>${s.bestVsMainUsd>0.004?fill(t.cheaper,{x:money(s.bestVsMainUsd)}):t.samePool}.<br>${fill(t.poolGap,{x:money(s.poolRangeUsd)})}.<br>${fill(t.poolGap1000,{x:money(poolGapPer1000(s)),y:money(1000,0)})}<br>${t.referenceGap}: <b class="${hasOutsideRef(s)?gapTone(bestDev):''}">${hasOutsideRef(s)?pct(bestDev,[.35,1]):'—'}</b></p></div><p><small>${fill(t.poolsShown,{n:poolsExpanded?s.pools.length:Math.min(5,s.pools.length),k:s.pools.length,e:s.poolsEligible,i:s.poolsIndexed,x:compact(1000)})}</small></p>${s.pools.length===1?`<p class="pool-note">${t.onePool}</p>`:''}<div class="pool-list"><div class="pool-head" aria-hidden="true"><span>${t.poolCol}</span><span>${t.priceCol}</span><span>${t.liquidityCol}</span><span>${t.volumeCol}</span><span class="pool-ext-head" title="${esc(t.viewPool)}">${ICON.ext}</span></div>${poolRows.map((p,i)=>{const url=geckoTerminalPoolUrl(p.address),inner=`<span class="pool-main"><span class="pool-title"><span class="pool-name">${esc(p.name)}</span>${p.address===s.main.address?`<span class="badge">${t.mainBadge}</span>`:''}${p.address===s.bestPool.address&&p.address!==s.main.address?`<span class="badge low">${t.lowestBadge}</span>`:''}</span><small>${esc(plainDexName(p.dex))}</small><span class="bar" aria-hidden="true"><i style="width:${p.reserve/max*100}%"></i></span></span><span class="pool-stat"><small>${t.priceCol}</small><b>${money(p.price)}</b><small>${p.address===s.main.address?'':pct2((p.price-s.main.price)/s.main.price*100)+' '+t.vsMain}</small></span><span class="pool-stat"><small>${t.liquidityCol}</small><b>${compact(p.reserve)}</b></span><span class="pool-stat"><small>${t.volumeCol}</small><b>${compact(p.volume24h)}</b></span>${url?`<span class="pool-go" aria-hidden="true">${ICON.ext}</span>`:'<span></span>'}`;return url?`<a class="pool-row ${i>=5&&!poolsExpanded?'pool-extra':''}" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t.viewPool)}: ${esc(p.name)}">${inner}</a>`:`<div class="pool-row ${i>=5&&!poolsExpanded?'pool-extra':''}">${inner}</div>`}).join('')}</div>${s.pools.length>5?`<button type="button" class="watch pools-toggle" id="poolsToggle" aria-expanded="${poolsExpanded}">${poolsExpanded?t.showFewerPools:fill(t.showAllPools,{n:s.pools.length})}</button>`:''}</div></div>`;
  $('#detail').insertAdjacentHTML('beforeend',detailExtraHTML(a,s)+'<section id="activity"></section><section id="extras"></section>'+historyHTML(a)+assetFaqHTML(a,s,m,logo));
  document.querySelector('[data-crumb]')?.addEventListener('click',()=>goView('market'));
- document.querySelectorAll('[data-anchor]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-anchor]').forEach(x=>{x.classList.toggle('on',x===b);x.removeAttribute('aria-current')});b.setAttribute('aria-current','true');revealTab(b.parentElement,b,true);window._tabLock=Date.now()+900;const el=document.getElementById(b.dataset.anchor);if(el?.tagName==='DETAILS')el.open=true;const go=()=>document.getElementById(b.dataset.anchor)?.scrollIntoView({behavior:'instant',block:'start'});requestAnimationFrame(go);setTimeout(go,90)});
+ document.querySelectorAll('[data-anchor]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-anchor]').forEach(x=>{x.classList.toggle('on',x===b);x.removeAttribute('aria-current')});b.setAttribute('aria-current','true');revealTab(b.parentElement,b,true);window._tabLock=Date.now()+900;window._tabClicked=b.dataset.anchor;const el=document.getElementById(b.dataset.anchor);if(el?.tagName==='DETAILS')el.open=true;
+  // Land the section title just under the real sticky stack (header +
+  // mini-head + tabs, measured now), never a fixed scroll-margin guess
+  // that a taller phone header or font scale can outgrow (user 2026-12-15).
+  const go=()=>{const e=document.getElementById(b.dataset.anchor);if(!e)return;
+   const sb=Math.max(0,...[document.querySelector('header'),document.querySelector('.mini-head.show'),document.querySelector('.detail-tabs')].filter(Boolean).filter(x=>['sticky','fixed'].includes(getComputedStyle(x).position)).map(x=>x.getBoundingClientRect()).filter(x=>x.top<220&&x.bottom>0).map(x=>x.bottom));
+   scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-sb-12),left:0,behavior:'instant'})};
+  requestAnimationFrame(go);setTimeout(go,90);setTimeout(go,320)});
  {const tabs=[...document.querySelectorAll('[data-anchor]')];
   const setOn=id=>{const was=tabs.find(x=>x.classList.contains('on'))?.dataset.anchor;
    tabs.forEach(x=>{const on=x.dataset.anchor===id;x.classList.toggle('on',on);
@@ -4253,6 +4242,10 @@ function render(){renderInstant=new Date();text();renderNav();renderGuide();rend
     let on=null,top=-1e9;
     for(const el of els){const y=el.getBoundingClientRect().top;
      if(y<=170&&y>top+4){on=el;top=y}}
+    // Side-by-side sections (Simulator/Pools) share a top: keep the tab
+    // the reader actually clicked instead of flipping to the first one.
+    const clicked=window._tabClicked&&document.getElementById(window._tabClicked);
+    if(on&&clicked&&Math.abs(clicked.getBoundingClientRect().top-on.getBoundingClientRect().top)<=4&&clicked.getBoundingClientRect().top<=170)on=clicked;
     if(scrollY+innerHeight>=document.documentElement.scrollHeight-4&&els.length)on=els.at(-1);
     // Above the first anchor nothing has been passed yet: the first tab
     // is the honest one (QA-I B071: clicking Pool then scrolling to the
