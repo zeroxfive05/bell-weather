@@ -23,7 +23,7 @@ test('batch akhir: honest final text in 12 languages',()=>{
   const v=F[l],t=v.t;
   for(const k of ['chartError','venuesNote','faqDataA','noMatchingNews','volume','mainShare',
     'faqLiqA','onePool','askDataLabel','ladderMiddle','pinnedEmpty','insideTitle',
-    'previewNote','fxFooter','activityStale','secLoading','sourcesBody'])
+    'previewNote','fxFooter','pinnedTitle','pinCalm','activityStale','secLoading','sourcesBody'])
    assert.ok(typeof t[k]==='string'&&t[k].length>3,`${l}.${k}`);
   assert.ok(!/30/.test(t.chartError),l+' chartError names no range');
   assert.ok(t.venuesNote.includes('24')&&t.faqDataA.includes('24'),l+' saved copy bound');
@@ -40,6 +40,7 @@ test('batch akhir: honest final text in 12 languages',()=>{
  assert.match(F.en.t.insideTitle,/What TickerOwl checks/);
  assert.match(F.en.help.closed,/session card/);
  assert.match(F.en.help.missing,/retry button/);
+ assert.ok(!/until Calm/.test(F.en.t.pinnedTitle+F.en.t.pinCalm));
  assert.ok(!/just happened/.test(F.en.k8)&&!/advanced/i.test(F.en.detail));
  // Renderer wiring: stale activity, dynamic preview count, SEC loading, venue time.
  assert.ok(app.includes('d.stale?`<p><small>${esc(t.activityStale'));
