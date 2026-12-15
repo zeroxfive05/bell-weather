@@ -32,3 +32,10 @@ test('patch z: Market menu has no duplicate distance-map row, Today map stays',(
   assert.ok(!/act==='heat'/.test(app));
   assert.match(app,/class="hl-card heat-card"/);
 });
+
+test('patch z: clear System/Light/Dark theme picker, no forced recolour',()=>{
+  assert.match(app,/data-theme-pick/);
+  assert.match(app,/\['system',THEME_ICON\.system,t\.themeSystem\],\['light',THEME_ICON\.sun,t\.themeLight\],\['dark',THEME_ICON\.moon,t\.themeDark\]/);
+  assert.match(css,/html\[data-theme=light\]\{color-scheme:only light\}/);
+  assert.match(css,/html\[data-theme=dark\]\{color-scheme:only dark\}/);
+});

@@ -29,8 +29,8 @@ test('patch y: snapshot saving and comparison logic untouched',()=>{
 });
 
 test('patch y: build version z, README names the Watch location',()=>{
-  assert.equal([...html.matchAll(/20261215z/g)].length,2);
-  assert.ok(!/20261215[wxy]/.test(html));
+  assert.equal([...html.matchAll(/20261215aa/g)].length,2);
+  assert.ok(!/20261215[wxyz](?![a-z])/.test(html));
   assert.match(read('README.md'),/\*\*Since your last check\*\* \(on the Watch page, not Today\)/);
 });
 

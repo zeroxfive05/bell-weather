@@ -4707,10 +4707,11 @@ const THEME_ICON={
  moon:svgIcon('<path d="M20 15.2A8.4 8.4 0 0 1 8.8 4a8.6 8.6 0 1 0 11.2 11.2Z"/>'),
  system:svgIcon('<rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M9 20.5h6M12 16.5v4"/>')};
 function syncThemeBtn(){const b=$('#themeBtn');if(!b)return;
- const dark=document.documentElement.dataset.theme==='dark',t=T[lang];
- b.innerHTML=dark?THEME_ICON.sun:THEME_ICON.moon;
- const label=t.theme+': '+(dark?t.themeLight:t.themeDark);
+ const pref=document.documentElement.dataset.themePref||'system',t=T[lang];
+ b.innerHTML=pref==='system'?THEME_ICON.system:pref==='dark'?THEME_ICON.moon:THEME_ICON.sun;
+ const label=t.theme+': '+(pref==='system'?t.themeSystem:pref==='dark'?t.themeDark:t.themeLight);
  b.setAttribute('aria-label',label);b.title=label;
+ b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded',String(!!document.querySelector('#themeMenu')));
  const s=$('#themeSystem');if(s){const on=document.documentElement.dataset.themePref==='system';
   s.setAttribute('aria-pressed',String(on));s.classList.toggle('on',on)}}
 function applyTheme(){const valid=v=>['light','dark','system'].includes(v)?v:null;
@@ -4719,7 +4720,29 @@ function applyTheme(){const valid=v=>['light','dark','system'].includes(v)?v:nul
  document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.dataset.themePref=pref;
  document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#101114':'#ffffff');
  syncThemeBtn();}
-$('#themeBtn').onclick=()=>{store.set('tickerOwlTheme',document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
+// Clear theme picker (user 2026-12-15): the header icon alone never said
+// what it would do. One tap opens System / Light / Dark in the reader's
+// language, System is the default, the choice is saved, and the icon
+// shows the active preference (monitor / sun / moon).
+function closeThemeMenu(focus=false){document.querySelector('#themeMenu')?.remove();
+ $('#themeBtn')?.setAttribute('aria-expanded','false');if(focus)$('#themeBtn')?.focus()}
+$('#themeBtn').onclick=e=>{e.stopPropagation();
+ if(document.querySelector('#themeMenu')){closeThemeMenu();return}
+ const t=T[lang],pref=document.documentElement.dataset.themePref||'system',b=$('#themeBtn');
+ const menu=document.createElement('div');menu.id='themeMenu';menu.className='theme-menu';
+ menu.setAttribute('role','menu');menu.setAttribute('aria-label',t.theme);
+ menu.innerHTML=[['system',THEME_ICON.system,t.themeSystem],['light',THEME_ICON.sun,t.themeLight],['dark',THEME_ICON.moon,t.themeDark]]
+  .map(([v,icon,label])=>`<button type="button" role="menuitemradio" aria-checked="${pref===v}" class="${pref===v?'on':''}" data-theme-pick="${v}">${icon}<span>${esc(label)}</span>${pref===v?ICON.check:''}</button>`).join('');
+ document.body.append(menu);
+ const r=b.getBoundingClientRect();
+ menu.style.top=(r.bottom+8)+'px';
+ menu.style.left=Math.max(8,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';
+ b.setAttribute('aria-expanded','true');
+ menu.querySelectorAll('[data-theme-pick]').forEach(x=>x.onclick=()=>{
+  store.set('tickerOwlTheme',x.dataset.themePick);applyTheme();closeThemeMenu(true)});
+ menu.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();closeThemeMenu(true)}};
+ menu.querySelector('.on')?.focus()};
+document.addEventListener('click',e=>{if(!e.target.closest?.('#themeMenu,#themeBtn'))closeThemeMenu()});
 document.addEventListener('click',e=>{if(e.target.closest?.('#themeSystem')){store.set('tickerOwlTheme','system');applyTheme()}});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
 // White-on-transparent coin logos (LIT, ALGO, KCS in the 91s video) vanish
