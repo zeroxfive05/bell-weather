@@ -9,5 +9,5 @@ test('starter steps: one marker, clicks kept, compact layout',()=>{
   for(const go of ['market','live','checks'])assert.ok(sec.includes(`'${go}'`));
   assert.match(app,/data-lr-step[\s\S]*?goView\('market'\)[\s\S]*?'learnLive':'methodCard'/);
   assert.match(css,/\.lr-steps li\+li\{border-top/);
-  assert.equal([...html.matchAll(/20261215al/g)].length,2);
+  assert.equal([...html.matchAll(/20261215am/g)].length,2);
 });

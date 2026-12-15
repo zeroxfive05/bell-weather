@@ -6,5 +6,5 @@ test('Owl settings answer matches theme menu in 12 languages',()=>{
  assert.equal(rows.length,12);
  for(const r of rows){assert.ok(!/footer|rodapé|页脚|フッター|푸터|फ़ुटर|pied de page|alt bilgide|ท้ายหน้า|cuối trang|en el pie/i.test(r),r); assert.ok(r.includes('USD'))}
  assert.match(rows[0],/System, Light and Dark/); assert.match(rows[0],/menu on phones/);
- assert.equal([...html.matchAll(/20261215al/g)].length,2);
+ assert.equal([...html.matchAll(/20261215am/g)].length,2);
 });

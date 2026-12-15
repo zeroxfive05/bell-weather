@@ -18,7 +18,7 @@ test('desktop shows every pool used, phone keeps five plus toggle',()=>{
   assert.ok(app.includes('class="pools-shown-wide">${fill(t.poolsShown,{n:s.pools.length,'));
   assert.ok(app.includes('class="pools-shown-narrow">${fill(t.poolsShown,{n:poolsExpanded?s.pools.length:Math.min(5,s.pools.length),'));
   assert.ok(app.includes('id="poolsToggle"'));
-  assert.equal([...html.matchAll(/20261215al/g)].length,2);
+  assert.equal([...html.matchAll(/20261215am/g)].length,2);
 });
 
 test('simulator title is Try an amount in all 12, no buy promise',()=>{

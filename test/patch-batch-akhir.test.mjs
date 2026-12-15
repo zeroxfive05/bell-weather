@@ -13,7 +13,7 @@ test('batch akhir: footer theme button gone, header and phone menu kept',()=>{
  assert.ok(!app.includes('id="themeSystem"')&&!app.includes("$('#themeSystem')")&&!app.includes("'#themeSystem'"));
  assert.match(app,/\['system',THEME_ICON\.system,t\.themeSystem\]/);
  assert.match(app,/\[\['system',t\.themeSystem\],\['light',t\.themeLight\],\['dark',t\.themeDark\]\]/);
- assert.equal([...html.matchAll(/20261215al/g)].length,2);
+ assert.equal([...html.matchAll(/20261215am/g)].length,2);
  assert.ok(!html.includes('Nothing is shown without it')&&html.includes('No prices are shown without it'));
 });
 

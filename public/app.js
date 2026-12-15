@@ -510,6 +510,7 @@ function renderActivity(a){
   ${d.security&&(d.security.mintAuthority||d.security.freezeAuthority)?`<span><small>${sx.auth}</small><b>${[d.security.mintAuthority,d.security.freezeAuthority].map((x,i)=>{const w=x==='yes'?sx.yes:x==='no'?sx.no:'—';return i?w:cap1(w)}).join(' / ')}</b></span>`:''}
   ${d.sample?`<span><small>${fill(sx.sample,{n:d.sample.trades})}</small><b>${cap1(t.buyWord)} ${money(d.sample.buyUsd,0)} · ${t.sellWord} ${money(d.sample.sellUsd,0)}</b></span>`:''}
  </div>${d.security?.gtScore!=null?`<small>${sx.ctx}</small>`:''}${d.holdersHistory?.length>2?(()=>{const hv=d.holdersHistory.map(x=>x[1]),nf=v=>Number(v).toLocaleString(LOCALES[lang]);return `<div class="holders-spark"><small>${t.holdersTrend} · ${t.range30d}</small>${sparkHTML(hv)}<small class="holders-nums">${nf(hv[0])} → <b>${nf(hv.at(-1))}</b> · ${t.rangeLow} ${nf(Math.min(...hv))} · ${t.rangeHigh} ${nf(Math.max(...hv))}</small></div>`})():''}<small>${t.activityNote}</small></div>`;
+ attributeData();
 }
 
 // Gate 6: a bare "8-K 2026-12-07" means nothing to a beginner (user video).
@@ -1456,6 +1457,22 @@ function syncAmountInputs(source){
 // "39,204 USDC" and long IDR labels on phones (user screenshot).
 const chartLeft=(labels,w)=>Math.min(Math.round(w*.36),Math.max(48,Math.max(...labels.map(x=>x.length))*7+16));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// CoinGecko Terms attribution next to the data itself, not only in the
+// footer (hackathon rule: attributed wherever it is shown). Exact Terms
+// phrase, linked to the root, in every interface language; one small
+// line per data panel, never per row. Panels whose numbers are not
+// CoinGecko (Fed/BLS/NYSE agenda, SEC filings, Jupiter quote) get none.
+const cgAttr=()=>`<p class="cg-attr" lang="en"><a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">Powered by Coingecko</a></p>`;
+function attributeData(root=document){
+ const panels=['.checker-card','.checker-rail','.heat-card','.since-card','.pin-card','#assets','.catalog-card','.preview-card','.glance','#detail .vcard','#detail .chart-tool','#detail .depth .tool','#d-simulator','#d-pools','#d-news','#d-info','.history-card','#activity .activity','.asset-faq','.wallet-grid','#method .lr-card'];
+ for(const el of root.querySelectorAll(panels.join(','))){
+  if(el.querySelector(':scope > .cg-attr')||!el.textContent.trim())continue;
+  if(el.id==='assets'&&!el.querySelector('table,.asset'))continue;
+  if(el.classList.contains('lr-card')&&!/CoinGecko/.test(el.textContent))continue;
+  el.insertAdjacentHTML('beforeend',cgAttr())}
+ for(const el of root.querySelectorAll('.ask-a')){
+  if(!el.querySelector(':scope > .cg-attr')&&el.querySelector('a[href*="coingecko.com"]'))el.insertAdjacentHTML('beforeend',cgAttr())}}
 const safeHref=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'?u.href:'#'}catch{return '#'}};
 const cap1=v=>{const x=String(v??'');return x?x[0].toLocaleUpperCase(LOCALES[lang])+x.slice(1):x};
 // Two decimals for every descriptive percent (24h/7d/chart/dominance:
@@ -3744,6 +3761,7 @@ function renderCatalog(){
  });
  wireWatchStars(box);
  if(catState.state==='idle')loadCatalog();
+ attributeData();
 }
 
 
@@ -4322,6 +4340,7 @@ function render(){renderInstant=new Date();text();renderNav();renderGuide();rend
  $('#shareResult').onclick=shareResultNow;{const ms=$('#mintShare');if(ms)ms.onclick=shareResultNow}
  $('#watch').onclick=()=>{let w=watchIds();w=isW?w.filter(x=>x!==a.id):[...new Set([...w,a.id])];store.set('tickerOwlWatch',JSON.stringify(w));const y=scrollY;render();scrollTo({top:y,left:0,behavior:'instant'});$('#watch')?.focus()};
  {const pc=$('#pinCalm');if(pc)pc.onclick=()=>{let w=pinIds();w=w.includes(a.id)?w.filter(x=>x!==a.id):[...w,a.id];store.set('tickerOwlCalmPins',JSON.stringify(w));const y=scrollY;render();scrollTo({top:y,left:0,behavior:'instant'});$('#pinCalm')?.focus()}}
+ attributeData();
 }
 function captureFocus(){const e=document.activeElement;
  if(!e||e===document.body||e.id==='refresh')return null;
@@ -4643,7 +4662,7 @@ function hsShow(){
   ? groups.map(([label,rows])=>`<p class="hs-group">${esc(label)}</p>`+rows.map(r=>
      `<div class="hs-row" role="option" id="hs-opt-${hsRows.indexOf(r)}" aria-selected="false" data-hs="${hsRows.indexOf(r)}">${r.html}</div>`).join('')).join('')
   : `<p class="hs-note" role="status"><b>${esc(t.noResults)}</b><br>${esc(t.searchHint)}</p>`)
-  +`<p class="hs-src">${esc(t.attribution)}</p>`;
+  +(hsRows.length?cgAttr().replace('cg-attr','cg-attr hs-src'):'');
  hsBox.hidden=false;fitMenu(hsBox);hsInput.setAttribute('aria-expanded','true');
  hsBox.querySelectorAll('[data-hs]').forEach(el=>{
   el.onpointerdown=e=>e.preventDefault(); // keep focus so the tap is one tap

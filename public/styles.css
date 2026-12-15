@@ -7200,3 +7200,8 @@ html[data-theme=dark]{color-scheme:only dark}
  table.market-table th:nth-child(9) .sort-head{white-space:nowrap;
   font-size:10.5px;letter-spacing:0}
 }
+
+/* CoinGecko Terms attribution next to each data panel */
+.cg-attr{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--muted)}
+.cg-attr a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#assets>.cg-attr,.wallet-grid>.cg-attr{grid-column:1/-1}

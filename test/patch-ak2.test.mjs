@@ -7,7 +7,7 @@ const F=Function('return '+app.match(/const AK2_TXT=(\{[\s\S]*?\});\nfor\(/)[1])
 test('ak2 flags exact ratio eager own colours',()=>{
  assert.ok(app.includes('width="21" height="14" loading="eager"'));
  assert.ok(css.includes('.flag{width:21px;height:14px;object-fit:contain;color-scheme:only light'));
- assert.equal([...html.matchAll(/20261215al/g)].length,2);
+ assert.equal([...html.matchAll(/20261215am/g)].length,2);
  assert.ok(app.includes('/flags/${f}.svg?v=20261215al'));
  assert.equal([...app.matchAll(/\/flags\/[^"'\s]*/g)].filter(m=>!m[0].includes('?v=20261215al')).length,0);
  const flags=readdirSync(new URL('../public/flags',import.meta.url));
