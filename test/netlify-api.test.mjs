@@ -161,30 +161,6 @@ test('30m/1h/6h are timestamp slices of the 5-minutely day, with real volume',as
   assert.equal((await sparse.handle('/api/chart',new URLSearchParams({asset:'tsla',range:'24h'}))).statusCode,200);
 });
 
-test('candles map to official OHLCV intervals, sort, cache, refuse sparse',async()=>{
-  const calls=[], t0=1800000000;
-  const rows=Array.from({length:40},(_,i)=>[t0-i*900,100+i,102+i,99+i,101+i,5000+i]);
-  const mk=list=>async url=>{const u=new URL(url);calls.push(u);
-    return jsonResponse({data:{attributes:{ohlcv_list:list}},meta:{base:{symbol:'TSLAx'},quote:{symbol:'USDC'}}});};
-  const api=createApi({key:'dummy',fetchImpl:mk(rows)});
-  for(const [i,tf,agg] of [['1m','minute','1'],['5m','minute','5'],['15m','minute','15'],['1h','hour','1'],['4h','hour','4'],['12h','hour','12'],['1d','day','1']]){
-    const res=await api.handle('/api/candles',new URLSearchParams({asset:'tsla',interval:i}));
-    assert.equal(res.statusCode,200,i);
-    const d=JSON.parse(res.body),u=calls.at(-1);
-    assert.ok(u.pathname.endsWith('/ohlcv/'+tf),i);assert.equal(u.searchParams.get('aggregate'),agg);
-    assert.ok(+u.searchParams.get('limit')<=1000);assert.equal(u.searchParams.get('currency'),'usd');
-    assert.equal(d.chart.pointCount,40);assert.ok(d.chart.candles[0][0]<d.chart.candles.at(-1)[0],'ascending');
-    assert.equal(d.base,'TSLAx');assert.equal(d.quote,'USDC');
-    assert.match(d.source,/most_liquid_pool/);
-  }
-  const n=calls.length;
-  await api.handle('/api/candles',new URLSearchParams({asset:'tsla',interval:'15m'}));
-  assert.equal(calls.length,n,'cached');
-  assert.equal((await api.handle('/api/candles',new URLSearchParams({asset:'tsla',interval:'2h'}))).statusCode,400);
-  const sparse=createApi({key:'dummy',fetchImpl:mk(rows.slice(0,4))});
-  assert.equal((await sparse.handle('/api/candles',new URLSearchParams({asset:'tsla',interval:'1m'}))).statusCode,404);
-  assert.equal((await createApi({fetchImpl:mk(rows)}).handle('/api/candles',new URLSearchParams({asset:'tsla',interval:'1m'}))).statusCode,503);
-});
 
 test('fx keeps every exchange_rates row with metadata, one call',async()=>{
   let xrCalls=0;
@@ -367,22 +343,7 @@ test('coin detail is internal, cached, validated, and has no verdict',async()=>{
   assert.equal(d.markets.rows[0].depthUp,undefined); // depth is null upstream, never offered
   assert.equal(d.similar.category,'Layer 1 (L1)');
   assert.deepEqual(d.similar.rows.map(x=>x.id),['ethereum']);
-  assert.equal(d.candles,null); // OHLC is lazy
-  const withCandles=JSON.parse((await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d',candles:'1'}))).body);
-  assert.equal(withCandles.candles.candles.length,40);
-  assert.equal(withCandles.candles.candles[0][5],null); // OHLC has no volume, none invented
-  const before=calls;
-  await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d'}));
-  assert.equal(calls,before); // detail + chart both cached
-  assert.equal((await api.handle('/api/coin',new URLSearchParams({id:'../etc',range:'30d'}))).statusCode,400);
-  // Official coin OHLC timeframes only: auto 30m/4h/4d, paid hourly/daily,
-  // 12h aggregated from hourly. No 1m/5m/15m coin candles exist upstream.
-  for(const tf of ['30m','1h','12h','1d','4d'])
-    await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d',candles:'1',tf}));
-  assert.deepEqual(ohlcUrls.map(u=>[u.searchParams.get('days'),u.searchParams.get('interval')]),
-    [['30',null],['1',null],['7','hourly'],['90','hourly'],['180','daily'],['365',null]]);
-  assert.equal(withCandles.candles.tf,'4h');
-  assert.equal((await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d',candles:'1',tf:'15m'}))).statusCode,400);
+  assert.ok(!('candles' in d),'area chart only, no OHLC payload');
   assert.equal((await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'5y'}))).statusCode,400);
 });
 

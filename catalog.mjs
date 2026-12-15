@@ -5,7 +5,9 @@
 // screened (xStocks 1,543, Ondo 487, Backpack 96, PreStocks 15, Shift 8,
 // Tessera 3, other 1). 83 tokens passed, 44 were thin-labelled, 2,026 were
 // excluded. This file keeps only one token per underlying that is not already
-// in the 20-asset core: 51 audit-passed + 32 thin-labelled (the two thin
+// in the 20-asset core, minus the three audit rows CoinGecko has no
+// artwork for (removed 2026-12-15: a token with no logo source is not
+// listed): 50 audit-passed + 30 thin-labelled = 80 kept (the two thin
 // preferred/variable-rate units STRC/CHAD are deliberately left out, as are
 // private/pre-IPO, leveraged/inverse/VIX, non-US, empty and unchecked rows).
 // ANT is not an exception: Anthropic, PBC, Nasdaq ANT, SEC CIK 2130357,
@@ -22,9 +24,11 @@
 // page actually requested, and suppresses the verdict when no eligible pool
 // exists or the pool price is incoherent with the reference. auditReserveUsd
 // is the dated snapshot above, never shown as live liquidity. No logo URL is
-// carried: artwork comes from the live CoinGecko RWA response or not at all.
+// carried here: artwork comes from the server's CoinGecko RWA logo cache
+// (api-core catalogLogos) or not at all -- never a downloaded file.
 export const CATALOG_AUDIT={at:'2026-12-12T17:47:27.277481+00:00',screened:2153,
- passedTokens:83,thinTokens:44,excludedTokens:2026,coreAssets:20};
+ passedTokens:83,thinTokens:44,excludedTokens:2026,coreAssets:20,
+ keptTokens:80,removedNoLogo:3};
 export const CATALOG=[
  {"id":"ant","symbol":"ANT","token":"ANT","name":"Anthropic","type":"stock","mint":"ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe","issuer":"Backpack","cik":2130357,"auditTier":"passed","auditReserveUsd":2700636,"auditDeviationPct":0.319,"coingeckoCoinId":null},
  {"id":"mu","symbol":"MU","token":"MU","name":"Micron Technology","type":"stock","mint":"MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1","issuer":"Backpack","cik":723125,"auditTier":"passed","auditReserveUsd":1432971,"auditDeviationPct":-0.067,"coingeckoCoinId":"micron-technology-backpack-securities"},
@@ -66,7 +70,6 @@ export const CATALOG=[
  {"id":"pfe","symbol":"PFE","token":"PFE","name":"Pfizer","type":"stock","mint":"PFER6ENqP8r8NF3CqVt4mFowxsin3V5MLidBNQFCC3x","issuer":"Backpack","cik":78003,"auditTier":"passed","auditReserveUsd":77147,"auditDeviationPct":1.096,"coingeckoCoinId":"pfizer-backpack-securities"},
  {"id":"wen","symbol":"WEN","token":"WEN","name":"The Wendy's Company","type":"stock","mint":"WENAZ2WyPbmgvUcKfQ8hyMDfBQP9bZ65hsZ5KTFrRGZ","issuer":"Backpack","cik":30697,"auditTier":"passed","auditReserveUsd":69688,"auditDeviationPct":0.369,"coingeckoCoinId":"the-wendy-s-company-backpack-securities"},
  {"id":"net","symbol":"NET","token":"NET","name":"Cloudflare","type":"stock","mint":"NETqruv6aqCknkyHpuMCBiBM3kxkhTEMPqhqNNUWFUe","issuer":"Backpack","cik":1477333,"auditTier":"passed","auditReserveUsd":63659,"auditDeviationPct":0.062,"coingeckoCoinId":null},
- {"id":"bros","symbol":"BROS","token":"BROS","name":"Dutch Bros","type":"stock","mint":"BRVaZKg6J9iF2BEsdpsxJ9NyvN9PPxPZuoQUX2v8qqkk","issuer":"Backpack","cik":1866581,"auditTier":"passed","auditReserveUsd":63593,"auditDeviationPct":0.067,"coingeckoCoinId":null},
  {"id":"iren","symbol":"IREN","token":"IREN","name":"IREN","type":"stock","mint":"RENzhrJQgmAnfcLhU1U5XwAMc6TC15UA6jCbPBaasnj","issuer":"Backpack","cik":1878848,"auditTier":"passed","auditReserveUsd":62849,"auditDeviationPct":-0.032,"coingeckoCoinId":null},
  {"id":"nok","symbol":"NOK","token":"NOK","name":"Nokia Oyj","type":"stock","mint":"N7Q5fYX7YRnDQksfdBKnoUb3awm92n7QNAD35X3Rq1X","issuer":"Backpack","cik":924613,"auditTier":"passed","auditReserveUsd":59585,"auditDeviationPct":-1.85,"coingeckoCoinId":null},
  {"id":"lulu","symbol":"LULU","token":"LULU","name":"lululemon athletica inc.","type":"stock","mint":"LULUmT9VMttkfAJE236LXJcYJ2tTP7nunrSWR5G1BdS","issuer":"Backpack","cik":1397187,"auditTier":"passed","auditReserveUsd":58337,"auditDeviationPct":0.112,"coingeckoCoinId":"lululemon-athletica-inc-backpack-securities"},
@@ -89,7 +92,6 @@ export const CATALOG=[
  {"id":"ba","symbol":"BA","token":"BA","name":"The Boeing Company","type":"stock","mint":"BArimz1PcKZr8PcPh3tcZ2dg4S7FJLk3cw6R5F8GsHKg","issuer":"Backpack","cik":12927,"auditTier":"thin","auditReserveUsd":41660,"auditDeviationPct":0.176,"coingeckoCoinId":"the-boeing-company-backpack-securities"},
  {"id":"cbrs","symbol":"CBRS","token":"CBRS","name":"Cerebras Systems","type":"stock","mint":"CBRSFBbQPpp77NpMcwbTN6fhBHmZM94oFLJvruytw4Fi","issuer":"Backpack","cik":2021728,"auditTier":"thin","auditReserveUsd":41266,"auditDeviationPct":-0.058,"coingeckoCoinId":null},
  {"id":"cmg","symbol":"CMG","token":"CMG","name":"Chipotle Mexican Grill","type":"stock","mint":"CMGi497VQA9RiHVWpQi5B847vN8RLaEwcMhB5kEUhkAQ","issuer":"Backpack","cik":1058090,"auditTier":"thin","auditReserveUsd":40848,"auditDeviationPct":0.12,"coingeckoCoinId":null},
- {"id":"pusa","symbol":"PUSA","token":"PUSA","name":"Powerus Corporation","type":"stock","mint":"PUSAG1stksTcAoK9MjinEHUwAYRJsbovywYCk37m6hy","issuer":"Backpack","cik":2009312,"auditTier":"thin","auditReserveUsd":38986,"auditDeviationPct":-0.021,"coingeckoCoinId":null},
  {"id":"tsm","symbol":"TSM","token":"TSM","name":"Taiwan Semiconductor Manufacturing Company","type":"stock","mint":"TSM2Hiuf7Z9REcwZFQvsBEekBYCYziWBABfFnj6V6gQ","issuer":"Backpack","cik":1046179,"auditTier":"thin","auditReserveUsd":38082,"auditDeviationPct":0.86,"coingeckoCoinId":null},
  {"id":"jnj","symbol":"JNJ","token":"JNJ","name":"Johnson & Johnson","type":"stock","mint":"JNJg1znKdF712Phe7L7z52AATAvEjEytBdN2w8Lnh1Y","issuer":"Backpack","cik":200406,"auditTier":"thin","auditReserveUsd":37381,"auditDeviationPct":0.531,"coingeckoCoinId":"johnson-johnson-backpack-securities"},
  {"id":"bull","symbol":"BULL","token":"BULL","name":"Webull Corporation","type":"stock","mint":"BULL151gUXcFV5wXEUqu9Am2L7Qt4bTJRLRuAUjkcspC","issuer":"Backpack","cik":1866364,"auditTier":"thin","auditReserveUsd":34617,"auditDeviationPct":-0.935,"coingeckoCoinId":"webull-corporation-class-a-ordinary-shares-backpack-securities"},
@@ -105,12 +107,11 @@ export const CATALOG=[
  {"id":"fly","symbol":"FLY","token":"FLY","name":"Firefly Aerospace","type":"stock","mint":"FLYRq3en8r2Z69gN3KyAnDrvnitEJNkwPYY7favinHeD","issuer":"Backpack","cik":1860160,"auditTier":"thin","auditReserveUsd":16154,"auditDeviationPct":1.302,"coingeckoCoinId":"firefly-aerospace-backpack-securities"},
  {"id":"xom","symbol":"XOM","token":"XOMx","name":"Exxon Mobil","type":"stock","mint":"XsaHND8sHyfMfsWPj6kSdd5VwvCayZvjYgKmmcNL5qh","issuer":"xStocks","cik":2115436,"auditTier":"thin","auditReserveUsd":13237,"auditDeviationPct":2.674,"coingeckoCoinId":"exxon-mobil-xstock"},
  {"id":"pep","symbol":"PEP","token":"PEPx","name":"PepsiCo","type":"stock","mint":"Xsv99frTRUeornyvCfvhnDesQDWuvns1M852Pez91vF","issuer":"xStocks","cik":77476,"auditTier":"thin","auditReserveUsd":11609,"auditDeviationPct":3.496,"coingeckoCoinId":"pepsico-xstock"},
- {"id":"tko","symbol":"TKO","token":"TKO","name":"TKO Group Holdings","type":"stock","mint":"TKVC45Wshi9sjunhyTAyg7xHRVCSHoSe4AebGiFDkDC","issuer":"Backpack","cik":1973266,"auditTier":"thin","auditReserveUsd":10562,"auditDeviationPct":-0.185,"coingeckoCoinId":null},
  {"id":"unh","symbol":"UNH","token":"UNHx","name":"UnitedHealth","type":"stock","mint":"XszvaiXGPwvk2nwb3o9C1CX4K6zH8sez11E6uyup6fe","issuer":"xStocks","cik":731766,"auditTier":"thin","auditReserveUsd":10136,"auditDeviationPct":3.142,"coingeckoCoinId":"unitedhealth-xstock"},
  {"id":"wmt","symbol":"WMT","token":"WMTx","name":"Walmart","type":"stock","mint":"Xs151QeqTCiuKtinzfRATnUESM2xTU6V9Wy8Vy538ci","issuer":"xStocks","cik":104169,"auditTier":"thin","auditReserveUsd":4337,"auditDeviationPct":1.112,"coingeckoCoinId":"walmart-xstock"},
  {"id":"orcl","symbol":"ORCL","token":"ORCLx","name":"Oracle","type":"stock","mint":"XsjFwUPiLofddX5cWFHW35GCbXcSu1BCUGfxoQAQjeL","issuer":"xStocks","cik":1341439,"auditTier":"thin","auditReserveUsd":3165,"auditDeviationPct":-0.952,"coingeckoCoinId":"oracle-xstock"},
 ];
-// Metadata-only search/pagination: zero upstream calls. Live pool checks are
+// Metadata-only search/pagination: zero upstream calls. Pool checks are
 // layered on top in api-core.mjs for at most one small page at a time.
 export function catalogPage({q='',type='',page=1,perPage=12}={}){
  const raw=String(q||'').trim().slice(0,80), query=raw.toLowerCase();

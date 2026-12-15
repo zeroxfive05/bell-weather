@@ -27,7 +27,7 @@ test('deep link/share regressions stay in the client',async()=>{
  assert.match(app,/for\(const k of \['view','asset','lang','list'\]\)if\(urlQ\.has\(k\)\)urlQ\.set\(k,urlQ\.get\(k\)\.trim\(\)\.toLowerCase\(\)\)/);
  assert.match(app,/if\(q\.has\(k\)\)q\.set\(k,q\.get\(k\)\.trim\(\)\.toLowerCase\(\)\)/,'popstate too');
  assert.doesNotMatch(app,/history\.replaceState\(null/,'nav depth never wiped');
- assert.match(app,/a\.live\?\.at\|\|a\.freshness\?\.poolsFetchedAt/,'shared price stamped with its own check time');
+ assert.match(app,/a\.freshness\?\.poolsFetchedAt\|\|a\.fetchedAt/,'shared price stamped with its own check time');
  assert.match(app,/addEventListener\('pageshow',e=>\{if\(e\.persisted/,'bfcache re-check');
  assert.ok((app.match(/u\.hash=''/g)||[]).length>=3,'stale #main not carried into sync/share URLs');
 });

@@ -154,7 +154,8 @@ test('Owl name and local buy answer in 12 languages, README included',()=>{
     assert.ok(OWL_FREE[l].unknown.length>20&&OWL_FREE[l].note.length>20,l);
     assert.ok(OWL_FREE[l].subtitle.length>40&&ASK_AI[l].subtitle===OWL_FREE[l].subtitle,l);
     assert.match(ASK_AI[l].label,/Cloudflare/,l);
-    assert.ok(!OWL_FREE[l].badge.includes('AI'),l);       // no AI claim before success
+    assert.equal(OWL_FREE[l].badge,undefined,l);          // ask label removed, no replacement (user 2026-12-15)
+    assert.equal(OWL_FREE[l].placeholder,undefined,l);    // no free-ask placeholder override
     assert.ok(OWL_FREE[l].unknown.includes('Owl Assistant')&&OWL_FREE[l].about.includes('Owl Assistant'),l);
     assert.ok(!/Owl AI|Owl Chat|Ask Owl|Owl Answers/.test(Object.values(OWL_FREE[l]).join(' ')),l);
   }

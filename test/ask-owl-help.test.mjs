@@ -52,7 +52,6 @@ const HELP={
  'def-pool':['apa itu pool','pool artinya apa','what is a pool','¿Qué es un pool?','资金池是什么','プールとは','풀이 뭐예요','पूल क्या है','พูลคืออะไร'],
  'def-gap':['gap itu apa','arti selisih','what does gap mean','差距是什么','差の意味','차이가 뭐예요'],
  'def-liq':['likuiditas itu apa','arti likuiditas','what is liquidity','¿Qué es la liquidez?','流动性是什么','流動性とは','유동성이 뭐예요','สภาพคล่องคืออะไร'],
- 'def-candle':['candle itu apa','candle','apa itu candlestick','what is a candle','蜡烛图是什么','캔들이 뭐예요','แท่งเทียนคืออะไร'],
  'def-rsi':['rsi','macd','rsi itu apa','indikator artinya apa','what is rsi','指标是什么','지표가 뭐예요'],
  'def-fear':['fear and greed itu apa','arti fear & greed','what does fear and greed mean','恐惧指数是什么','공포 지수가 뭐예요'],
  'def-rwa':['rwa','rwa itu apa','token saham itu apa','what is a stock token','股票代币是什么','주식 토큰이 뭐예요','โทเคนหุ้นคืออะไร'],

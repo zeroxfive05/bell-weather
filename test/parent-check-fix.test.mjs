@@ -63,15 +63,11 @@ test('Meta is the company, not a meta analysis; generic cashtags are uppercase',
     assert.equal(matchingHeadline(A(id),t),true,id+': '+t);
 });
 
-test('client: SSE cools down and wakes, chart TTL counts from receipt',()=>{
+test('client: chart TTL counts from receipt',()=>{
   const s=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
-  assert.ok(!/liveDead=true/.test(s),'no session-long live death');
-  assert.match(s,/liveDeadUntil=Date\.now\(\)\+jitter\(300000\)/,'five minute cooldown');
-  assert.match(s,/Date\.now\(\)<liveDeadUntil/,'cooldown is what ensureLive checks');
-  assert.match(s,/liveWake=setTimeout/,'the token on screen retries when it lifts');
-  assert.equal([...s.matchAll(/_clientAt:Date\.now\(\)/g)].length,2,'chart and candles stamp receipt');
-  assert.equal([...s.matchAll(/_clientAt\|\|0\)<60000/g)].length,2,'both TTLs read it');
-  assert.ok(!/Date\.parse\(chartCache/.test(s)&&!/Date\.parse\(candleCache/.test(s),
+  assert.equal([...s.matchAll(/_clientAt:Date\.now\(\)/g)].length,1,'chart stamps receipt');
+  assert.equal([...s.matchAll(/_clientAt\|\|0\)<60000/g)].length,1,'chart TTL reads it');
+  assert.ok(!/Date\.parse\(chartCache/.test(s),
     'server fetchedAt never drives the client TTL');
 });
 

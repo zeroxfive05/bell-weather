@@ -31,7 +31,7 @@ test('agenda consumers never say in 0 minutes or move an all-day date',()=>{
  assert.match(app,/renderMethod\(\);renderAgenda\(\);renderSoon\(\);renderFooter\(\)/); // static, API-independent
 });
 test('Learn labels the example clocks and discloses the Owl model send',()=>{
- assert.match(app,/a\?\.live\?\.at\|\|a\?\.freshness\?\.poolsFetchedAt/);
+ assert.match(app,/a\?\.freshness\?\.poolsFetchedAt/);
  assert.match(app,/s&&freshLine\(a\)/);
  const dict=app.match(/const LEARN_PRIVACY_AI=\{([^}]*)\}/)[1];
  for(const l of ['en','id','es','pt','vi','zh','ja','ko','hi','fr','tr','th']) assert.match(dict,new RegExp(`\\b${l}:`));
@@ -41,7 +41,7 @@ test('footer attribution logos and external links are complete and safe',()=>{
   assert.ok(existsSync(new URL('../public/logos/'+f,import.meta.url)),f);
  assert.match(css,/html\[data-theme=light\] \.logo-dark,html\[data-theme=dark\] \.logo-light\{display:none\}/);
  const footer=app.slice(app.indexOf('function renderFooter'),app.indexOf('function assetFaqHTML'));
- for(const u of ['https://www.coingecko.com/en/api','https://www.geckoterminal.com','https://github.com/zeroxfive05/bell-weather','https://jup.ag/swap','https://xstocks.fi/'])
+ for(const u of ['https://www.coingecko.com/en/api','https://www.geckoterminal.com','https://github.com/zeroxfive05/tickerowl','https://jup.ag/swap','https://xstocks.fi/'])
   assert.ok(footer.includes(u),u);
  assert.ok(!/target="_blank"(?![^>]*rel="noopener noreferrer")/.test(footer));
  assert.ok(!footer.includes('scrollY-84'));

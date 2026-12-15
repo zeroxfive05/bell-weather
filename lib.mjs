@@ -133,7 +133,7 @@ export function summarizePools(pools,referencePrice=null,market=marketStatus()){
  // TickerOwl's own transparent rules — not CoinGecko fields and not investment advice.
  let points=0; const reasons=[];
  // No outside reference, no price points: the weighted fallback contains
- // the main pool itself, so PUSA scored 2/2 for sitting -0.25% from its
+ // the main pool itself, so a thin token scored 2/2 for sitting -0.25% from its
  // own pools (catalog verify 2026-12-13). The deviation still shows,
  // labelled pool-weighted; it just cannot pass a check, and its reason
  // must not read green "close" beside two failed price checks.
@@ -238,7 +238,7 @@ export function summarizeVenues(tickers,aggregatePrice=null){
 // 30-day aggregated token chart: where today's price sits inside the range.
 // Descriptive only — a position in a past range is not a forecast.
 export function summarizeChart(prices,volumes=[],minPoints=8){
- // Sort and de-duplicate by timestamp (last row wins, as candles do):
+ // Sort and de-duplicate by timestamp (last row wins):
  // first/last/from/to and the drawn line must never depend on upstream
  // row order, and one instant cannot carry two prices.
  const byTs=new Map();
@@ -277,7 +277,7 @@ export const DEFAULT_DAILY_IDS=['tsla','nvda','spy'];
 const VERDICTS=new Set(['calm','careful','wait']);
 // Browser-storage id lists (watch/pins/recent): format-checked, deduped and
 // capped, so corrupt or bloated localStorage cannot drive one catalog
-// fetch per invented id on load. 150 covers the 103-token catalog.
+// fetch per invented id on load. 150 covers the 100-token catalog.
 export function storedIds(value,cap=150){
  return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&/^[a-z0-9]{2,10}$/.test(x)))].slice(0,cap):[];}
 export function dailyAssetIds(watchIds,assets){
@@ -398,21 +398,8 @@ export function exitEstimate(balance,price,reserve){
 // (unlike market_chart's rolling 24h figure). Rows arrive newest-first and
 // intervals without swaps are skipped upstream; we sort, validate and keep
 // the gaps honest instead of filling them.
-export function summarizeCandles(rows,minCandles=8){
- const seen=new Map();
- for(const r of Array.isArray(rows)?rows:[]){
-  if(!Array.isArray(r)||r.length<6)continue;
-  const [ts,o,h,l,c,v]=r.map(num);
-  if(!(ts>0&&o>0&&h>0&&l>0&&c>0&&(v==null||v>=0)&&h>=l&&h>=Math.max(o,c)*0.999999&&l<=Math.min(o,c)*1.000001))continue; // a missing volume is null, never a TypeError or a fake 0
-  seen.set(ts,[ts*1000,...[o,h,l,c].map(x=>Number(x.toPrecision(10))),v==null?null:Number(v.toPrecision(8))]);
- }
- const candles=[...seen.values()].sort((a,b)=>a[0]-b[0]);
- if(candles.length<minCandles)return null;
- return {candles,pointCount:candles.length,lastPrice:candles.at(-1)[4],
-  high:Math.max(...candles.map(c=>c[2])),low:Math.min(...candles.map(c=>c[3])),
-  changePct:(candles.at(-1)[4]-candles[0][1])/candles[0][1]*100,
-  from:new Date(candles[0][0]).toISOString(),to:new Date(candles.at(-1)[0]).toISOString()};
-}
+export function vwap(rows){let pv=0,vv=0;
+ return (rows||[]).map(c=>{const vol=Number(c[5])||0;pv+=(c[2]+c[3]+c[4])/3*vol;vv+=vol;return vv>0?pv/vv:null});}
 export function movingAverage(values,period){
  if(!Array.isArray(values)||period<2||values.length<period)return values.map(()=>null);
  let sum=0;return values.map((v,i)=>{sum+=v;if(i>=period)sum-=values[i-period];return i>=period-1?sum/period:null});
@@ -445,9 +432,6 @@ export function bollinger(values,period=20,mult=2){
   const w=values.slice(i-period+1,i+1),sd=Math.sqrt(w.reduce((a,v)=>a+(v-ma[i])**2,0)/period);
   return ma[i]+sign*mult*sd});
  return {upper:band(1),lower:band(-1)};}
-export function vwap(candles){let pv=0,vv=0;
- return (candles||[]).map(c=>{const vol=Number(c[5])||0;pv+=(c[2]+c[3]+c[4])/3*vol;vv+=vol;return vv>0?pv/vv:null});}
-
 // Market agenda from official sources only, checked 2026-12-12:
 // - FOMC: federalreserve.gov/monetarypolicy/fomccalendars.htm plus the
 //   2026-11-12 revised tentative 2027 schedule. Policy decisions on the
@@ -657,7 +641,6 @@ const H_DEFS=[
  ['def-pool',['pool','kolam','tempat tukar','swap pool','池子','资金池','プール','풀','पूल','พูล']],
  ['def-gap',['gap','selisih','brecha','diferenca','chenh lech','差距','差价','差','차이','अंतर','ecart','fark','ส่วนต่าง']],
  ['def-liq',['likuiditas','liquidity','likuid','liquidez','thanh khoan','流动性','流動性','유동성','तरलता','liquidite','likidite','สภาพคล่อง']],
- ['def-candle',['candle','candlestick','lilin','vela','velas','nen','蜡烛','k线','ローソク','캔들','कैंडल','bougie','mum','แท่งเทียน']],
  ['def-rsi',['rsi','macd','indikator','indicator','indicadores','indicador','chi bao','指标','指標','지표','संकेतक','indicateur','gosterge','gösterge','ตัวชี้วัด']],
  ['def-fear',['fear','greed','takut','serakah','miedo','codicia','medo','ganancia','so hai','tham lam','恐惧','贪婪','恐怖','強欲','공포','탐욕','डर','लालच','peur','cupidite','korku','acgozluluk','ความกลัว','ความโลภ']],
  ['def-rpc',['rpc','remote procedure call']],
@@ -729,7 +712,7 @@ export function matchAskHelp(query,{named=false}={}){
    &&has(['pool','poolnya','likuiditas','liquidity','selisih','selisihnya','gap','token'])) return null;
  const concept=mean||has(H_CONCEPT,H_CONCEPT.map(x=>x+'nya'));
  for(const [topic,terms] of H_DEFS)
-  if(has(terms,terms.map(x=>x+'nya'))&&(concept||(['def-rsi','def-candle','def-rwa','def-rpc','def-sec','def-jupiter','def-etf','def-mint','def-slip','def-dividend','def-exchange'].includes(topic)&&words.length<=4))) return topic;
+  if(has(terms,terms.map(x=>x+'nya'))&&(concept||(['def-rsi','def-rwa','def-rpc','def-sec','def-jupiter','def-etf','def-mint','def-slip','def-dividend','def-exchange'].includes(topic)&&words.length<=4))) return topic;
  const use=has(['pakai','pakek','pake','make','gunakan','guna','pakainya','pakeknya','pakenya','makenya','gunain','menggunakan','use','usar','uso','usa','dung','用','使','사용','इस्तेमाल','उपयोग','utiliser','kullan','kullanılır','kullanmak','kullanırım','ใช้','kerja','work','works','funciona','hoat dong','marche','çalış','calis']);
  const platform=has(['platform','aplikasi','app','ini','tickerowl','this','site','website','situs','esto','esta','isto','isso','nay','đây','这','これ','이것','이거','이게','यह','ceci','bu','นี่','owl']);
  if(has(['mulai dari mana','mulai gimana','mulainya','baru di sini','orang baru','pengguna baru','pemula','bingung','tutorial','panduan','ajarin','tolong ajarin','langkah langkah','langkahnya','getting started','get started','where do i start','where to start','i m new','im new','new here','beginner','confused','walk me through','show me how','first time','por donde empiezo','soy nuevo','principiante','guia','por onde comeco','sou novo','iniciante','bắt đầu từ đâu','bắt đầu','moi den','nguoi moi','huong dan','怎么开始','从哪开始','新手','教程','始め方','初心者','어디서 시작','초보','처음이에요','कहाँ से शुरू','कहां से शुरू','नया हूँ','नया हूं','par ou commencer','je debute','nouveau ici','nereden başlarım','nereden başla','yeniyim','rehber','เริ่มจากไหน','มือใหม่','bantuan','help','ayuda','ajuda','giup','帮助','ヘルプ','도움말','मदद','aide','yardım','yardim','ช่วยเหลือ'])) return 'start';

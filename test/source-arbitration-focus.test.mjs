@@ -82,11 +82,9 @@ test('arbitration: per metric the newer reading wins, never backwards',()=>{
   {fx:{fetchedAt:iso(50000),rates:{IDR:16000}},market:M,assets:[]});
  assert.equal(snap.fx.rates.IDR,16000,'incoming newer FX wins');
  // Wiring + different metrics untouched: both call sites present, the
- // Jupiter route quote and the live-frame guard stay their own metric.
+ // Jupiter route quote stays its own metric.
  assert.ok(src.includes('if(data) arbitrateSnapshot(data,fresh);'),'load wired');
  assert.ok(src.includes('data.assets[i]=arbitrateAsset(old,'),'check wired');
- assert.ok(src.includes("if(r.kind!=='top'&&r.kind!=='pool')return false"),
-  'ref frames still refused');
  assert.ok(src.includes("'/api/quote?asset='"),'Jupiter quote still its own route');
  const api=readFileSync(new URL('../api-core.mjs',import.meta.url),'utf8');
  assert.ok(api.includes('.sort((a,b)=>(Date.parse(b.lastUpdated'),
@@ -141,11 +139,11 @@ function focusEnv({w=390,h=844}={}){
 
 test('C079: chart focus is captured by stable class, not the minted id',()=>{
  const {doc,el,captureFocus}=focusEnv();
- doc.activeElement=el({id:'chart2',classes:['chart-box','candle-box']});
- assert.equal(captureFocus(),'.chart-box.candle-box',
+ doc.activeElement=el({id:'chart2',classes:['chart-box']});
+ assert.equal(captureFocus(),'.chart-box',
   '#chart2 never exists after a re-render (chartSeq++)');
- doc.activeElement=el({id:'chart3',classes:['chart-box']});
- assert.equal(captureFocus(),'.chart-box');
+ doc.activeElement=el({attrs:{'data-agenda-event':'ppi|2026-12-15T13:30:00.000Z'}});
+ assert.equal(captureFocus(),'[data-agenda-event="ppi|2026-12-15T13:30:00.000Z"]','agenda event focus survives re-render');
  doc.activeElement=el({id:'watch'});
  assert.equal(captureFocus(),'#watch','plain ids unchanged');
  doc.activeElement=el({attrs:{'data-range':'7d'}});
@@ -179,15 +177,15 @@ test('C117: restoreFocus keeps the place on screen, reveals focus off it',()=>{
  assert.ok(clipped.scrolled,'clipped focus revealed');
  restoreFocus(null); restoreFocus('#gone'); // neither may throw
  // Every render that can land under the keyboard restores through the
- // helper: news x2, fresh check, live paint, lazy chart x2, and load()
+ // helper: news x2, fresh check, lazy chart x2, and load()
  // again after its rAF scroll. Snap no longer fights the focus scroll.
- assert.equal((src.match(/restoreFocus\(f\)/g)||[]).length,6,
-  'news, fresh, live and lazy-chart renders all restore focus');
+ assert.equal((src.match(/restoreFocus\(f\)/g)||[]).length,5,
+  'news, fresh and lazy-chart renders all restore focus');
  assert.ok(src.includes("requestAnimationFrame(()=>{scrollTo({top:y,left:0,behavior:'instant'});restoreFocus(focusSel)})"),
   'focus re-checked after the restored scroll');
  // C079 HP: html is scroll-behavior:smooth, so a bare scrollTo(0,y)
  // restoration kept animating after restoreFocus corrected it and slid
- // the focused chart off screen (candle top -172). Every old-position
+ // the focused chart off screen (chart top -172). Every old-position
  // restoration is instant; intentional navigation keeps its own smooth.
  assert.ok(!/scrollTo\(0,y\)[;})]/.test(src),'no smooth scroll restoration left');
  assert.ok(!src.includes('document.querySelector(focusSel)?.focus'),

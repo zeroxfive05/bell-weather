@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {summarizePools} from '../lib.mjs';
 
 // Data audit 2026-12-15 (catalog verify 2026-12-13 evidence): dust pools
-// inside the top 8 printed INTC spread 242% / PTN 232%, and PUSA scored
+// inside the top 8 printed INTC spread 242% / PTN 232%, and a thin token scored
 // 2/2 price points against its own liquidity-weighted pools.
 test('dust pool cannot set spread or lowest price',()=>{
  const s=summarizePools([

@@ -34,7 +34,7 @@ async function later(ms,fn){
   try{ return await fn() } finally{ Date.now=real }
 }
 
-test('no API CDN: chart/candles/news/activity/company keep old browser headers only',async()=>{
+test('no API CDN: chart/news/activity/company keep old browser headers only',async()=>{
   // Chart, with distinct asset/range queries.
   let chartDown=false; const chartCalls=[];
   const chartApi=createApi({key:'dummy',fetchImpl:async url=>{const u=new URL(url);
@@ -57,18 +57,6 @@ test('no API CDN: chart/candles/news/activity/company keep old browser headers o
   assert.equal(JSON.parse(staleChart.body).stale,true);
   noStore(staleChart,'stale chart');
 
-  // Candles, distinct intervals.
-  let candleDown=false;
-  const rows=Array.from({length:40},(_,i)=>[1800000000-i*900,100+i,102+i,99+i,101+i,5000+i]);
-  const candleApi=createApi({key:'dummy',fetchImpl:async()=>candleDown?fail()
-    :json({data:{attributes:{ohlcv_list:rows}},meta:{base:{symbol:'TSLAx'},quote:{symbol:'USDC'}}})});
-  browserOnly(await candleApi.handle('/api/candles',new URLSearchParams({asset:'tsla',interval:'1m'})),60,'candles');
-  const other=await candleApi.handle('/api/candles',new URLSearchParams({asset:'tsla',interval:'1h'}));
-  assert.equal(JSON.parse(other.body).interval,'1h');
-  candleDown=true;
-  const staleCandles=await later(2*60000,()=>candleApi.handle('/api/candles',new URLSearchParams({asset:'tsla',interval:'1m'})));
-  assert.equal(JSON.parse(staleCandles.body).stale,true);
-  noStore(staleCandles,'stale candles');
 
   // News: browser 300 kept, language queries distinct.
   let newsDown=false;

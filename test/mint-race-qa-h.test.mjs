@@ -24,8 +24,3 @@ test('a pending mint never hijacks an input the user has moved on from',async()=
  assert.ok(app.includes('goMint(mi.mint,()=>hsInput.value===raw)'));
  assert.equal((app.match(/goMint\(mi\.mint/g)||[]).length,2);
 });
-
-test('Spanish live line keeps las pools like the rest of the sentence',()=>{
- assert.ok(app.includes('puede ir detrás de las pools; cubre a todos los emisores'));
- assert.ok(!app.includes('detrás de los pools'));
-});

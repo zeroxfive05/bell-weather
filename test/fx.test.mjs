@@ -38,7 +38,7 @@ test('ECB daily forex: direct EUR/USD, calculated cross rate, missing leg droppe
   assert.ok(Math.abs(eur.body.last-(1.10+58*0.0001))<1e-9);
   assert.equal(eur.headers['cache-control'],'public, max-age=3600');
   // No invented market structure anywhere in the response.
-  for(const k of ['candles','ohlc','volume','vwap','score','verdict']) assert.ok(!(k in eur.body),k);
+  for(const k of ['ohlc','volume','score','verdict']) assert.ok(!(k in eur.body),k);
   assert.ok(eur.body.points.every(p=>p.length===2));
 
   const idr=await call(api,'pair=USDIDR&range=90d');

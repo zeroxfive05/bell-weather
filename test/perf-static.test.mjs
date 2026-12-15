@@ -10,7 +10,7 @@ test('static performance: backup/junk files cannot ship or be served',async()=>{
   const [toml,server,ignore]=await Promise.all([
     read('netlify.toml'),read('server.mjs'),read('.gitignore')]);
   // One junk list in three places: .gitignore (repo), the Netlify build
-  // (publish directory) and the plain-Node server (persistent host).
+  // (publish directory) and the plain-Node local server.
   // A log/rej/zip dropped into public/ must be stopped by all three.
   const exts=['orig','rej','bak','swp','log','map','zip','tmp'];
   // The build rebuilds dist/ from scratch, so a file already dropped

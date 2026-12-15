@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ASSETS,summarizeChart,summarizeCandles,upcomingAgenda,agendaView,matchingHeadline} from '../lib.mjs';
+import {ASSETS,summarizeChart,upcomingAgenda,agendaView,matchingHeadline} from '../lib.mjs';
 import {createApi} from '../api-core.mjs';
 const json=(data,status=200)=>({ok:status<300,status,headers:{get:()=>null},json:async()=>data});
 
@@ -16,12 +16,6 @@ test('chart: sorted, de-duplicated, malformed volume stays null',()=>{
  const d=summarizeChart(many);
  assert.equal(Math.max(...d.points.map(p=>p[1])),d.high);
  assert.equal(Math.min(...d.points.map(p=>p[1])),d.low);
-});
-test('candles: missing volume is null, never a throw or fake 0',()=>{
- const rows=Array.from({length:9},(_,i)=>[1700000000+i*60,10,11,9,10.5,i===3?'x':i===4?null:5]);
- const c=summarizeCandles(rows);
- assert.equal(c.candles.length,9);assert.equal(c.candles[3][5],null);assert.equal(c.candles[4][5],null);
- assert.equal(summarizeCandles(rows.slice(0,4)),null);
 });
 test('agenda: holiday stays on its day, empty ranges never selected',()=>{
  const dec25=new Date('2026-12-25T15:00:00Z'); // 10:00 New York

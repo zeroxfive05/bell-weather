@@ -611,14 +611,6 @@ footer{display:block}
 .chart-box .grid{stroke:#eceff30d;stroke-width:1}
 .chart-box .axis{fill:#7d8794;font-size:12.5px}
 
-/* Real pool candles: same hairline grid, per-interval volume. */
-.chart-box .candle.up line{stroke:#2bd98d}.chart-box .candle.up rect{fill:#2bd98d}
-.chart-box .candle.down line{stroke:#f06a7a}.chart-box .candle.down rect{fill:#f06a7a}
-.chart-box .candle line{stroke-width:1.5}
-.candle-meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:14px}
-.candle-meta b{color:var(--ink)}
-.mode-seg{flex:none}
-
 .cur-chip{border:1.5px solid var(--green);font-size:14px;font-weight:600;background:#16191e}
 
 /* Full searchable currency picker (all CoinGecko exchange_rates rows). */
@@ -786,7 +778,7 @@ h1{letter-spacing:-.035em}
 }
 
 /* Gemini gap pass 2026-12-12: verdict first on phones, honest thin/context
-   lines, candle readout in the header, 44px touch targets. */
+   lines, chart readout in the header, 44px touch targets. */
 .m-liq{display:none}
 .thin-badge{font-style:normal;font-weight:600;font-size:11px;letter-spacing:.02em;color:#f0c36d;background:#2a2113;border:1px solid #4a3a1a;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .thin-line{margin:10px 0 0;color:#c9b183;font-size:13.5px;line-height:1.45}
@@ -803,8 +795,6 @@ h1{letter-spacing:-.035em}
 .context-label{color:var(--muted);font-size:12px;font-weight:500}
 .context-item b{font-weight:600}.context-item em{font-style:normal;font-weight:500}
 .context-item .up{color:#2bd98d}.context-item .down{color:#f06a7a}
-.candle-read{margin:0 0 8px;padding:9px 12px;background:#12151a;border:1px solid var(--line);border-radius:11px;align-items:center}
-.candle-read .up{color:#2bd98d}.candle-read .down{color:#f06a7a}
 .activity{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 17px;margin-top:14px}
 .activity h3{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .activity-rows{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
@@ -1019,8 +1009,8 @@ header{background:var(--headerbg);border-bottom:1px solid var(--line)}
 .gstrip small{color:var(--muted);font-size:12.5px;margin-right:6px}
 .gstrip b{font-weight:500}.gstrip em{font-style:normal;font-weight:500;margin-left:4px}
 .gstrip-src{margin-left:auto;color:var(--faint)}
-.up,.gstrip .up,.crypto-row .up,.ov-stat .up,.history-row .up,.hl-num .up,.v-price .up,.candle-read .up{color:var(--up)}
-.down,.gstrip .down,.crypto-row .down,.ov-stat .down,.history-row .down,.hl-num .down,.v-price .down,.candle-read .down{color:var(--down)}
+.up,.gstrip .up,.crypto-row .up,.ov-stat .up,.history-row .up,.hl-num .up,.v-price .up{color:var(--up)}
+.down,.gstrip .down,.crypto-row .down,.ov-stat .down,.history-row .down,.hl-num .down,.v-price .down{color:var(--down)}
 #appNav{padding:0 24px;gap:4px;border-bottom:1px solid var(--line)}
 #appNav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px;min-height:46px;font-size:14px;font-weight:500;color:var(--muted)}
 #appNav button svg{width:17px;height:17px}
@@ -1180,11 +1170,8 @@ h1 span{color:var(--green)}
 .chart-box .last-pt,.chart-box .pt{stroke:var(--card)}
 .chart-box .last-line{stroke:var(--faint)}
 .chart-box .cross{stroke:var(--faint)}
-.chart-box .candle.up line{stroke:var(--up)}.chart-box .candle.up rect{fill:var(--up)}
-.chart-box .candle.down line{stroke:var(--down)}.chart-box .candle.down rect{fill:var(--down)}
 .chart-tip{background:var(--ink);color:var(--onink);border:0;box-shadow:var(--shadow)}
 .chart-tip small{color:var(--faint)}
-.candle-read{background:var(--inset);border-color:var(--line2)}
 .range-track{background:linear-gradient(90deg,var(--line),var(--green))}
 .range-tick{background:var(--ink)}
 .swap-field{background:var(--inset);border-color:var(--line2)}
@@ -1997,7 +1984,6 @@ body[data-view=ask] #ask{display:block;order:3;margin-top:14px}
 }
 @media(max-width:768px){.market-table .asset-name b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}}
 
-.tf-seg{flex-wrap:wrap}
 
 /* Highlights: 5 rows, clickable titles, full internal lists + Fear detail */
 .hl-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2053,13 +2039,11 @@ body[data-view=list] #coin{display:block}
 body{font-family:Inter,system-ui,-apple-system,'Segoe UI','Noto Sans','Noto Sans CJK SC','Noto Sans CJK JP','Noto Sans CJK KR','Noto Sans Devanagari','Noto Sans Thai',sans-serif}html[lang=th] body,html[lang=hi] body{line-height:1.65}.lang-menu{max-height:min(70vh,520px);overflow:auto}
 
 /* Gate deploy 2026-12-13: timeframe pills were one-per-row on phones.
-   .seg-btn{flex:1 1 calc(100% - 124px)} + .tf-seg{flex-wrap:wrap} made
    every coin timeframe a full-width row (6 rows before the chart).
    One even row instead; labels are short (30m..4H / 1m..1H). */
 @media(max-width:640px){
  .seg{flex-wrap:nowrap;width:100%}
  .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px}
- .tf-seg{flex-wrap:nowrap}
 }
 
 /* Gate deploy 2026-12-13 (UI audit, data asli): dark-theme leftovers in light
@@ -2070,8 +2054,8 @@ body{font-family:Inter,system-ui,-apple-system,'Segoe UI','Noto Sans','Noto Sans
 @media(max-width:640px){
  /* 9 area ranges cannot fit one phone row ("Semua" clipped at 390/360):
     wrap the range seg only; mode/timeframe stay one even row. */
- .chart-head .seg:not(.mode-seg):not(.tf-seg){flex-wrap:wrap}
- .chart-head .seg:not(.mode-seg):not(.tf-seg) .seg-btn{flex:1 1 14%}
+ .chart-head .seg{flex-wrap:wrap}
+ .chart-head .seg .seg-btn{flex:1 1 14%}
  /* Touch targets measured under 40px on phones */
  .tab,.ask-chip,.watch{min-height:44px}
  .hl-all,.hl-title{min-height:40px;padding:8px 2px}
@@ -2092,7 +2076,7 @@ body{font-family:Inter,system-ui,-apple-system,'Segoe UI','Noto Sans','Noto Sans
 }
 
 /* Daily ECB/Frankfurter reference detail 2026-12-13: same page rules as
-   the coin detail, clickable strip items, no candle affordances. */
+   the coin detail, clickable strip items, no extra chart affordances. */
 body[data-view] #fx{display:none}
 body[data-view=fx] #fx{display:block;order:3}
 button.fx-item{font:inherit;color:inherit;cursor:pointer;min-height:36px}
@@ -2528,9 +2512,7 @@ html[data-theme=dark] .lr-check.open .lr-check-n{color:#0b1512}
  .coin-panel .chart-head>div:first-child{flex:1 1 auto;min-width:0}
  .coin-panel .chart-head h3{display:none}
  .coin-panel .chart-sub{margin:0}
- .coin-panel .chart-head .mode-seg{width:auto;flex:0 0 auto}
- .coin-panel .chart-head .mode-seg .seg-btn{flex:0 0 auto;padding:8px 14px}
- .coin-panel .chart-head .seg:not(.mode-seg){flex:1 1 100%}
+ .coin-panel .chart-head .seg{flex:1 1 100%}
  .coin-panel .chart-expand{min-height:40px;padding:6px 12px;margin-left:auto}
 }
 
@@ -2574,7 +2556,6 @@ html[data-theme=dark] .lr-check.open .lr-check-n{color:#0b1512}
 @media(max-width:768px){
  .coin-panel .chart-sub{font-size:12.5px;white-space:nowrap}
  .coin-panel .chart-sub b{font-size:18px}
- .coin-panel .chart-head .mode-seg .seg-btn{padding:8px 10px;font-size:12.5px}
 }
 
 /* Icon system + navigation + global strip (2026-12-13, user: generic thin
@@ -2987,7 +2968,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .crypto-dyn .crypto-spark svg{width:72px;height:24px}
  .chart-box svg{max-width:100%;display:block}
  .chart-read b{overflow-wrap:anywhere}
- .candle-read{font-size:12.5px;gap:4px 10px}
  .ticker-head,.ticker-row{font-size:12px}
  .history-head,.history-row{grid-template-columns:76px minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr)}
 }
@@ -2996,10 +2976,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    timeframe row, readable readout, Owl AI/news after performance. */
 .coin-ask .ask-chips{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:768px){
- .chart-head .mode-seg{width:auto;flex:0 0 auto}
- .chart-head .mode-seg .seg-btn{flex:0 0 auto;padding:8px 14px}
- .chart-head .seg:not(.mode-seg){flex:1 1 100%}
- .candle-read b{font-size:13px;line-height:1.45}
+ .chart-head .seg{flex:1 1 100%}
  #coin .coin-head .v-price b{font-size:23px}
  #coin .coin-head .v-name b{font-size:18px}
 }
@@ -4144,10 +4121,10 @@ body[data-view=market] .market-tools .tab.on{font-weight:500}
  .mkt-tab{flex:0 0 auto;min-height:44px;white-space:nowrap}
  .mkt-tab:first-child{padding-left:2px}
  body[data-view=market] .market-tools .tab{min-height:44px}
- .chart-head .seg,.chart-head .seg:not(.mode-seg):not(.tf-seg){flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ .chart-head .seg,.chart-head .seg{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
  .chart-head .seg::-webkit-scrollbar{display:none}
- .chart-head .seg-btn,.chart-head .seg:not(.mode-seg):not(.tf-seg) .seg-btn{flex:0 0 auto;min-height:44px;white-space:nowrap;padding:8px 12px}
+ .chart-head .seg-btn,.chart-head .seg .seg-btn{flex:0 0 auto;min-height:44px;white-space:nowrap;padding:8px 12px}
  .presets,.tk-tools{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   padding-bottom:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
  .presets::-webkit-scrollbar,.tk-tools::-webkit-scrollbar{display:none}
@@ -4783,8 +4760,7 @@ body[data-view=wallet] #wallet{max-width:none}
  .chart-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
  .chart-head>div:first-child{grid-area:1/1;min-width:0}
  .chart-head .chart-expand{grid-area:1/2;margin-left:0;justify-self:end}
- .chart-head .mode-seg{grid-area:2/1;justify-self:start}
- .chart-head .seg:not(.mode-seg){grid-area:2/2;justify-self:end}
+ .chart-head .seg{grid-area:2/2;justify-self:end}
 }
 @media(min-width:769px) and (max-width:1180px){
  .wallet-grid{grid-template-columns:1fr}
@@ -4809,8 +4785,7 @@ body[data-view=wallet] #wallet{max-width:none}
  .chart-head{grid-template-columns:auto minmax(0,1fr) auto}
  .chart-head>div:first-child{grid-area:1/1/2/3}
  .chart-head .chart-expand{grid-area:1/3}
- .chart-head .mode-seg{grid-area:2/1}
- .chart-head .seg:not(.mode-seg){grid-area:2/2/3/4}
+ .chart-head .seg{grid-area:2/2/3/4}
 }
 /* Gate 17 audit-final lone buttons, eye-confirmed on phones: glance and
    preview actions hung left under their titles. Back, footer Theme and
@@ -5109,13 +5084,9 @@ main{flex:1 0 auto}
  .detail-tabs[data-fade=r]::after,.detail-tabs[data-fade=lr]::after{content:none}
  .detail-tabs[data-fade=r]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
  .detail-tabs[data-fade=lr]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
- .chart-head .seg:not(.mode-seg){overflow:visible;gap:2px;padding:3px;-webkit-mask-image:none;mask-image:none}
- .chart-head .seg:not(.mode-seg) .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12px}
+ .chart-head .seg{overflow:visible;gap:2px;padding:3px;-webkit-mask-image:none;mask-image:none}
+ .chart-head .seg .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12px}
  .chart-head .seg:has(>.seg-btn:nth-child(9)) .seg-btn:last-child{flex:1.5 1 0}
- .chart-head:has(.mode-seg)>div:first-child{flex:1 1 100%}
- .chart-head:has(.mode-seg) .mode-seg{order:2}
- .chart-head:has(.mode-seg) .chart-expand{order:2;margin-left:auto}
- .chart-head:has(.mode-seg) .seg:not(.mode-seg){order:3}
  /* Empty Owl log only: suggestions sit near the fixed composer instead
     of leaving the hole in the middle. QA dvh numbers before deploy. */
  body[data-view=ask] .ask-panel:has(.ask-log:empty){display:flex;flex-direction:column;min-height:calc(100dvh - 228px)}
@@ -6092,12 +6063,12 @@ html[data-theme=dark] .chart-box .area{fill:#2dd4bf26}
 /* P2 chart ranges: all ranges share the row, none flung right or hidden
    without a cue; readout hint wraps under cleanly on long currencies. */
 @media(min-width:641px) and (max-width:1023px){
- .chart-head .seg:not(.mode-seg){justify-self:stretch;overflow:visible}
- .chart-head .seg:not(.mode-seg) .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px}
+ .chart-head .seg{justify-self:stretch;overflow:visible}
+ .chart-head .seg .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px}
 }
 @media(max-width:640px){
- .chart-head .seg:not(.mode-seg){width:100%;overflow:visible}
- .chart-head .seg:not(.mode-seg) .seg-btn{flex:1 1 0;min-width:0;padding:8px 1px;font-size:11.5px}
+ .chart-head .seg{width:100%;overflow:visible}
+ .chart-head .seg .seg-btn{flex:1 1 0;min-width:0;padding:8px 1px;font-size:11.5px}
  .chart-read{flex-wrap:wrap;gap:2px 10px}
  /* Today headline gets its own line under the badge; wallet donut centred. */
  .checker-verdict-row h2{flex:1 1 100%}
@@ -6125,22 +6096,21 @@ html[data-theme=dark] .chart-box .area{fill:#2dd4bf26}
    deliberately at least as specific as the rules they replace -- the
    KEY-X chart patch lost exactly that fight. */
 /* P1 chart ranges tablet/phone: 4125/4128 use
-   .seg:not(.mode-seg):not(.tf-seg) (the KEY-X patch omitted :not(.tf-seg)
+   .seg (the KEY-X patch omitted a :not()
    and lost), and 5091 .seg:has(>.seg-btn:nth-child(9)) .seg-btn:last-child
    let "Semua" swallow the tablet row / squeeze to 24px on phones. Same
    selector here, later in the file; the 9th-button rule repeats 5091's
    :has() plus both :not()s, so it outranks it instead of tying. All nine
    ranges share the row (last 1.6x: at 390px the 336px segment gives
    ~32px to 30m/30H and ~52px to Semua; labels measured 24-36px), no
-   sideways scroll, no fade mask. Candle .tf-seg was clean and is untouched. */
 @media(max-width:768px){
- .chart-head .seg:not(.mode-seg):not(.tf-seg){width:100%;overflow:visible;
+ .chart-head .seg{width:100%;overflow:visible;
   gap:2px;padding:3px;-webkit-mask-image:none;mask-image:none}
- .chart-head .seg:not(.mode-seg):not(.tf-seg)[data-fade]{
+ .chart-head .seg[data-fade]{
   -webkit-mask-image:none;mask-image:none}
- .chart-head .seg:not(.mode-seg):not(.tf-seg) .seg-btn{flex:1 1 0;min-width:0;
+ .chart-head .seg .seg-btn{flex:1 1 0;min-width:0;
   padding:8px 1px;font-size:11.5px}
- .chart-head .seg:not(.mode-seg):not(.tf-seg):has(>.seg-btn:nth-child(9)) .seg-btn:last-child{flex:1.6 1 0}
+ .chart-head .seg:has(>.seg-btn:nth-child(9)) .seg-btn:last-child{flex:1.6 1 0}
 }
 /* P2 Market heads, every width. Three real roots, not padding noise:
    (1) the sort arrow sat AFTER the label, so the label glyph ended 14-16px
@@ -6212,7 +6182,7 @@ table.market-table th.liq-head{display:table-cell}
 @media(max-width:640px){
  .chart-read{font-size:12.5px;gap:2px 8px}
  .chart-read b{font-size:14.5px}
- .chart-read:not(.candle-read) b{white-space:nowrap}
+ .chart-read b{white-space:nowrap}
 }
 /* P2 detail PC: answer 257px beside a 340.8px score left an 84px void
    under the card. Score is a little more compact and both cards share
@@ -7000,4 +6970,94 @@ table.cat-table .row-id{min-width:0}
 @media(min-width:769px) and (max-height:520px){
  .lang-menu:has(>.cur-search-bar),.chip-menu:has(>.cur-search-bar){scroll-padding-top:55px}
  .cur-group-label{display:none}
+}
+
+/* ===== Patch x (2026-12-15): one package, audit W follow-ups =====
+   Header search + US status on every page (PC+HP); detail width;
+   Since/Pinned split; four prices one visual; agenda event target;
+   Owl phone composer sticky; chart sticky clearance. Append-only so
+   each rule wins over the older per-view exceptions it replaces. */
+
+/* Header: search and the US-session pill never hide per view again.
+   Body searches stay (checker/market filter) with their own labels;
+   the header one is the global name/address search everywhere. */
+body[data-view] .head-search{display:flex;visibility:visible}
+@media(max-width:768px){
+ /* Row 1: menu, brand, theme. Row 2: global search + US status pill,
+    the same pair on every phone view (never squeezed into row 1). */
+ .menu-btn{order:1}
+ .brand{order:2}
+ body[data-view] .theme-btn{order:3}
+ body[data-view] .head-search{order:4;flex:1 1 170px;min-width:0}
+ #market.pill{order:5;flex:0 1 auto}
+}
+
+/* Detail 641-899: bounded simulator centred, never left with a void.
+   900-1023: use the width like desktop instead of capping one stacked
+   tool at 640px. Checks stop stacking once three columns fit (also
+   removes the 1024-1100 inconsistency). One template, every asset. */
+@media(min-width:641px) and (max-width:899px){
+ #d-simulator{width:min(100%,640px);justify-self:center}
+}
+@media(min-width:900px) and (max-width:1023px){
+ .tools{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ .tools .tool{padding:22px 20px}
+ .tools .tool:first-child{border-right:1px solid var(--line);border-bottom:0}
+ #d-simulator{max-width:none}
+}
+@media(min-width:900px) and (max-width:1100px){
+ .checks{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .checks .check{border-bottom:0}
+ .checks .check:not(:last-child){border-right:1px solid var(--line)}
+}
+/* Sticky detail tabs / mini-head never cover a jumped-to title:
+   anchor targets and the chart card clear header+tabs (PC) and
+   mini-head+tabs (HP) with room to spare. */
+#d-summary,#d-info,#d-simulator,#d-pools,#d-news,#d-similar,#d-history,#d-checks,.chart-tool{scroll-margin-top:140px}
+@media(max-width:768px){
+ #d-summary,#d-info,#d-simulator,#d-pools,#d-news,#d-similar,#d-history,#d-checks,.chart-tool{scroll-margin-top:112px}
+ .chart-read{flex-wrap:nowrap;justify-content:flex-start;gap:4px 10px}
+ .chart-read b{white-space:nowrap}
+}
+
+/* Since = Today, Pinned = Watchlist: the same card no longer repeats
+   identically in both views. */
+body[data-view=today] #breadth .pin-card,
+body[data-view=watch] #breadth .since-card{display:none}
+body[data-view=watch] #breadth .daily-grid{grid-template-columns:minmax(0,1fr)}
+@media(min-width:1024px){
+ body[data-view=today] #breadth .daily-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Four prices, one visual: same card, same ink; only the main price
+   keeps an accent border. The cheapest pool is labelled, not tinted
+   like a different kind of number. */
+.ladder-grid .rung{background:var(--inset);border:1px solid var(--line2);color:var(--ink)}
+.ladder-grid .rung b{color:var(--ink)}
+.ladder-grid .rung.main-rung{border:2px solid var(--teal)}
+.ladder-grid .rung.low-rung{background:var(--inset);border-color:var(--line2)}
+
+/* Agenda event target: visible under the sticky header, and the
+   programmatic focus shows exactly which row was jumped to. */
+.cal-row[id]{scroll-margin-top:140px}
+@media(max-width:768px){.cal-row[id]{scroll-margin-top:84px}}
+.cal-row:focus{outline:3px solid color-mix(in srgb,var(--teal) 65%,transparent);
+ outline-offset:-3px;background:var(--hover)}
+
+/* Owl HP: composer sticky in-flow (not fixed) + stacked clearances
+   removed. Empty space under the rail disappears; disclaimer/footer
+   can never be covered; badge strip and offsets unchanged. */
+@media(max-width:1023px){
+ body[data-view=ask] #ask{padding-bottom:0}
+ body.host-badge[data-view=ask] #ask{padding-bottom:0}
+}
+@media(max-width:768px){
+ body[data-view=ask] #ask{min-height:0}
+ body[data-view=ask] .ask-form{position:sticky;left:auto;right:auto;
+  bottom:calc(69px + env(safe-area-inset-bottom));margin:12px 0}
+ body.host-badge[data-view=ask] .ask-form{
+  bottom:calc(135px + env(safe-area-inset-bottom))}
+ body[data-view=ask] .fine{padding-bottom:0}
+ body[data-view=ask] footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ body.host-badge[data-view=ask] footer{padding-bottom:calc(154px + env(safe-area-inset-bottom))}
 }

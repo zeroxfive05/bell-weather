@@ -7,9 +7,8 @@ import {promisify} from 'node:util';
 import {brotliCompress,constants as zlibConstants,gzip} from 'node:zlib';
 import {createApi} from './api-core.mjs';
 import {ASK_MAX_BODY_BYTES} from './ask-core.mjs';
-import {createLiveRelay} from './live-relay.mjs';
 
-// Plain Node host adapter (local and Clever Cloud). The API/UI code stays
+// Plain Node host adapter for local runs (npm start). The API/UI code stays
 // host-neutral: this file only supplies what Netlify supplied around it --
 // static cache/security headers, compression, MIME types and a client IP
 // that is safe to use for the in-memory rate limits. Secrets are read from
@@ -39,21 +38,11 @@ const cleanIp=value=>{
   return isIP(ip)?ip:'';
 };
 
-// Clever Cloud documents that its load balancer appends the address it saw
-// to the END of X-Forwarded-For, and publishes the load-balancer addresses
-// in CC_REVERSE_PROXY_IPS. Trust that last value only when the socket itself
-// is one of those proxies. Without Request Flow/Varnish (the deployment
-// this adapter is prepared for) that is the client; a direct/local client
-// cannot choose its rate-limit bucket by sending the header itself.
-export function clientIp(req,env=process.env){
-  const socket=cleanIp(req.socket?.remoteAddress)||'unknown';
-  const trusted=new Set(String(env.CC_REVERSE_PROXY_IPS||'').split(',').map(cleanIp).filter(Boolean));
-  if(!trusted.has(socket)) return socket;
-  // Only the very last element is the balancer's own append. If that one
-  // does not validate, fall back to the socket -- never walk back into
-  // the part of the list the client itself sent.
-  const forwarded=String(req.headers?.['x-forwarded-for']||'').split(',');
-  return cleanIp(forwarded.at(-1))||socket;
+// Local adapter only: the socket address is the client. A forwarded-for
+// header is client-spoofable here, so it is never trusted for the
+// in-memory rate-limit bucket.
+export function clientIp(req){
+  return cleanIp(req.socket?.remoteAddress)||'unknown';
 }
 
 function acceptedEncoding(req){
@@ -91,7 +80,7 @@ function staticCache(pathname,searchParams){
   return 'no-cache, must-revalidate';
 }
 
-export function createTickerOwlServer({api,live=null,env=process.env,
+export function createTickerOwlServer({api,env=process.env,
     publicRoot=fileURLToPath(new URL('./public/',import.meta.url)),
     libPath=fileURLToPath(new URL('./lib.mjs',import.meta.url))}={}){
   if(!api) throw new Error('api is required');
@@ -147,18 +136,6 @@ export function createTickerOwlServer({api,live=null,env=process.env,
     try{
       const u=new URL(req.url||'/','http://tickerowl.invalid');
       const ip=clientIp(req,env);
-
-      // Live SSE first, and only here: the relay writes the response
-      // itself, so it never passes through encode()/send() above (whose
-      // COMPRESSIBLE pattern would match text/event-stream and whose
-      // Content-Length would end the stream), never spends the api-core
-      // rate limit, and keeps its own no-store/no-transform and
-      // x-accel-buffering:no headers. It gets the trusted-proxy client IP,
-      // not the socket: behind Clever's load balancer the socket is the
-      // balancer, so the relay's 4-per-IP cap would otherwise be a global
-      // cap of 4. Without a relay /api/live falls through to api-core's
-      // 204 and the client stays on REST, exactly as on Netlify.
-      if(live?.handle(req,res,u,{ip})) return;
 
       if(u.pathname==='/api/ask'){
         // The one POST route. Body capped while reading; question never
@@ -222,8 +199,8 @@ export function createTickerOwlServer({api,live=null,env=process.env,
       const info=await stat(file);
       if(!info.isFile()) return notFound(req,res);
       let body=await readFile(file);
-      // A backup that becomes the submitted link should not canonicalise
-      // itself back to a paused Netlify site. Only the exact known origin
+      // A local run under another origin should not canonicalise itself
+      // back to the Netlify site. Only the exact known origin
       // in index.html is replaced, and only for a validated HTTPS origin.
       if(origin&&(pathname==='/'||pathname==='/index.html'))
         body=Buffer.from(body.toString('utf8').split(NETLIFY_ORIGIN).join(origin));
@@ -244,13 +221,9 @@ export function createTickerOwlServer({api,live=null,env=process.env,
       return sendJson(req,res,500,{error:'internal error'},{},{compress:false});
     }
   });
-  // Cold API work has its own 25s budget and bounded queues; Clever's load
-  // balancer allows 180s. Do not let Node's defaults cut a legitimate cold
-  // response, but keep idle/header sockets bounded. requestTimeout bounds
-  // receiving the request, not streaming the response (verified on Node
-  // 22: an SSE stream outlives it), so /api/live is not cut at 120s here.
-  // The relay recycles each stream cleanly at 150s, under the balancer's
-  // 180s backend timeout, and the client reconnects with backoff.
+  // Cold API work has its own 25s budget and bounded queues. Do not let
+  // Node's defaults cut a legitimate cold response, but keep idle/header
+  // sockets bounded.
   server.requestTimeout=120000;
   server.headersTimeout=15000;
   server.keepAliveTimeout=5000;
@@ -258,8 +231,7 @@ export function createTickerOwlServer({api,live=null,env=process.env,
 }
 
 function start(){
-  // Local convenience only: a gitignored .env beside this file. Clever has
-  // no .env in the deployed tree and injects host variables itself; an
+  // Local convenience only: a gitignored .env beside this file; an
   // existing environment value always wins.
   try{process.loadEnvFile(fileURLToPath(new URL('./.env',import.meta.url)))}catch{}
   const port=Number(process.env.PORT||4173);
@@ -267,20 +239,11 @@ function start(){
   const api=createApi({key:process.env.COINGECKO_API_KEY||'',profile:process.env.TICKEROWL_PROFILE==='1',
     cloudflareAccountId:process.env.CLOUDFLARE_ACCOUNT_ID||'',cloudflareAiToken:process.env.CLOUDFLARE_AI_TOKEN||'',
     cloudflareAiModel:process.env.CLOUDFLARE_AI_MODEL||''});
-  // Persistent host only: shared CoinGecko WebSocket relay for the selected
-  // token (see live-relay.mjs). Netlify has no such route; REST is the
-  // fallback. The key comes from the host environment and stays in this
-  // process -- a server header upstream, never a browser, URL or log line.
-  const live=createLiveRelay({key:process.env.COINGECKO_API_KEY||'',
-    proxy:process.env.https_proxy||process.env.HTTPS_PROXY||null});
-  const server=createTickerOwlServer({api,live});
+  const server=createTickerOwlServer({api});
   server.listen(port,'0.0.0.0',()=>console.log(`TickerOwl listening on 0.0.0.0:${port} mode=${api.mode}`));
   for(const signal of ['SIGTERM','SIGINT'])
     process.once(signal,()=>{
-      // End the SSE streams first: server.close() alone would wait on
-      // them forever, and Clever would have to SIGKILL the instance.
       // In-flight API/static requests still finish normally.
-      live.close();
       server.close(()=>process.exit(0));
     });
 }

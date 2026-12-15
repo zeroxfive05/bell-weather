@@ -7,19 +7,16 @@ const read=path=>readFile(new URL(path,root),'utf8');
 const between=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);
   assert.ok(i>=0&&j>i,`${a} .. ${b}`);return s.slice(i,j)};
 
-test('a11y: fresh-check and SSE renders restore keyboard focus',async()=>{
+test('a11y: fresh-check render restores keyboard focus',async()=>{
   const js=await read('public/app.js');
-  // Fixture Chromium 2026-12-15: both renders dropped focus to BODY, so
-  // the next Tab restarted at the top -- on an active pool, per trade.
-  // load() already had the pattern; these two paths must keep it too,
-  // capturing before render() destroys the node and restoring after.
-  const fresh=between(js,'function requestFresh(','// Live selected token');
-  const live=between(js,'function ensureLive(',"document.addEventListener('visibilitychange'");
-  for(const [name,fn] of [['fresh',fresh],['sse',live]]){
-    const cap=fn.indexOf('f=captureFocus()'),ren=fn.indexOf('render()',cap),
-      back=fn.indexOf('restoreFocus(f)',ren);
-    assert.ok(cap>=0&&ren>cap&&back>ren,`${name}: capture < render < restore`);
-  }
+  // Fixture Chromium 2026-12-15: the render dropped focus to BODY, so
+  // the next Tab restarted at the top. load() already had the pattern;
+  // this path must keep it too, capturing before render() destroys the
+  // node and restoring after.
+  const fresh=between(js,'function requestFresh(','let listKind=');
+  const cap=fresh.indexOf('f=captureFocus()'),ren=fresh.indexOf('render()',cap),
+    back=fresh.indexOf('restoreFocus(f)',ren);
+  assert.ok(cap>=0&&ren>cap&&back>ren,'capture < render < restore');
   // QA-J C079/C117 moved the restore into restoreFocus(); the helper
   // must still do the old inline restore (same selector, preventScroll)
   // and only add revealing a focus the restored scroll left off screen.
@@ -30,8 +27,6 @@ test('a11y: fresh-check and SSE renders restore keyboard focus',async()=>{
     'restoreFocus keeps the preventScroll restore');
   assert.ok(helper.includes("e.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})"),
     'restoreFocus reveals an off-screen focus');
-  // The B342 defer stays: typing defers the live paint, never drops it.
-  assert.match(live,/if\(userBusy\(\)\)\{liveRenderTimer=setTimeout\(show,800\);return\}/);
 });
 
 test('a11y: amount slider arrow keys always move',async()=>{

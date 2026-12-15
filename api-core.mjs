@@ -1,4 +1,4 @@
-import {ASSETS,marketStatus,marketBoundaryMs,num,summarizePools,summarizeVenues,summarizeChart,summarizeCandles,validSolanaAddress} from './lib.mjs';
+import {ASSETS,marketStatus,marketBoundaryMs,num,summarizePools,summarizeVenues,summarizeChart,validSolanaAddress} from './lib.mjs';
 import {createAsk,ASK_MAX_BODY_BYTES} from './ask-core.mjs';
 import {CATALOG,CATALOG_AUDIT,catalogPage} from './catalog.mjs';
 
@@ -62,10 +62,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   // cut by timestamp on the server. Too few real points (a sparse or
   // hourly response) means no chart, never interpolated filler.
   const CHART_RANGES={'30m':{days:'1',cacheMs:5*60000,sliceMs:30*60000},'1h':{days:'1',cacheMs:5*60000,sliceMs:3600000},'6h':{days:'1',cacheMs:5*60000,sliceMs:6*3600000},'24h':{days:'1',cacheMs:5*60000},'7d':{days:'7',cacheMs:30*60000},'30d':{days:'30',cacheMs:30*60000},'90d':{days:'90',cacheMs:30*60000},'1y':{days:'365',cacheMs:6*3600000},all:{days:'max',cacheMs:6*3600000}};
-  const candleCache=new Map(), candleInFlight=new Map(), newsCache=new Map(), newsInFlight=new Map(), activityCache=new Map(), activityInFlight=new Map();
-  // Official token OHLCV intervals (minute 1/5/15, hour 1/4/12, day 1).
-  // Modest limits: enough candles to read, one lazy call per asset/interval.
-  const CANDLE_INTERVALS={'1m':{tf:'minute',agg:1,limit:180,cacheMs:60000},'5m':{tf:'minute',agg:5,limit:200,cacheMs:120000},'15m':{tf:'minute',agg:15,limit:192,cacheMs:180000},'1h':{tf:'hour',agg:1,limit:168,cacheMs:300000},'4h':{tf:'hour',agg:4,limit:180,cacheMs:600000},'12h':{tf:'hour',agg:12,limit:180,cacheMs:900000},'1d':{tf:'day',agg:1,limit:200,cacheMs:3600000}};
+  const newsCache=new Map(), newsInFlight=new Map(), activityCache=new Map(), activityInFlight=new Map();
   const lastGood=new Map(); // in-memory only; always labelled stale when reused
   // CoinGecko API Terms 6.1 says cached Data should be refreshed at least
   // every 24 hours. A warm instance can outlive that, so no CoinGecko copy
@@ -77,7 +74,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   const lastGoodRow=id=>{const r=lastGood.get(id);
     return r&&Date.now()-(Date.parse(r.fetchedAt||'')||0)<DAY_MS?r:null};
   // Lazy catalog assets get the same per-asset detail endpoints as the core
-  // (chart/candles/activity/quote/company); only /api/assets stays core-only
+  // (chart/activity/quote/company); only /api/assets stays core-only
   // so a cold load never preloads the catalog.
   const anyAsset=id=>ASSETS.find(a=>a.id===id)||CATALOG.find(a=>a.id===id);
   // Warm-instance abuse brake (not a global quota): adapters always pass a
@@ -335,34 +332,6 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     }
   }
 
-  async function loadCandles(assetId,interval){
-    const spec=Object.hasOwn(CANDLE_INTERVALS,interval||'')?CANDLE_INTERVALS[interval]:null, asset=anyAsset(assetId);
-    if(!spec||!asset) return {statusCode:400,body:{error:'unknown asset or interval'}};
-    if(!KEY) return {statusCode:503,body:{error:'candles need the CoinGecko Analyst server mode'}};
-    const cacheKey=assetId+':'+interval, hit=candleCache.get(cacheKey);
-    if(hit&&Date.now()-hit.at<spec.cacheMs) return {statusCode:200,body:hit.data};
-    if(!candleInFlight.has(cacheKey)){
-      candleInFlight.set(cacheKey,(async()=>{
-        const q=new URLSearchParams({aggregate:String(spec.agg),limit:String(spec.limit),currency:'usd'});
-        const d=await getJSON(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${asset.mint}/ohlcv/${spec.tf}?${q}`,{'x-cg-pro-api-key':KEY});
-        const chart=summarizeCandles(d.data?.attributes?.ohlcv_list);
-        if(!chart) return null;
-        const data={asset:assetId,interval,chart:{...chart,assetId,interval},
-          source:'coingecko_onchain_token_ohlcv_most_liquid_pool',
-          base:d.meta?.base?.symbol||asset.token,quote:d.meta?.quote?.symbol||'USD',
-          fetchedAt:new Date().toISOString()};
-        candleCache.set(cacheKey,{at:Date.now(),data}); return data;
-      })().finally(()=>candleInFlight.delete(cacheKey)));
-    }
-    try{
-      const data=await candleInFlight.get(cacheKey);
-      return data?{statusCode:200,body:data}:{statusCode:404,body:{error:'too few real candles for this asset and interval'}};
-    }catch(e){
-      const old=withinDay(candleCache.get(cacheKey));
-      if(old) return {statusCode:200,body:{...old.data,stale:true}};
-      return {statusCode:e.status===429?429:502,body:{error:'candle data unavailable right now'}};
-    }
-  }
 
   // Real CoinGecko /news headlines, original titles only: no sentiment, no
   // summary, no prediction. Solana-tagged and plainly RWA/tokenized-stock
@@ -1028,22 +997,13 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   // judge clicking around costs a handful of calls. Context data only:
   // no 7-check verdict is invented for crypto.
   const coinDetailCache=new Map(),coinChartCache=new Map(),coinTickerCache=new Map(),
-    coinOhlcCache=new Map(),coinSimilarCache=new Map();let coinCategoryCache=null,exchangeMetaCache=null;
+    coinSimilarCache=new Map();let coinCategoryCache=null,exchangeMetaCache=null;
   const COIN_RANGES={'24h':{days:'1',cacheMs:5*60000},'7d':{days:'7',cacheMs:15*60000},
     '30d':{days:'30',cacheMs:30*60000},'90d':{days:'90',cacheMs:30*60000},
     '1y':{days:'365',cacheMs:6*3600000},all:{days:'max',cacheMs:6*3600000}};
-  // Official CoinGecko coin OHLC (docs.coingecko.com/reference/coins-id-ohlc,
-  // checked 2026-12-13): auto granularity is 30m for 1-2 days, 4h for
-  // 3-30 days, 4d beyond; paid plans add interval=hourly (1/7/14/30/90d)
-  // and interval=daily (1/7/14/30/90/180d). No 1m/5m/15m coin candles and
-  // no volume exist on this endpoint, so none are offered or invented.
-  // 12h is exact UTC-bucket aggregation of real hourly OHLC candles.
-  const COIN_TFS={'30m':{days:'1',cacheMs:5*60000},'1h':{days:'7',interval:'hourly',cacheMs:10*60000},
-    '4h':{days:'30',cacheMs:15*60000},'12h':{days:'90',interval:'hourly',bucketMs:12*3600000,cacheMs:15*60000},
-    '1d':{days:'180',interval:'daily',cacheMs:30*60000},'4d':{days:'365',cacheMs:60*60000}};
-  async function loadCoin(id,range,wantCandles=false,tf='4h',lang='en'){
+  async function loadCoin(id,range,lang='en'){
     if(!NEWS_LANGS.includes(lang))lang='en';
-    if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id||'')||!Object.hasOwn(COIN_RANGES,range||'')||!Object.hasOwn(COIN_TFS,tf||''))
+    if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id||'')||!Object.hasOwn(COIN_RANGES,range||''))
       return {statusCode:400,body:{error:'unknown coin or range'}};
     if(!KEY) return {statusCode:503,body:{error:'coin detail needs the CoinGecko key'}};
     const head={'x-cg-pro-api-key':KEY};
@@ -1105,9 +1065,9 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       }
       // Optional context, each cached on its own clock and each allowed to
       // fail without taking the coin page down. Probed live 2026-12-12:
-      // tickers 200 (100 rows, trust_score null on page 1), OHLC 200 for
-      // 1/7/30/90/365/max days, categories list + category markets 200.
-      let markets=null,similar=null,candles=null;
+      // tickers 200 (100 rows, trust_score null on page 1), categories
+      // list + category markets 200.
+      let markets=null,similar=null;
       {const hit=coinTickerCache.get(id);
        if(hit&&Date.now()-hit.at<15*60000)markets=hit.data;
        else try{
@@ -1169,28 +1129,8 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
           coinSimilarCache.set(cat,{at:Date.now(),data:similar});}
         }catch{similar=dayData(hit)}}
        if(similar)similar={...similar,rows:similar.rows.filter(x=>x.id!==id).slice(0,6)}}
-      if(wantCandles){const ts=COIN_TFS[tf],key=id+':tf:'+tf,hit=coinOhlcCache.get(key);
-       if(hit&&Date.now()-hit.at<ts.cacheMs)candles=hit.data;
-       else try{
-        const q=new URLSearchParams({vs_currency:'usd',days:ts.days,...(ts.interval?{interval:ts.interval}:{})});
-        const j=await getJSON(`https://pro-api.coingecko.com/api/v3/coins/${id}/ohlc?${q}`,head);
-        let rows=(Array.isArray(j)?j:[])
-         .filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&x.slice(1,5).every(v=>num(v)>0))
-         .map(x=>[x[0],num(x[1]),num(x[2]),num(x[3]),num(x[4]),null])
-         .sort((a,b)=>a[0]-b[0]);
-        let grouped=false;
-        if(ts.bucketMs){ // exact aggregation of real hourly candles; timestamps are close times
-         const buckets=new Map();
-         for(const r of rows){const k=Math.floor((r[0]-1)/ts.bucketMs);
-          if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(r)}
-         rows=[...buckets.values()].map(g=>[g.at(-1)[0],g[0][1],Math.max(...g.map(x=>x[2])),
-           Math.min(...g.map(x=>x[3])),g.at(-1)[4],null]);grouped=true;}
-        if(rows.length>=8){candles={tf,candles:rows,grouped,from:rows[0][0],to:rows.at(-1)[0],
-           high:Math.max(...rows.map(x=>x[2])),low:Math.min(...rows.map(x=>x[3])),lastPrice:rows.at(-1)[4]};
-         coinOhlcCache.set(key,{at:Date.now(),data:candles});}
-       }catch{candles=dayData(hit)}}
       const loc=detail.localized?.[lang]||{};
-      return {statusCode:200,body:{...detail,localized:undefined,name:loc.name||detail.name,description:loc.description||detail.description,descriptionLang:loc.description?lang:'en',chart,markets,similar,candles,
+      return {statusCode:200,body:{...detail,localized:undefined,name:loc.name||detail.name,description:loc.description||detail.description,descriptionLang:loc.description?lang:'en',chart,markets,similar,
         source:'CoinGecko coin, chart, spot tickers and category context (no TickerOwl verdict)',
         fetchedAt:new Date().toISOString()}};
     }catch(e){
@@ -1204,7 +1144,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   // value per day: ECB euro reference rates for forex (USD pairs are cross
   // rates calculated here from the same date's two legs, as the ECB requires
   // calculated data to be declared) and Frankfurter v2 blended central-bank
-  // rates for XAU/XAG. No candles, no volume, no intraday, no Owl Score.
+  // rates for XAU/XAG. No volume, no intraday, no Owl Score.
   // The CoinGecko indicative strip stays separate and is never mixed in.
   const FX_PAIRS={
     EURUSD:{label:'EUR/USD',unit:'USD per EUR',calc:r=>r.USD},
@@ -1347,6 +1287,43 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
   // rows and live main pools under $50k stay labelled thin. Keyless mode
   // serves metadata only, so the public API is never burst by a catalog page.
   const catalogPoolCache=new Map(),catalogRefCache=new Map();
+  // Search-dropdown logos (audit 2026-12-15): metadata rows used to ship
+  // rwa:null, so catalog rows showed initials even though CoinGecko
+  // /rwas/markets has artwork for every row kept in the catalog (the
+  // three audit rows without artwork were removed from it). One
+  // cache fills symbol -> same-origin /api/img URL (the exact image the
+  // live catalog table and detail already show): two batched calls per
+  // warm instance per 6 hours, negatives included, never per keystroke.
+  // No key, a failure or a 429 answers initials exactly as before and
+  // backs off instead of retrying on every search; summary stays null,
+  // so no price or score is implied by a logo. Images are proxied, never
+  // downloaded into the repo (24-hour refresh rule, Terms 6.1 above).
+  let catalogLogoCache=null,catalogLogoInFlight=null;
+  async function catalogLogos(){
+    if(!KEY) return {};
+    if(catalogLogoCache&&Date.now()-catalogLogoCache.at<catalogLogoCache.ttl)
+      return catalogLogoCache.data;
+    catalogLogoInFlight??=(async()=>{
+      try{
+        const pages=await Promise.all(['stock','etf'].map(type=>{
+          const symbols=CATALOG.filter(a=>a.type===type).map(a=>a.symbol.toLowerCase()).join(',');
+          const q=new URLSearchParams({asset_type:type,symbols,per_page:'250',page:'1'});
+          return getJSON(`https://pro-api.coingecko.com/api/v3/rwas/markets?${q}`,{'x-cg-pro-api-key':KEY});
+        }));
+        const out={};
+        for(const rows of pages) for(const r of Array.isArray(rows)?rows:[]){
+          const img=cgImage(typeof r.image==='string'?r.image:(r.image?.large||r.image?.small));
+          if(img) out[String(r.symbol||'').toUpperCase()]=img;
+        }
+        catalogLogoCache={at:Date.now(),ttl:6*3600000,data:out};
+        return out;
+      }catch{
+        catalogLogoCache={at:Date.now(),ttl:15*60000,data:catalogLogoCache?.data||{}};
+        return catalogLogoCache.data;
+      }
+    })().finally(()=>{catalogLogoInFlight=null});
+    return catalogLogoInFlight;
+  }
   async function catalogRefs(assets){
     const out={},missing=[];
     for(const a of assets){const hit=catalogRefCache.get(a.symbol);
@@ -1369,9 +1346,12 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       page:params.get('page'),perPage:params.get('per_page')});
     const base={...page,audit:CATALOG_AUDIT,coreExcluded:true,
       note:'Audit-screened Solana candidates beyond the curated core; auditReserveUsd is a dated snapshot, not live liquidity.'};
-    if(params.get('live')!=='1')
+    if(params.get('live')!=='1'){
+      const logos=await catalogLogos();
       return {statusCode:200,body:{...base,live:false,
-        assets:page.assets.map(a=>({...a,summary:null,rwa:null,verified:false,thin:a.auditTier==='thin'}))}};
+        assets:page.assets.map(a=>({...a,summary:null,
+          rwa:logos[a.symbol]?{image:logos[a.symbol]}:null,
+          verified:false,thin:a.auditTier==='thin'}))}};}
     if(!KEY) return {statusCode:503,body:{error:'live catalog checks need the CoinGecko Analyst server mode'}};
     try{
       const refs=await catalogRefs(page.assets), market=marketStatus();
@@ -1519,10 +1499,6 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     if(retryAfter) return {statusCode:429,headers:{'content-type':'application/json','cache-control':'no-store','retry-after':String(retryAfter)},body:JSON.stringify({error:'too many requests, try again shortly'})};
     // POST-only; the host adapters read the capped body and call api.ask.
     if(pathname==='/api/ask') return {statusCode:405,headers:{'content-type':'application/json',allow:'POST'},body:JSON.stringify({error:'method not allowed',fallback:true})};
-    // Live relay exists only on the persistent Node host (server.mjs
-    // intercepts it there). Serverless answers 204: EventSource closes
-    // without retrying and without a console 404, REST stays in charge.
-    if(pathname==='/api/live') return {statusCode:204,headers:{'cache-control':'no-store'},body:''};
     if(pathname==='/api/img') return loadImage(searchParams.get('u')||'');
     if(pathname==='/api/health') return {statusCode:200,headers:{'content-type':'application/json','cache-control':'no-store'},body:JSON.stringify({ok:true,mode:KEY?'analyst':'public'})};
     if(pathname==='/api/assets'){
@@ -1551,10 +1527,6 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       const r=await loadChart(searchParams.get('asset')||'',searchParams.get('range')||'');
       return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200&&!r.body.stale?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
     }
-    if(pathname==='/api/candles'){
-      const r=await loadCandles(searchParams.get('asset')||'',searchParams.get('interval')||'');
-      return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200&&!r.body.stale?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
-    }
     if(pathname==='/api/news'){
       const r=await loadNews(searchParams.get('lang')||'en');
       return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200&&!r.body.stale?'public, max-age=300':'no-store'},body:JSON.stringify(r.body)};
@@ -1572,7 +1544,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=3600':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/coin'){
-      const r=await loadCoin(searchParams.get('id')||'',searchParams.get('range')||'30d',searchParams.get('candles')==='1',searchParams.get('tf')||'4h',searchParams.get('lang')||'en');
+      const r=await loadCoin(searchParams.get('id')||'',searchParams.get('range')||'30d',searchParams.get('lang')||'en');
       return {statusCode:r.statusCode,headers:{'content-type':'application/json','cache-control':r.statusCode===200?'public, max-age=60':'no-store'},body:JSON.stringify(r.body)};
     }
     if(pathname==='/api/fx'){
@@ -1603,7 +1575,7 @@ export function createWebHandler(api){
           return new Response(JSON.stringify({error:'method not allowed',fallback:true}),{status:405,headers:{'content-type':'application/json','cache-control':'no-store',allow:'POST'}});
         if(!/^application\/json\b/i.test(request.headers.get('content-type')||''))
           return new Response(JSON.stringify({error:'expected application/json',fallback:true}),{status:415,headers:{'content-type':'application/json','cache-control':'no-store'}});
-        // Read with the cap enforced while streaming, never buffer first.
+        // Read with the cap enforced chunk by chunk, never buffer first.
         const chunks=[]; let size=0;
         if(request.body) for await (const chunk of request.body){
           size+=chunk.length;

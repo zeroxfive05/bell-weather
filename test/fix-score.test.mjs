@@ -64,31 +64,6 @@ test('core snapshot incoherent: summary null for that token only',async()=>{
   'one broken core reading never blanks the rest');
 });
 
-test('live reading >15% from the comparison is rejected, not scored',()=>{
- const src=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
- const start=src.indexOf('let liveState=null');
- const end=src.indexOf("document.addEventListener('visibilitychange'",start);
- const NOW=Date.parse('2026-12-15T01:00:00Z'), iso=ms=>new Date(ms).toISOString();
- const pools=[{address:'pool-main',price:40,reserve:900000,volume24h:1},
-  {address:'pool-2',price:39.96,reserve:300000,volume24h:1}];
- const data={assets:[{id:'tsla',summary:summarizePools(pools,40,{open:true}),
-  rwa:{price:40,lastUpdated:iso(NOW-90000)},fetchedAt:iso(NOW),
-  freshness:{poolsFetchedAt:iso(NOW)}}],market:{open:true}};
- class ES{constructor(){this.url=arguments[0]} close(){}}
- const live=new Function('data','view','summarizePools','EventSource','document',
-  'userBusy','render','scrollTo','scrollY','setTimeout','clearTimeout','Date',
-  src.slice(start,end)+';return {applyLive}')(
-  data,'asset',summarizePools,ES,{visibilityState:'visible'},
-  ()=>false,()=>{},()=>{},0,setTimeout,clearTimeout,Date);
- // 47 is +17.5% from the $40 comparison and inside the old 50% guard.
- assert.equal(live.applyLive({kind:'top',asset:'tsla',price:47,reserve:910000,
-  pool:'pool-main',at:iso(NOW+10000)}),false);
- assert.equal(data.assets[0].summary.main.price,40,'last coherent reading stays');
- assert.equal(live.applyLive({kind:'top',asset:'tsla',price:41,reserve:910000,
-  pool:'pool-main',at:iso(NOW+20000)}),true,'a coherent tick still lands');
- assert.equal(data.assets[0].summary.main.price,41);
-});
-
 test('top-8 and incoherent labels exist in 12 languages, headers qualified',()=>{
  const js=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
  const block=js.slice(js.indexOf('Honest-score labels'),js.indexOf('const BLURBS_I18N='));

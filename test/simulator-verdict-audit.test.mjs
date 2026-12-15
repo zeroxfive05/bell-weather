@@ -42,16 +42,12 @@ test('Jupiter priceImpactPct is a 0..1 ratio, sent as percent points',()=>{
  assert.match(api,/impact>=0&&impact<=1\?impact\*100:null/);
  assert.doesNotMatch(api,/priceImpactPct:num\(j\.priceImpactPct\)/);
 });
-test('live readings cannot poison counts, reference or 24h change',()=>{
- assert.match(app,/summary\.poolsIndexed=a\.summary\.poolsIndexed/);
- // C1 stays removed: no streamed reference state, pools only, and the
- // G1 main-pool reserve still moves live.
- assert.ok(!app.includes('liveRef'),'no streamed reference state');
- assert.match(app,/if\(r\.kind!=='top'&&r\.kind!=='pool'\)return false/);
- assert.match(app,/r\.kind==='top'&&r\.reserve>0\?\{reserve:r\.reserve\}/);
- assert.match(app,/summarizePools\(pools,a\.rwa\?\.price,data\.market\)/);
- assert.match(app,/p\.change24h>-100/);
- assert.match(app,/replayLive\(selected\);notice=null/);
+test('REST arbitration cannot poison counts or reference',()=>{
+ // A newer comparison re-scores the winning pools; indexed/eligible
+ // counts ride with that winning reading, never shrink to shown rows.
+ assert.match(app,/s\.poolsIndexed=out\.summary\.poolsIndexed/);
+ assert.match(app,/summarizePools\(out\.summary\.pools,other\.rwa\.price,market\)/);
+ assert.ok(!/ensureLive|applyLive|replayLive/.test(app),'no second data path');
 });
 test('score display dashes and clocks follow the figure shown',()=>{
  for(const needle of ["const gapNum=s=>","const spreadNum=s=>","const reserveNum=v=>",
@@ -84,11 +80,9 @@ test('comparison wording is all-issuer RWA in 12 languages',()=>{
  const w=JSON.parse(json);
  assert.deepEqual(Object.keys(w),['en','id','es','pt','vi','zh','ja','ko','hi','fr','tr','th']);
  for(const [l,v] of Object.entries(w)){
-  assert.equal(Object.keys(v.t).length,16,l);
+  assert.equal(Object.keys(v.t).length,15,l);
   assert.match(v.t.ladderRefRwa,/RWA/,l+' explains RWA once');
-  assert.ok(v.t.candleSource.includes('{base}/{quote}'),l);
   assert.ok(v.t.driftLine.includes('{p}')&&v.t.driftLine.includes('{time}'),l);
-  assert.ok(v.live.includes('{ref}'),l);
   assert.doesNotMatch(JSON.stringify(v),/combined token|token gabungan/i,l);}
  assert.match(w.en.t.ladderRefRwa,/all issuers of this stock or ETF, not this token alone/);
  assert.match(w.id.t.ladderRefRwa,/semua penerbit saham atau ETF ini, bukan token ini saja/);
