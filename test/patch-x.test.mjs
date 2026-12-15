@@ -44,7 +44,7 @@ test('patch x: detail width, sticky clearance, since/pinned, four prices',()=>{
   assert.match(css,/@media\(min-width:900px\) and \(max-width:1100px\)\{\s*\.checks\{grid-template-columns:repeat\(3/);
   assert.match(css,/\.chart-tool\{scroll-margin-top:140px\}/);
   assert.match(app,/daily-card since-card/);assert.match(app,/daily-card pin-card/);
-  assert.match(css,/body\[data-view=today\] #breadth \.pin-card,\s*body\[data-view=watch\] #breadth \.since-card\{display:none\}/);
+  assert.match(css,/body\[data-view=today\] #breadth \.pin-card,\s*body\[data-view=today\] #breadth \.since-card\{display:none\}/); // patch y: since moved to Watch
   assert.match(css,/\.ladder-grid \.rung\.low-rung\{background:var\(--inset\)/);
   assert.match(css,/\.ladder-grid \.rung\.main-rung\{border:2px solid var\(--teal\)\}/);
 });
@@ -65,8 +65,8 @@ test('patch x: one nominal for checker and simulator',()=>{
 });
 
 test('patch x: build version x, repo links, no render host',()=>{
-  assert.equal([...html.matchAll(/20261215x/g)].length,2);
-  assert.ok(!/20261215w/.test(html));
+  assert.equal([...html.matchAll(/20261215y/g)].length,2); // bumped by patch y
+  assert.ok(!/20261215[wx]/.test(html));
   assert.ok(!/bell-weather/.test(app+read('README.md')+read('DEPLOY.md')));
   assert.match(app,/github\.com\/zeroxfive05\/tickerowl/);
   assert.equal(existsSync(new URL('../render.yaml',import.meta.url)),false);

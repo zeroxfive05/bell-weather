@@ -172,9 +172,13 @@ included in any API response, in either mode.
 - **Today's session briefing** — whether the regular US session is open, New York time, the
   next scheduled open/close, and breadth across the readable tokens in the 20-token core,
   shown as readable/total rather than presenting a partial reading as the catalogue size.
-- **Since your last check** — the browser locally saves each asset's verdict, score and
+- **Since your last check** (on the Watch page, not Today) — the browser locally saves
+  each asset's verdict, score and
   main-pool USD price. A comparison is shown only after at least four hours, so auto-refresh
   cannot manufacture a daily change; then the fresh reading becomes the next baseline. It
+  The card stays compact: total + light counts and only the three most important
+  changes (light change first, then score, then price move), with the rest as a +N count;
+  the full watchlist is listed on the same page. It
   follows the watchlist or, when the watchlist is empty, example tokens labelled as examples
   on screen (TSLAx · SPYx · NVDAx) — never presented as your watchlist. Nothing is sent to a
   server.

@@ -7020,13 +7020,17 @@ body[data-view] .head-search{display:flex;visibility:visible}
  .chart-read b{white-space:nowrap}
 }
 
-/* Since = Today, Pinned = Watchlist: the same card no longer repeats
-   identically in both views. */
+/* Patch y (user 2026-12-15): Since + Pinned = Watchlist only. Today keeps
+   just the session briefing (in the checker rail on desktop, so the whole
+   breadth row leaves desktop Today instead of an empty grid); the since
+   card's token chips no longer stretch Today on phones. Watch stacks
+   since over pinned at full width, symmetric at every width. */
 body[data-view=today] #breadth .pin-card,
-body[data-view=watch] #breadth .since-card{display:none}
-body[data-view=watch] #breadth .daily-grid{grid-template-columns:minmax(0,1fr)}
+body[data-view=today] #breadth .since-card{display:none}
+body[data-view=watch] #breadth .daily-grid,
+body[data-view=today] #breadth .daily-grid{grid-template-columns:minmax(0,1fr)}
 @media(min-width:1024px){
- body[data-view=today] #breadth .daily-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-view=today] #breadth{display:none}
 }
 
 /* Four prices, one visual: same card, same ink; only the main price
@@ -7061,3 +7065,13 @@ body[data-view=watch] #breadth .daily-grid{grid-template-columns:minmax(0,1fr)}
  body[data-view=ask] footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
  body.host-badge[data-view=ask] footer{padding-bottom:calc(154px + env(safe-area-inset-bottom))}
 }
+
+/* Compact since card: counts row + remainder pill, both themes via vars. */
+.since-summary{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
+.since-summary>span{display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.since-more{font-size:13px;font-weight:600;color:var(--muted)}
+.daily-tickers .since-more{border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+@media(max-width:768px){.since-card .daily-asset{padding:8px 2px;min-height:44px}.since-card .daily-asset span{font-size:13.5px}}
+
+/* Small host credit text link (user 2026-12-15); the injected Netlify badge stays untouched. */
+.host-credit a{color:var(--muted);font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
