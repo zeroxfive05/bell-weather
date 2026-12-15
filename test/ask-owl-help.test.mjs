@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchAskQuery} from '../lib.mjs';
+import {matchAskQuery,agendaCoverage} from '../lib.mjs';
 
-// New-user matrix for Owl AI. Written from the questions a first-time
+// New-user matrix for Owl. Written from the questions a first-time
 // visitor actually asks (what is this, where do I start, what do the words
 // mean, can I buy here, why is it empty), in casual/typo Indonesian and
 // English plus the other 10 UI languages — not from the keyword lists.
@@ -64,7 +64,10 @@ const HELP={
  watchpin:['cara tambah ke pantauan','gimana nambah watchlist','pin itu apa','alert ada ga','notifikasi gimana',
   'how do i add to my watchlist','is there a notification','¿Cómo agrego a favoritos?','关注列表怎么添加','알림 있어요','แจ้งเตือนมีไหม'],
  wallet:['wallet aman ga','cara cek wallet','read-only wallet','connect wallet perlu ga','alamat publik itu apa',
-  'is the wallet check safe','seed phrase','¿La billetera es segura?','钱包安全吗','지갑 안전해요','กระเป๋าปลอดภัยไหม'],
+  'is the wallet check safe','seed phrase','private key','what is a seed phrase',
+  'kunci pribadi','frasa pemulihan','apa itu kunci pribadi','apa itu frasa pemulihan',
+  'kunci pribadinya apa','frasa pemulihannya','arti kunci pribadi','kunci pribadi saya',
+  '¿La billetera es segura?','钱包安全吗','지갑 안전해요','กระเป๋าปลอดภัยไหม'],
  newsagenda:['di mana lihat berita','berita dan agenda di mana','cara lihat jadwal','where is the news',
   'where can i see the agenda','新闻在哪看','뉴스 어디서 봐요'],
  settings:['cara ganti bahasa','ganti mata uang ke rupiah','dark mode gimana','tema gelap','bahasa',
@@ -87,20 +90,20 @@ const HELP={
 };
 
 for(const [topic,queries] of Object.entries(HELP))
-  test(`Owl AI new-user help: ${topic} (${queries.length} phrasings)`,()=>{
+  test(`Owl new-user help: ${topic} (${queries.length} phrasings)`,()=>{
     for(const q of queries){
       const r=m(q);
       assert.deepEqual([r.kind,r.topic],['help',topic],`"${q}" -> ${r.kind}/${r.topic||''}`);
     }
   });
 
-test('Owl AI help keeps the named asset for its button',()=>{
+test('Owl help keeps the named asset for its button',()=>{
   assert.equal(m('gmn liat tesla').assetId,'tsla');
   assert.equal(m('simulator tesla').assetId,'tsla');
   assert.equal(m('kenapa harga tesla beda').assetId,'tsla');
 });
 
-test('Owl AI help never swallows data, assets or prediction asks',()=>{
+test('Owl help never swallows data, assets or prediction asks',()=>{
   const guards=[
     ['tesla','asset'],['TSLAx','asset'],['gimana tesla','asset'],['harga tesla sekarang','asset'],
     ['nvda','asset'],['bitcoin','coin'],['harga BTC sekarang','coin'],['how is bitcoin','coin'],
@@ -110,6 +113,8 @@ test('Owl AI help never swallows data, assets or prediction asks',()=>{
     ['drift setelah tutup','drift'],['semua token','breadth'],['bitcoin besok naik?','prediction'],
     ['should I buy Tesla?','prediction'],['prediksi tesla','prediction'],['target harga bitcoin','prediction'],
     ['xyzzy plugh','unknown'],['','unknown'],
+    // Only the full secret phrases are wallet asks, not their lone words.
+    ['kunci','unknown'],['frasa','unknown'],['pemulihan','unknown'],['kunci publik','unknown'],
   ];
   for(const [q,kind] of guards) assert.equal(m(q).kind,kind,`"${q}" -> ${m(q).kind}/${m(q).topic||''}`);
   assert.equal(m('berita solana').coinId,'solana');
@@ -121,7 +126,7 @@ test('Owl AI help never swallows data, assets or prediction asks',()=>{
 // real internal destinations. T strings are stubbed by key name here (their
 // 12-language completeness is the i18n packs' job); ASK_HELP itself must be
 // complete, and no answer may contain undefined or a dead view.
-test('Owl AI help answers render in 12 languages with real buttons',async()=>{
+test('Owl help answers render in 12 languages with real buttons',async()=>{
   const {readFileSync}=await import('node:fs');
   const src=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
   const code=src.slice(src.indexOf('const ASK_HELP={'),src.indexOf('let askLog=[];'));
@@ -132,14 +137,17 @@ test('Owl AI help answers render in 12 languages with real buttons',async()=>{
   const data={assets:[{id:'tsla',token:'TSLAx',summary:{}}],market:{open:false,closeTime:'16:00'}};
   const esc=v=>String(v??'').replace(/[&<>"]/g,'');
   const fill=(str,o)=>Object.entries(o).reduce((a,[k,v])=>a.replaceAll('{'+k+'}',v),str);
-  const make=new Function('getLang','data','esc','fill','ICON',
-    'const lang=undefined;'+code.replace('ASK_HELP[lang]','ASK_HELP[getLang()]').replace('ASK_AI[lang]','ASK_AI[getLang()]')+';return {ASK_HELP,ASK_AI,askHelpHTML}');
-  const {ASK_HELP,ASK_AI,askHelpHTML}=make(()=>lang,data,esc,fill,{arrowR:'<svg></svg>'});
+  const dep=name=>src.split('\n').find(l=>l.startsWith('const '+name));
+  const deps=['LOCALES=','AGENDA_COVERAGE=','agendaCoverageNote=','LEARN_SOURCES_MORE='].map(dep);
+  assert.ok(deps.every(Boolean),'coverage/sources dependencies found');
+  const make=new Function('getLang','data','esc','fill','ICON','agendaCoverage',
+    'const lang=undefined;'+(deps.join('\n')+'\n'+code).replace('ASK_HELP[lang]','ASK_HELP[getLang()]').replace('ASK_AI[lang]','ASK_AI[getLang()]').replaceAll('AGENDA_COVERAGE[lang]','AGENDA_COVERAGE[getLang()]').replaceAll('LOCALES[lang]','LOCALES[getLang()]').replaceAll('LEARN_SOURCES_MORE[lang]','LEARN_SOURCES_MORE[getLang()]')+';return {ASK_HELP,ASK_AI,askHelpHTML}');
+  const {ASK_HELP,ASK_AI,askHelpHTML}=make(()=>lang,data,esc,fill,{arrowR:'<svg></svg>'},agendaCoverage);
   assert.deepEqual(Object.keys(ASK_HELP).sort(),[...langs].sort());
   for(const l of langs) for(const k of keys)
     assert.ok(ASK_HELP[l][k]?.length>30,`${l}.${k}`);
   const t=new Proxy({},{get:(_,k)=>k==='sessionWindow'?'09:30-{close}':String(k)});
-  const views=['today','market','asset','coin','fx','list','news','watch','learn','ask'];
+  const views=['today','market','asset','coin','fx','list','news','watch','wallet','learn','ask'];
   let n=0;
   for(const l of langs){lang=l;
     for(const topic of Object.keys(HELP)){
@@ -154,17 +162,17 @@ test('Owl AI help answers render in 12 languages with real buttons',async()=>{
   assert.match(askHelpHTML({topic:'simulator',assetId:'tsla'},t,()=>''),/data-ask-sim="tsla"/);
   assert.match(askHelpHTML({topic:'missing'},t,()=>''),/data-ask-refresh/);
   assert.doesNotMatch(askHelpHTML({topic:'check'},t,()=>''),/data-ask-crypto/);
-  assert.match(askHelpHTML({topic:'notai'},t,()=>''),/Sebagian/);
+  assert.match(askHelpHTML({topic:'notai'},t,()=>''),/Namanya Owl Assistant/);
   // Gate 7 dynamic labels: every language names Cloudflare only for a real
   // AI answer, and the intro never promises the model is up.
   assert.deepEqual(Object.keys(ASK_AI).sort(),[...langs].sort());
   for(const l of langs){for(const k of ['badge','label','loading','note','about']) assert.ok(ASK_AI[l][k]?.length>5,`${l}.${k}`);
-    assert.match(ASK_AI[l].label,/Cloudflare/);assert.match(ASK_AI[l].label,/CoinGecko/)}
+    assert.match(ASK_AI[l].label,/Cloudflare/)}
   assert.ok(src.includes("fetch('/api/ask'"),'page is wired to the server endpoint');
-  assert.ok(src.includes("m.kind==='prediction'||m.kind==='watch'"),'prediction and watchlist never reach a model');
+  assert.ok(src.includes("['asset','thin','gap','drift','breadth'].includes(m.kind)"),'data kinds are named in the model routing');
 });
 
-test('Owl AI unicode layer keeps help and still finds data topics',async()=>{
+test('Owl unicode layer keeps help and still finds data topics',async()=>{
   const {readFileSync}=await import('node:fs');
   const src=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
   const code=src.slice(src.indexOf('const normalizeAskU='),src.indexOf('// New-user help answers'));
@@ -191,4 +199,15 @@ test('gate 17 app concepts answer, general questions still do not',()=>{
  for(const [q,topic] of cases) assert.equal(m(q).topic,topic,q);
  for(const q of ['cuaca hari ini?','who won the football?']) assert.equal(m(q).kind,'unknown',q);
  assert.equal(m('harga Tesla besok?').kind,'prediction');
+});
+
+test('Gate 19 basic concepts are answered, not unknown',()=>{
+  const cases=[['Apa itu saham','def-stock'],['Apa itu bursa','def-exchange'],
+   ['what is a stock','def-stock'],['what is a stock exchange','def-exchange'],
+   ['apa itu token','def-token'],['apa itu Solana','def-solana'],
+   ['apa itu dividen','def-dividend'],['apa itu token saham','def-rwa'],
+   ['apa itu ETF','def-etf'],['apa itu pool','def-pool'],['token apa aja','check']];
+  for(const [q,topic] of cases){
+    const m=matchAskQuery(q,{assets});
+    assert.equal(m.kind,'help',q);assert.equal(m.topic,topic,q)}
 });

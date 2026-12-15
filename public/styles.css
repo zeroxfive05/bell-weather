@@ -146,7 +146,12 @@ h1 span{color:var(--green)}
 .preset{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 15px;font-weight:600;min-height:44px}
 .preset.on{background:var(--ink);color:var(--lime)}
 input[type=range]{width:100%;accent-color:var(--green);height:36px;margin:2px 0 0}
-.scale-labels{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:2px}
+/* Log slider 10-100000: 1000 is exactly 50%, but space-between put the
+   middle label off-centre by half the end labels' width difference
+   (gap B009: label centre 317.5 vs track centre 337). Equal side
+   columns pin it to 50% in every currency. */
+.scale-labels{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);font-size:14px;color:var(--muted);margin-top:2px}
+.scale-labels>span:last-child{justify-self:end;text-align:right}
 .amount-row{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
 .amount-row label{font-size:14px;color:var(--muted);font-weight:600}
 input[type=text].custom-amount{display:block;width:170px;font:inherit;font-size:17px;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:4px;background:white;color:var(--ink)}
@@ -572,7 +577,7 @@ footer{display:block}
 .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:28px;width:100%}
 .foot-brand-col p{color:var(--muted);max-width:300px;line-height:1.5}
 .foot-grid nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.foot-grid h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 10px}
+.foot-grid h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 10px}
 .foot-grid nav a,.foot-grid nav button{color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;background:none;border:0;padding:5px 0;font-family:inherit;cursor:pointer;text-align:left;min-height:32px}
 .foot-grid nav a:hover,.foot-grid nav button:hover{color:var(--green)}
 @media(max-width:980px){.other-grid{grid-template-columns:1fr 1fr}.foot-grid{grid-template-columns:1fr 1fr}}
@@ -609,7 +614,7 @@ footer{display:block}
 /* Real pool candles: same hairline grid, per-interval volume. */
 .chart-box .candle.up line{stroke:#2bd98d}.chart-box .candle.up rect{fill:#2bd98d}
 .chart-box .candle.down line{stroke:#f06a7a}.chart-box .candle.down rect{fill:#f06a7a}
-.chart-box .candle line{stroke-width:1}
+.chart-box .candle line{stroke-width:1.5}
 .candle-meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:14px}
 .candle-meta b{color:var(--ink)}
 .mode-seg{flex:none}
@@ -702,6 +707,26 @@ h1{letter-spacing:-.035em}
 .v-price small{color:var(--muted);font-size:12px;font-weight:500}
 .v-price b{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .v-price .up{color:#2bd98d}.v-price .down{color:#f06a7a}
+/* Gate20 detail header (build w): identity, real market context and price
+   share one measured grid instead of two islands around a void. Scoped to
+   #d-summary; logo seats, icon tiles and polish surfaces are untouched. */
+#d-summary .v-head{display:grid;grid-template-columns:minmax(210px,340px) minmax(240px,1fr) auto;align-items:center;gap:24px}
+#d-summary .v-context{min-width:0;display:grid;gap:5px;padding:2px 24px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#d-summary .v-context-lab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
+#d-summary .v-context small{color:var(--muted);font-size:12px;font-weight:500;line-height:1.3}
+#d-summary .v-context-lab b{flex:none;font-size:13px;font-variant-numeric:tabular-nums}
+#d-summary .v-context .spark{display:block;width:100%;height:44px}
+#d-summary .v-context .spark polyline{vector-effect:non-scaling-stroke}
+#d-summary .v-context-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#d-summary .v-context-stats>span{display:grid;gap:3px;min-width:0}
+#d-summary .v-context-stats b{font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:1023px){
+ #d-summary .v-head{grid-template-columns:minmax(180px,270px) minmax(200px,1fr) auto;gap:18px}
+ #d-summary .v-context{padding:2px 18px}}
+@media(max-width:768px){
+ #d-summary .v-head{grid-template-columns:minmax(0,1fr) auto;gap:12px 10px}
+ #d-summary .v-context{grid-column:1/-1;grid-row:2;padding:10px 0 0;border-left:0;border-right:0;border-top:1px solid var(--line)}
+ #d-summary .v-context .spark{height:34px}}
 .v-status{display:flex;align-items:center;gap:18px;margin-top:18px;padding:16px 18px;background:#12151a;border:1px solid var(--line);border-radius:18px}
 .v-status .lights{flex-direction:row;padding:7px 9px;gap:7px}
 .v-status .lights i{width:13px;height:13px}
@@ -1181,7 +1206,7 @@ h1 span{color:var(--green)}
 .wallet-safe{color:var(--warnink)}
 .wallet-form input{background:var(--inset);border-color:var(--line);color:var(--ink)}
 footer{border-top-color:var(--line);color:var(--muted);font-size:13.5px}
-.foot-grid h3{letter-spacing:0;text-transform:none;font-size:13px;color:var(--ink)}
+.foot-grid h2{letter-spacing:0;text-transform:none;font-size:13px;color:var(--ink)}
 .foot-grid nav a,.foot-grid nav button{color:var(--muted);font-weight:500;font-size:13.5px}
 .skip{background:var(--ink);color:var(--onink)}
 body[data-view=asset] #glance{display:none}
@@ -1591,7 +1616,7 @@ body[data-view=today] #ask{order:8}body[data-view=today] #context{order:9}
 /* ===== 2026-12-12 full checklist pass vs top-tier references.
    Colour/type/spacing/radius/border/shadow/icons/logos/header/search/tabs/
    filters/table/chart/cards/footer/hover/loading/empty/error/a11y. ===== */
-:root,html[data-theme=light]{--faint:#687182;--line:#e3e6eb}
+:root,html[data-theme=light]{--faint:#606979;--line:#e3e6eb} /* QA-I C112: #687182 4.35:1 di --mint (.ask-a .ask-meta), 4.43 di --paper, 4.08 di --soft; #606979 = 4.90/4.99/4.59, tetap lebih muda dari --muted */
 html[data-theme=dark]{--faint:#8b95a5}
 body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .glance-logo{width:40px;height:40px;border-radius:11px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line);flex:none}
@@ -1821,6 +1846,14 @@ body[data-view=asset] #detail,body[data-view=coin] #coin{order:3}
 .other-id .avatar{width:34px;height:34px;flex-basis:34px}
 .asset-id,.other-id{gap:11px;align-items:center}
 .flag{object-fit:cover;vertical-align:middle}
+/* Browser Auto Dark (Chrome/Quetta) repaints a light-pinned page and
+   recolours small flag/currency SVGs and greyscale logos with it
+   (measured: FR #0055a4 -> #8cb8ff, CN #de2910 -> #ff502a). Images keep
+   their own colours: the documented per-element opt-out, no filters.
+   The light attribution logos carry dark text, so they also keep the
+   paper seat they already sit on in the light theme. */
+img{color-scheme:only light}
+.logo-light{background:var(--paper);forced-color-adjust:none}
 .cg-logo{background:#fff;border-radius:8px;padding:5px 9px;box-shadow:0 0 0 1px var(--line)}
 @media(max-width:768px){
  .market-table .asset .avatar,.crypto-row .avatar,.preview-row .avatar{width:34px;height:34px;flex-basis:34px}
@@ -1910,7 +1943,7 @@ body[data-view=ask] #ask{display:block;order:3;margin-top:14px}
 .ask-q{justify-self:end;max-width:85%;background:var(--ink);color:var(--onink,#fff);border-radius:16px 16px 4px 16px;
  padding:9px 14px;font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .ask-a{background:var(--inset);border:1px solid var(--line2);border-radius:16px 16px 16px 4px;padding:14px;font-size:14px;line-height:1.5;min-width:0}
-.ask-a h3{margin:0 0 8px;font-size:15.5px}
+.ask-a h2{margin:0 0 8px;font-size:15.5px}
 .ask-a p{margin:6px 0}
 .ask-meta{color:var(--faint);font-size:11.5px;margin-top:10px!important;border-top:1px solid var(--line2);padding-top:8px}
 .ask-head{display:flex;align-items:center;gap:11px;min-width:0}
@@ -2087,7 +2120,7 @@ button.fx-item:hover,button.fx-item:focus-visible{border-color:var(--green)}
  .heat-tile b{font-size:11px;letter-spacing:-.02em}
  .heat-tile span{font-size:12px}.heat-tile small{font-size:10.5px}
 }
-.news-photo:empty{background:var(--card2,var(--line)) url(/icon-192.png) center/64px no-repeat;opacity:.92}
+.news-photo:empty{background:var(--card2,var(--line)) url(/icon-96.webp) center/64px no-repeat;opacity:.92}
 
 /* Live fix 2026-12-13 (user phone): the header's backdrop-filter makes a
    stacking context, so on phones (static header) the masked global strip
@@ -2125,7 +2158,7 @@ header{z-index:120}
 .cal-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
 .cal-row{display:grid;grid-template-columns:132px 78px 118px minmax(0,1fr) 132px 142px;gap:14px;align-items:center;
  padding:8px 16px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
-.cal-cols{border-top:0;padding:9px 16px 7px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.cal-cols{border-top:0;padding:9px 16px 7px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .cal-cols span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal-date{background:var(--soft);border-top:1px solid var(--line2);padding:6px 16px;font-size:12.5px;font-weight:600;letter-spacing:.01em}
 .cal-card .cal-date:first-of-type{border-top-color:var(--line)}
@@ -2274,12 +2307,12 @@ body[data-view=learn] #learn{display:none}
 .lr{display:grid;gap:24px;padding:22px 0 10px;font-size:15px}
 .lr h2,.lr h3,.lr h4,.lr p{margin:0}
 .lr-sec-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.lr-sec-head h3{font-size:19px;letter-spacing:-.02em;font-weight:600}
+.lr-sec-head h2{font-size:19px;letter-spacing:-.02em;font-weight:600;line-height:inherit;text-wrap:wrap}
 .lr-count{display:grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:999px;
  background:var(--soft);color:var(--muted);font-size:13px;font-weight:600}
 .lr-note{color:var(--muted);font-size:13.5px;line-height:1.5}
 .lr-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;scroll-margin-top:90px;min-width:0}
-.lr-card>h3{font-size:17px;letter-spacing:-.02em;font-weight:600;margin-bottom:7px}
+.lr-card>h2{font-size:17px;letter-spacing:-.02em;font-weight:600;line-height:inherit;text-wrap:wrap;margin-bottom:7px}
 .lr-card>p{color:var(--muted);line-height:1.6}
 .lr-card>p+.lr-note{margin-top:8px}
 /* Hero + scale */
@@ -2322,10 +2355,10 @@ html[data-theme=dark] .lr-step-n{color:#0b1512}
 .lr-step-go{color:var(--faint);font-size:17px;flex:none}
 /* Why a price can be off */
 .lr-why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.lr-why article{display:flex;gap:13px;background:var(--inset);border:1px solid var(--line2);border-radius:16px;padding:16px;min-width:0}
+.lr-why article{display:flex;align-items:center;gap:13px;background:var(--inset);border:1px solid var(--line2);border-radius:16px;padding:16px;min-width:0}
 .lr-why-n{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;
  background:var(--soft);color:var(--muted);font-weight:600;font-size:14px}
-.lr-why h4{font-size:15.5px;font-weight:600;line-height:1.35;margin-bottom:5px}
+.lr-why h3{font-size:15.5px;font-weight:600;line-height:1.35;letter-spacing:inherit;margin-bottom:5px}
 .lr-why p{color:var(--muted);font-size:14px;line-height:1.6}
 /* Real example + seven checks */
 .lr-main{display:grid;grid-template-columns:minmax(360px,5fr) minmax(0,7fr);gap:16px;align-items:start}
@@ -2424,7 +2457,7 @@ html[data-theme=dark] .lr-check.open .lr-check-n{color:#0b1512}
 .lr-inside .lr-panel{padding-bottom:14px}
 /* Next steps */
 .lr-ctas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.lr-cta{display:flex;align-items:flex-start;gap:13px;text-align:left;background:var(--card);
+.lr-cta{display:flex;align-items:center;gap:13px;text-align:left;background:var(--card);
  border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);min-width:0}
 .lr-cta:hover{border-color:var(--faint);background:var(--hover)}
 .lr-cta-ico{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--soft);color:var(--green)}
@@ -2432,7 +2465,6 @@ html[data-theme=dark] .lr-check.open .lr-check-n{color:#0b1512}
 .lr-cta-copy{display:grid;gap:4px;flex:1;min-width:0}
 .lr-cta-copy b{font-size:16.5px;font-weight:600}
 .lr-cta-copy span{color:var(--muted);font-size:14px;line-height:1.55}
-.lr-cta .lr-step-go{margin-top:8px}
 @media(max-width:1023px){
  .lr-main,.lr-lower{grid-template-columns:minmax(0,1fr)}
  .lr-hero{gap:22px}
@@ -2455,16 +2487,16 @@ html[data-theme=dark] .lr-check.open .lr-check-n{color:#0b1512}
  .lr-scale-labels>span{gap:8px;flex-wrap:nowrap}
  .lr-scale-labels span span{margin-left:auto;font-weight:600}
  .lr-scale-labels b{font-size:15.5px}
- .lr-sec-head h3{font-size:20px}
+ .lr-sec-head h2{font-size:20px}
  .lr-sec-head{flex-wrap:wrap}
  .lr-steps::before{display:none}
  .lr-steps{gap:10px}
  .lr-step{min-height:70px;padding:13px 15px}
  .lr-step b{font-size:16px}
  .lr-why{gap:10px}
- .lr-why h4{font-size:16.5px}
+ .lr-why h3{font-size:16.5px}
  .lr-card{padding:17px 16px}
- .lr-card>h3{font-size:18px}
+ .lr-card>h2{font-size:18px}
  .lr-live-id b{font-size:18px}
  .lr-live-price b{font-size:19px}
  .lr-live-words b{font-size:20px}
@@ -2525,6 +2557,15 @@ html[data-theme=dark] .lr-check.open .lr-check-n{color:#0b1512}
 .hs-num em{display:flex;align-items:center;gap:5px;justify-content:flex-end;font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}
 .hs-note{margin:0;padding:16px 12px;color:var(--muted);font-size:14.5px;line-height:1.5}
 .hs-note b{color:var(--ink)}
+/* mintFailureHTML renders a bare <p role="alert"> (shared with the home
+   checker, so it carries no hs-note class): inside the header dropdown it
+   kept the browser 1em paragraph margin, body font and only the box's 6px
+   inset, unlike every loading/bad-mint/no-results note. Same note metrics,
+   scoped to the dropdown; group/source/note paragraphs are untouched. */
+.hs-box>p:not(.hs-group):not(.hs-src):not(.hs-note){margin:0;padding:16px 12px;color:var(--muted);font-size:14.5px;line-height:1.5}
+.hs-box>[data-mint-retry]{margin:0 12px 10px}
+/* A long mint scrolled to its end touched the native search clear icon. */
+.head-search input::-webkit-search-cancel-button{margin-left:8px}
 .hs-src{margin:6px 0 0;padding:10px 12px 6px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600}
 @media(max-width:768px){
  .hs-box{max-height:min(62vh,520px)}
@@ -2837,7 +2878,7 @@ body.menu-lock{overflow:hidden}
  border-radius:18px;box-shadow:var(--shadow);padding:16px 14px}
 .drop-cols{display:grid;grid-template-columns:1.15fr 1fr .9fr;gap:8px 22px}
 .drop-col>p,.menu-group-head{margin:4px 10px 6px;font-size:11px;font-weight:600;
- letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+ letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .menu-row{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:7px 10px;
  border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;
  font-size:14px;font-weight:500;text-align:left;cursor:pointer}
@@ -3245,7 +3286,7 @@ body[data-view=market] #globalStrip{display:none}
     the right half of the phone footer empty. */
  .foot-grid nav:last-child{grid-column:1/-1;display:grid;
   grid-template-columns:1fr 1fr;gap:0 20px}
- .foot-grid nav:last-child h3{grid-column:1/-1}
+ .foot-grid nav:last-child h2{grid-column:1/-1}
 }
 
 /* Gate 4, Gemini claims verified against the app (2026-12-13): the strip
@@ -3310,8 +3351,8 @@ html[data-theme=light] .logo-dark,html[data-theme=dark] .logo-light{display:none
  .detail-tabs button{flex:1 1 auto!important;white-space:normal;padding:8px 7px!important}
 }
 
-body[data-view=today] #hero{order:1!important}body[data-view=today] #guide{order:2!important;display:block}
-body[data-view=today] #notice{order:3!important}body[data-view=today] #glance{order:4!important}
+body[data-view=today] #hero{order:1!important}body[data-view=today] #notice{order:2!important}
+body[data-view=today] #guide{order:3!important;display:block}body[data-view=today] #glance{order:4!important}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .checker-chips .ask-chip.on{background:transparent;color:var(--ink)}
 .checker-id>span{display:grid;flex:1;min-width:0}.checker-id .sol-badge{display:inline}
@@ -3737,7 +3778,7 @@ button.fx-item .w-star{margin:-11px -11px -11px -4px}
  #amount{height:44px}
  .filing-form{letter-spacing:0}
  .foot-grid{gap:14px 20px}
- .foot-grid h3{margin:2px 0 6px}
+ .foot-grid h2{margin:2px 0 6px}
  .attribution{gap:6px}
  .fx-footer{margin-top:10px}
  /* Owl AI phone: no narrow outer card, a two-tier composer, and four
@@ -4631,8 +4672,8 @@ body[data-view=wallet] #wallet{max-width:none}
    full-width secondary actions, real existing columns (24h, 7d spark,
    labelled liquidity) close the empty middles of preview/watch/catalog
    rows, and the Today rail carries the next official agenda dates so
-   both columns end together. References: hidden_files/references +
-   top-tier PC/HP 2026-12-13 (dense aligned tables, bounded chat column,
+   both columns end together. References: top-tier PC/HP
+   patterns, 2026-12-13 (dense aligned tables, bounded chat column,
    44px targets); Nielsen consistency, Gestalt proximity, WCAG targets. */
 .preview-card .news-head{justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:10px 0 6px}
 .rail-event{display:grid;gap:2px;padding:8px 6px;border:0;border-top:1px solid var(--line2);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:8px;min-height:44px}
@@ -4668,7 +4709,8 @@ body[data-view=wallet] #wallet{max-width:none}
  .cat-liq{display:block;text-align:right;white-space:nowrap;font-weight:600}
  .cat-meta-liq{display:none}
  .cat-row,.cat-head{grid-template-columns:minmax(200px,1fr) 100px 120px 100px 96px 76px;justify-content:space-between}
- #preview .preview-row{grid-template-columns:minmax(220px,1fr) 140px 130px 180px 84px}
+ /* QA-H: VEF nyata 143,89px > jalur 140px tetap (meluber+tidak segaris) */
+ #preview .preview-row{grid-template-columns:minmax(220px,1fr) minmax(140px,max-content) 130px 180px 84px}
  .plain-side{display:flex;flex-direction:column;gap:10px}
  .plain-side .watch{margin-top:auto}
  .ladder>p{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -4687,7 +4729,7 @@ body[data-view=wallet] #wallet{max-width:none}
  body[data-view=today] #soon{display:none}
  .preview-spark{display:block;justify-self:center}
  .preview-spark .spark{width:110px;height:32px}
- #preview .preview-row{grid-template-columns:minmax(240px,1fr) 130px 140px 130px 180px 84px}
+ #preview .preview-row{grid-template-columns:minmax(240px,1fr) 130px minmax(140px,max-content) 130px 180px 84px}
  .list-rows{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
  .list-rows:has(>:only-child){grid-template-columns:minmax(0,460px)!important}
 }
@@ -4797,24 +4839,37 @@ body[data-view=wallet] #wallet{max-width:none}
 .checker-why-cell.good,.v-rows li.good{background:var(--goodbg)}
 .checker-why-cell.mid,.v-rows li.mid{background:var(--warnbg)}
 .checker-why-cell.bad,.v-rows li.bad{background:var(--badbg)}
-.checker-why-cell{border-color:transparent;align-items:flex-start}
-.checker-why-top strong{font-size:19px;font-weight:700;letter-spacing:-.01em}
-.checker-why-copy{gap:4px}
-.v-rows{display:grid;gap:8px}
-.v-rows li{border:0;border-radius:12px;padding:11px 13px;align-items:flex-start}
-.v-rows strong{font-size:16px;font-weight:700}
-.v-row-copy{display:grid;gap:3px;flex:1;min-width:0}
-.why-meter{display:block;margin-top:5px}
-.why-track{position:relative;display:block;height:7px;border-radius:99px;background:var(--card);border:1px solid var(--line2)}
+.checker-why-cell{border-color:transparent;align-items:center;padding:14px 16px;border-radius:14px;gap:14px}
+.v-rows{display:grid;gap:10px}
+.v-rows li{border:0;border-radius:14px;padding:14px 16px;align-items:center;gap:14px}
+/* Gate20 why cards, one system (Today checker + detail): the value lives
+   inside the copy column, so every bar starts and ends on the same two
+   verticals whatever the number's width; title and value share a baseline,
+   numbers keep a full 16px from the card edge, and the meter/session foot
+   is pinned to the card bottom so a stretched card never floats its bar. */
+.checker-why-copy,.v-rows .v-row-copy{display:grid;grid-template-rows:auto 1fr auto;gap:4px;flex:1;min-width:0;align-self:stretch}
+.why-top{display:flex;align-items:baseline;justify-content:space-between;gap:18px;min-height:24px}
+.why-top b{font-size:14.5px;font-weight:600;line-height:1.35;min-width:0}
+.why-top strong{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.checker-why-copy>small,.v-rows .v-row-copy>small{color:var(--muted);font-size:13px;line-height:1.45}
+.why-session{display:flex;align-items:center;gap:8px;min-height:27px;margin-top:8px;color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.why-session i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--muted)}
+.good .why-session i{background:var(--up)}
+.mid .why-session i{background:#d97706}
+/* Icon tile sits at the card's vertical centre; the value stays on the label line. */
+.v-rows .why-tile{align-self:center}
+.why-meter{display:block;margin-top:8px}
+.why-track{position:relative;display:block;height:8px;border-radius:99px;background:var(--card);border:1px solid var(--line2)}
 .why-track i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--teal)}
 .good .why-track i{background:var(--up)}
 .mid .why-track i{background:#d97706}
 .bad .why-track i{background:var(--down)}
-.why-track em{position:absolute;top:-2px;width:2px;height:11px;border-radius:2px;background:var(--muted);transform:translateX(-50%)}
-.why-ticks{position:relative;display:block;height:14px}
-.why-ticks small{position:absolute;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.why-ticks small.end{transform:translateX(-90%)}
-@media(min-width:1024px) and (max-width:1150px){.checker-why-top strong{font-size:16px}.checker-why-top{gap:8px}}
+.why-track em{position:absolute;top:-2px;width:2px;height:12px;border-radius:2px;background:var(--muted);transform:translateX(-50%)}
+.why-ticks{position:relative;display:block;height:16px;margin-top:3px}
+.why-ticks small{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;line-height:16px;color:var(--muted);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.why-ticks small.start{left:0;transform:none}
+.why-ticks small.end{right:0;left:auto;transform:none}
+@media(min-width:1024px) and (max-width:1150px){.checker-why-top strong{font-size:16px}.checker-why-top{gap:12px}}
 
  /* Gate 18: Thai phone nav labels need room for stacked marks (the shared
     1.15 clipped them); short pages keep the footer at the viewport bottom
@@ -4827,3 +4882,2122 @@ main{flex:1 0 auto;width:100%}
 footer{flex:none;width:100%}
 #appNav{width:100%}
 @media(max-width:768px){#appNav{width:auto}}
+
+/* ===== Gate 19 (2026-12-14 user videos + full state audit) =====
+   One active state per group: hover never imitates active, focus is a
+   distinct outline, transitions never move or stack text. */
+button,a,summary{transition:background-color .12s,color .12s,border-color .12s,opacity .12s}
+.asset:hover,.preview-row:hover,.cat-row:hover,.heat-tile:hover,.hl-row:hover,.rail-row:hover,.other-card:hover{transform:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 65%,transparent);outline-offset:2px}
+.detail-tabs button,.mkt-tab{border-bottom:2px solid transparent}
+.detail-tabs button:hover,.mkt-tab:hover{background:var(--hover);border-bottom-color:transparent}
+.detail-tabs button:focus-visible,.mkt-tab:focus-visible{background:transparent;border-bottom-color:transparent}
+.detail-tabs button.on,.detail-tabs button.on:hover,.detail-tabs button.on:focus-visible,
+.mkt-tab.on,.mkt-tab.on:hover,.mkt-tab.on:focus-visible{border-bottom-color:var(--teal);color:var(--ink)}
+.tab:hover,.ask-chip:hover,.preset:hover,.seg-btn:hover,.cal-seg-btn:hover,.checker-chips .ask-chip:hover{background:var(--hover)}
+.tab.on:hover,.ask-chip.on:hover,.preset.on:hover,.seg-btn.on:hover,.cal-seg-btn.on:hover{background:var(--teal);color:var(--onteal)}
+.checker-chips .ask-chip.on{background:var(--teal);color:var(--onteal);border-color:var(--teal)}
+.checker-presets button.on{background:var(--teal);color:var(--onteal);border-color:var(--teal)}
+.sort-head.on{color:var(--teal)}
+.lang-option:hover{background:var(--hover)}
+.lang-option.on{background:var(--mint)}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Distance colour: close/mid/far from the comparison price, sign kept. */
+.gap-close{color:var(--up)}.gap-mid{color:var(--warnink)}.gap-far{color:var(--down)}
+.heat-tile.gap-close{background:color-mix(in srgb,var(--up) calc(var(--k,.2)*55%),var(--card));color:var(--ink)}
+.heat-tile.gap-mid{background:color-mix(in srgb,#d97706 calc(var(--k,.2)*55%),var(--card));color:var(--ink)}
+.heat-tile.gap-far{background:color-mix(in srgb,var(--down) calc(var(--k,.2)*60%),var(--card));color:var(--ink)}
+.heat-tile{min-height:76px;position:relative}
+.heat-tile .w-star{min-width:44px;min-height:44px;display:grid;place-items:center}
+.gap-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 12px;font-size:12.5px;font-weight:600}
+.gap-legend span{display:inline-flex;align-items:center;gap:7px}
+.gap-legend i{width:14px;height:14px;border-radius:4px;background:currentColor;flex:none}
+.tick-btn{border:0;background:transparent;color:inherit;font:inherit;min-height:44px;cursor:pointer;border-radius:10px}
+.tick-btn:hover{background:var(--hover)}
+
+/* Dropdowns: solid search header, sane type, own scroll, never see-through. */
+.lang-menu,.chip-menu,#headSuggest,#marketDrop{background:var(--card);overscroll-behavior:contain}
+.cur-search-bar{position:sticky;top:0;z-index:5;background:var(--card);padding:10px;margin:-6px -6px 6px;border-bottom:1px solid var(--line2)}
+.cur-search{position:static!important;width:100%;font-size:16px!important;background:var(--inset)!important;
+ color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+.chip-menu.menu-up{top:auto!important;bottom:calc(100% + 8px)}
+.lang-menu .lang-option{min-height:44px}
+
+/* Real actions added in Gate 19 keep the existing card language. */
+.breadth-counts button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 12px;
+ border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.breadth-counts button:hover{border-color:var(--teal);background:var(--hover)}
+.card-go{display:inline-flex;align-items:center;gap:7px;min-height:44px;justify-self:start}
+.daily-tickers{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.daily-tickers>span{font-weight:600;color:var(--muted);font-size:13px}
+.verdict-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ border:1px solid var(--mintline);background:var(--mint);border-radius:14px;padding:9px 12px;margin:0 0 12px}
+.verdict-banner>span{display:inline-flex;align-items:center;gap:8px}
+.verdict-banner .ask-chip{min-height:44px}
+.checker-why-cell{font:inherit;color:var(--ink);text-align:left;cursor:pointer;width:100%}
+.pill-btn{border:0;background:transparent;padding:0;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.stats-rail button{border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+ display:grid;gap:2px;min-height:44px;padding:6px 8px;border-radius:10px;min-width:0}
+.stats-rail button:hover{background:var(--hover)}
+.soon-line{font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}
+.lr-scale-labels button{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;
+ display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border-radius:10px}
+.lr-scale-labels button:hover{background:var(--hover)}
+.rung{font:inherit;color:var(--ink);text-align:left;cursor:pointer;width:100%}
+.rung:hover{border-color:var(--teal)}
+.v-check-item{border-bottom:1px solid var(--line2)}
+.v-check-item summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 2px;cursor:pointer;list-style:none}
+.v-check-item summary::-webkit-details-marker{display:none}
+.v-check-item summary strong{margin-left:auto;white-space:nowrap}
+.v-check-chev{display:inline-flex;color:var(--faint);flex:none}
+.v-check-item[open] .v-check-chev{transform:rotate(180deg)}
+.v-check-item p{margin:0 0 12px 42px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.advanced-detail>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;
+ border:1px solid var(--line);border-radius:14px;background:var(--inset);cursor:pointer;list-style:none;font-weight:600}
+.advanced-detail>summary::-webkit-details-marker{display:none}
+.adv-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--card);color:var(--teal);flex:none}
+.adv-chev{margin-left:auto;display:inline-flex;color:var(--muted)}
+.advanced-detail[open] .adv-chev{transform:rotate(180deg)}
+.changed-card{padding:16px 18px}
+.changed-card h3{margin-bottom:6px}
+.changed-card p{margin:6px 0}
+.history-day{border-bottom:1px solid var(--line2)}
+.history-day summary{cursor:pointer;list-style:none;min-height:48px;align-items:center}
+.history-day summary::-webkit-details-marker{display:none}
+.history-day summary:hover{background:var(--hover)}
+.history-day-detail{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;background:var(--inset);
+ border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.history-day-detail>b{flex:1 1 100%}
+.history-day-detail>span{display:grid;gap:1px}
+.history-day-detail small{color:var(--muted)}
+.history-day-detail>small{flex:1 1 100%;font-size:12.5px;line-height:1.5}
+
+/* Score pills and row furniture sit on the row's centre line. */
+.market-table .asset,.preview-row,.cat-row,.hl-row,.watch-main{align-items:center}
+.score-chip{align-self:center;justify-self:center;vertical-align:middle}
+.m-num:has(>.score-chip){display:flex;align-items:center;justify-content:flex-end}
+.asset-id,.avatar,.w-star{align-self:center}
+.hl-num .score-chip{margin-left:auto}
+
+/* Footer identity + socials. */
+.foot-brand{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);
+ font:inherit;font-size:20px;font-weight:700;letter-spacing:-.02em;padding:4px 0;min-height:48px;cursor:pointer}
+.foot-brand img{border-radius:10px}
+.foot-socials{display:flex;gap:10px;margin:10px 0 14px}
+.foot-socials a{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);
+ border-radius:50%;color:var(--ink);background:var(--card)}
+.foot-socials a:hover{border-color:var(--teal);color:var(--teal)}
+.foot-socials .ico{width:20px;height:20px}
+
+/* Detail actions: equal cells, labels never squeezed into two ragged lines. */
+.v-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v-actions .v-btn{width:100%;min-height:48px;justify-content:center;text-align:center;white-space:normal;line-height:1.25}
+@media(min-width:769px){.v-actions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+
+/* Tablet Today: the rail is desktop-only, so the checker uses the whole
+   measure instead of leaving the right side empty at 980px. */
+@media(min-width:769px) and (max-width:1023px){
+ body[data-view=today] .checker{max-width:none;width:100%}
+ body[data-view=today] .hero{max-width:none}
+ body[data-view=today] .checker-why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* One Market search is visible on phones too. */
+@media(max-width:768px){
+ body[data-view=market] .market-tools .search{display:flex!important;width:100%;order:2}
+ body[data-view=market] .market-tools{display:flex;flex-wrap:wrap;gap:8px}
+ body[data-view=market] .market-tools .tabs{order:1}
+ .market-tools .search input{font-size:16px;min-height:48px;width:100%}
+}
+
+/* Sticky bars never cover the section they jump to. */
+#d-summary,#d-info,#d-simulator,#d-pools,#d-news,#d-similar,#d-history,.v-checks,#methodCard,#limitsCard,#privacyCard,#learnLive,#agenda,#highlights{scroll-margin-top:132px}
+@media(max-width:768px){
+ #d-summary,#d-info,#d-simulator,#d-pools,#d-news,#d-similar,#d-history,.v-checks{scroll-margin-top:104px}
+ #methodCard,#limitsCard,#privacyCard,#learnLive,#agenda,#highlights{scroll-margin-top:76px}
+ .detail-tabs{z-index:15;background:var(--paper)}
+ .mini-head{z-index:16}
+}
+
+/* Drawer opens from the side its button is on (left), solid, own scroll. */
+@media(max-width:768px){
+ .menu-panel{left:0;right:auto;border-left:0;border-right:1px solid var(--line);
+  box-shadow:18px 0 50px #00000030;width:min(360px,88vw)}
+ .menu-scroll{overscroll-behavior:contain}
+ body.menu-lock{overflow:hidden}
+ body.host-badge .menu-scroll{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ body.host-badge .lang-menu,body.host-badge .chip-menu{max-height:calc(100dvh - 210px)}
+}
+/* Host strip: the header pill already carries market open/closed and the
+   New York clock, so this reserved row shows only "Data updated HH.MM" on
+   the left (app.js hostStatusHTML); the badge's own corner stays untouched
+   and fully clear on the right. Height and right clearance are unchanged,
+   the phrase may wrap to a second line in long languages instead of
+   ellipsising, and desktop keeps no strip at all (footer clearance only). */
+.host-status{display:none}
+@media(max-width:768px){
+ body.host-badge #appNav{padding-bottom:env(safe-area-inset-bottom)}
+ body.host-badge .host-status{grid-column:1/-1;display:flex;align-items:center;
+  height:66px;padding:6px 196px 6px 14px;border-top:1px solid var(--line2);
+  font-size:12.5px;line-height:1.35;color:var(--muted);min-width:0}
+ .host-status>span{min-width:0}
+ .host-status time{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+}
+@media(max-width:380px){body.host-badge .host-status{padding-right:178px;font-size:11.5px}}
+@media(min-width:769px){body.host-badge footer{padding-bottom:92px}}
+
+/* Short pages: footer at the viewport bottom, content not stretched. */
+body{min-height:100dvh}
+main{flex:1 0 auto}
+.list-page .hl-row{min-height:64px}
+.cat-same-search{margin-top:2px}
+
+/* Gate 19 eye pass: score is the 9th cell now (range column added), so
+   the phone grid area must name it; asset sort head reads left. */
+.sort-head.asset-head{justify-content:flex-start;text-align:left}
+@media(max-width:768px){
+ .market-table .asset>*:nth-child(9){grid-area:score;align-self:center}
+}
+.lang-menu:has(>.cur-search-bar),.chip-menu:has(>.cur-search-bar){padding-top:0}
+.cur-search-bar{margin-top:0}
+
+.v-status[role=button],.check[role=button]{cursor:pointer}
+.v-status[role=button]:hover,.check[role=button]:hover{border-color:var(--teal)}
+.mini-head{cursor:pointer}
+.lr-live-top{border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+#d-checks{scroll-margin-top:132px}
+@media(max-width:768px){#d-checks{scroll-margin-top:104px}}
+
+.news-list{display:grid;gap:10px}
+.matching-news{display:flex;align-items:center;gap:14px;min-height:76px}
+.matching-news img{width:96px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:var(--soft)}
+.matching-news>span:nth-last-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.matching-news strong{line-height:1.4}
+.news-empty{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--inset);border:1px solid var(--line2);border-radius:12px;padding:12px 14px}
+.news-empty p{margin:0;color:var(--muted);flex:1 1 260px}
+.changed-compact{color:var(--muted);font-size:13.5px;line-height:1.55;margin:12px 0 4px}
+.changed-note{color:var(--faint);font-size:12.5px}
+@media(max-width:480px){.matching-news img{width:76px;height:58px}}
+.matching-news>span{flex:1 1 auto;min-width:0}
+.matching-news>span:last-child{flex:none}
+
+/* Gate 20 visual P0/P1: disclaimer/history/actions/tabs/chart/footer,
+   wallet dot, soon chevron, token info. Scoped overrides only. */
+@media(min-width:769px){
+ .fine{columns:1;max-width:78ch}
+ .market-head .liq-head{white-space:nowrap;max-width:none;display:inline-flex}
+ .v-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v-actions:has(>.v-btn:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.v-actions .v-btn{min-height:52px}
+.v-actions:has(>.v-btn:nth-child(3):last-child)>.v-btn:last-child{grid-column:1/-1}
+.history-day-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+.history-day-detail>b,.history-day-detail>small{grid-column:1/-1}
+.wallet-rows .daily-asset>span{display:block}
+.wallet-rows .dot{display:inline-block;margin-right:6px;vertical-align:-1px}
+.soon-line{flex-wrap:nowrap}
+.soon-copy{flex:1;min-width:0}
+.soon-line>.ico{flex:none;margin-left:auto}
+.info-grid{align-items:start}
+.info-row:has(.info-mint){grid-column:span 2}
+.info-mint{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+@media(max-width:768px){
+ .history-head,.history-row{grid-template-columns:60px minmax(0,1fr) minmax(0,.85fr) minmax(0,1.05fr);gap:10px}
+ .history-head{align-items:end;font-size:11px;line-height:1.3}
+ .history-row>*{min-width:0}
+ .detail-tabs[data-fade=r]::after,.detail-tabs[data-fade=lr]::after{content:none}
+ .detail-tabs[data-fade=r]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+ .detail-tabs[data-fade=lr]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+ .chart-head .seg:not(.mode-seg){overflow:visible;gap:2px;padding:3px;-webkit-mask-image:none;mask-image:none}
+ .chart-head .seg:not(.mode-seg) .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12px}
+ .chart-head .seg:has(>.seg-btn:nth-child(9)) .seg-btn:last-child{flex:1.5 1 0}
+ .chart-head:has(.mode-seg)>div:first-child{flex:1 1 100%}
+ .chart-head:has(.mode-seg) .mode-seg{order:2}
+ .chart-head:has(.mode-seg) .chart-expand{order:2;margin-left:auto}
+ .chart-head:has(.mode-seg) .seg:not(.mode-seg){order:3}
+ /* Empty Owl log only: suggestions sit near the fixed composer instead
+    of leaving the hole in the middle. QA dvh numbers before deploy. */
+ body[data-view=ask] .ask-panel:has(.ask-log:empty){display:flex;flex-direction:column;min-height:calc(100dvh - 228px)}
+ body.host-badge[data-view=ask] .ask-panel:has(.ask-log:empty){min-height:calc(100dvh - 294px)}
+ body[data-view=ask] .ask-panel:has(.ask-log:empty) .ask-rail{margin-top:auto}
+}
+@media(max-width:640px){
+ .history-day-detail{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .history-day-detail>span:nth-child(4){grid-column:1/-1}
+}
+@media(max-width:560px){
+ /* About nav is h3 + 5 items; revisit nth-child if items change. */
+ .foot-grid nav:last-child>:nth-child(2){grid-area:2/1}
+ .foot-grid nav:last-child>:nth-child(3){grid-area:3/1}
+ .foot-grid nav:last-child>:nth-child(4){grid-area:4/1}
+ .foot-grid nav:last-child>:nth-child(5){grid-area:2/2}
+ .foot-grid nav:last-child>:nth-child(6){grid-area:3/2}
+ .foot-grid nav a{display:block;padding:12px 0;min-height:44px}
+ .foot-grid nav a .ico{display:inline-block;vertical-align:-2px;margin-left:6px}
+}
+
+/* Publisher logos carry white padding in-file; keep real photos, but do
+   not let a logo become a large white thumbnail. */
+.matching-news img{width:64px;height:64px}
+@media(max-width:480px){.matching-news img{width:52px;height:52px}}
+
+/* Gate 20 first 30 seconds */
+.guide-compact{margin:10px 0;padding:12px 16px}
+.guide-compact h2{font-size:17px}
+.guide-compact ol{margin:4px 0 0;padding:0;font-size:13.5px;color:var(--muted)}
+.checker-example{justify-self:start;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.checker-meaning{color:var(--muted);font-size:12.5px;line-height:1.4}
+
+/* Gate 20 integration: A/B/C + visual safe fixes */
+html:has(body.menu-lock){overflow:hidden}
+.head-search{border:0}
+.head-search input{min-height:44px}
+.head-search:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.heat-tile small{color:var(--ink);font-weight:600}
+#refreshNow{min-height:44px}
+.soon-line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}
+.impact-pill.session,.impact-pill.medium,.impact-pill.high{border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--inset);white-space:nowrap}
+.impact-pill.high{background:color-mix(in srgb,var(--green) 14%,transparent)}
+.chip-menu,.lang-menu{max-width:calc(100vw - 16px)}
+.lang-option .opt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cur-none{padding:12px 14px;color:var(--muted);font-size:13px}
+.cat-head{cursor:default;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.lr-search:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.ask-sources a{display:inline-flex;align-items:center;min-height:36px;gap:5px}
+.attribution a{display:inline-flex;align-items:center;min-height:44px}
+.empty-state{display:grid;justify-items:start;gap:12px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);max-width:640px}
+.missing-asset{max-width:640px;margin:24px auto}
+.lights i:not(.on),.lr-lamp i:not(.on){box-shadow:inset 0 0 0 1.5px var(--line)}
+.cal-seg-btn small{color:inherit;opacity:.85}
+.ask-badge{font-size:12.5px}
+.skeleton i.sk-ov{height:120px}
+#market.market-pill:empty{min-width:128px;min-height:44px}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v-check-item summary .v-check-chev{flex:none}
+.v-check-item summary .v-row-copy{min-width:0}
+@media(hover:hover){
+ .rung:hover,.pool-row:hover,.v-check-item summary:hover,.jup:hover,.advanced-detail>summary:hover,.faq-item>summary:hover,.list-rows .hl-row:hover,.soon-line:hover,.history-day>summary:hover{background:var(--hover)}
+ .rung:hover{border-color:var(--teal,var(--green))}
+}
+@media(min-width:1400px) and (max-width:1499px){
+ .market-head,.market-table .asset{grid-template-columns:300px 115px 85px 110px 85px 100px 160px 110px 78px}
+ .range-head{display:block;text-align:center}
+ .m-range{display:grid;gap:4px;min-width:0;text-align:center}
+ .m-range small{color:var(--muted);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .m-range-track{position:relative;display:block;height:5px;border-radius:99px;background:var(--line)}
+ .m-range-track i{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--green);border:2px solid var(--card);transform:translate(-50%,-50%)}
+}
+body[data-view=market] #marketSection{margin-top:6px}
+.wallet-form #walletHide,.wallet-form #walletClear{min-height:44px}
+@media(min-width:769px){
+ .wallet-form{grid-template-columns:minmax(0,1fr) auto}
+ .wallet-form #walletHide,.wallet-form #walletClear{width:auto}
+ .daily-grid{align-items:stretch}
+}
+@media(max-width:768px){
+ .asset-name{min-width:0}
+ .asset-name small,.m-liq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .market-table .asset{min-height:84px}
+ .preview-row{min-height:73px}
+ .v-actions{grid-auto-rows:1fr}
+ .ladder-grid{grid-auto-rows:1fr}
+ .cal-row small,.cal-why,.cal-time small{font-size:12px}
+ .cal-allday{white-space:normal;overflow-wrap:anywhere}
+ .lr-cta{min-height:112px}
+ .lr-ctas{grid-auto-rows:1fr} /* QA-H: stacked next-step cards share one height, like the desktop row */
+ .chart-head .seg-btn{min-height:40px}
+}
+
+/* Gate 20 first30 QA P0/P1: guide inside checker-main, compact strip,
+   example pill hugs text, chips never clipped on phone */
+.guide-compact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;margin:0 0 10px;padding:10px 14px}
+.guide-compact h2{font-size:15px;margin:0}
+.guide-compact ol{display:flex;flex-wrap:wrap;gap:2px 16px;list-style-position:inside;margin:2px 0 0;padding:0;font-size:13px}
+.guide-compact .guide-actions{margin:0}
+.guide-compact .guide-actions button{min-height:44px;white-space:nowrap}
+.checker-example{align-self:flex-start;max-width:100%}
+@media(max-width:640px){
+ .guide-compact{padding:9px 12px;gap:2px 10px}
+ .guide-compact ol{font-size:12.5px;gap:1px 12px}
+ .checker-chips{flex-wrap:wrap;overflow:visible}
+ .checker-chips button:nth-child(n+5){display:none}
+ .checker-mint-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* Gate 20 combined QA small notes */
+.holders-spark{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:10px 0}
+.holders-spark svg{width:100%;height:48px}
+@media(min-width:769px){.plain-side .watch{margin-top:0}}
+@media(max-width:768px){
+ body[data-view=ask] #ask{padding-bottom:210px}
+ body.host-badge[data-view=ask] #ask{padding-bottom:276px}
+ .ask-a{scroll-margin-bottom:210px}
+}
+
+/* Gate 20 parent check: market rows, wallet symmetry, tabs, updated */
+.mini-fallback{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:var(--inset);color:var(--muted);font-size:9px;font-weight:700}
+.wallet-grid{align-items:start}
+@media(min-width:769px){
+ .wallet-form{display:flex;flex-wrap:wrap}
+ .wallet-form input{flex:1 1 300px}
+ .wallet-form #walletHide,.wallet-form #walletClear{flex:1 1 0;width:auto}
+}
+@media(max-width:768px){
+ .market-table .asset-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .market-table .m-liq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .market-table .asset{min-height:84px}
+ #updated{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;font-size:12px}
+ #updated #refreshNow{flex:none;margin-left:auto}
+ .detail-tabs button{padding:8px 7px!important;font-size:12.5px}
+ .detail-tabs[data-fade=r]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+}
+
+@media(max-width:768px){.market-table .asset{min-height:89px}}
+@media(min-width:769px){.wallet-form #walletCheck{width:auto;flex:none}}
+
+/* Gate20 combined notes + first30 long-language CTA */
+.plain-side{justify-content:center}
+.m-sort{display:none}
+@media(max-width:768px){
+ .m-sort{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+ .m-sort label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--muted)}
+ .m-sort select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:8px 10px}
+ .m-sort-dir{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+ body:has(.guide-compact) .hero .lede{display:none}
+ .guide-compact{margin-bottom:8px}
+ .guide-compact h2{font-size:14.5px;line-height:1.25}
+ .guide-compact ol{font-size:12px;line-height:1.35}
+}
+
+.m-thin{display:none}
+#updated{display:flex;align-items:center;gap:10px}
+.updated-copy{flex:1 1 auto;min-width:0;line-height:1.4}
+#updated #refreshNow{flex:none;margin-left:auto}
+@media(min-width:769px){.wallet-form input{flex:1 1 calc(100% - 160px)}
+ .wallet-form #walletHide,.wallet-form #walletClear{flex:1 1 0;min-height:44px}
+ .wallet-core{position:sticky;top:84px}}
+@media(max-width:768px){
+ .m-thin{display:block;width:fit-content;max-width:100%;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .detail-tabs[data-fade=r]::after,.detail-tabs[data-fade=lr]::after{content:"›";position:sticky;right:0;flex:0 0 auto;align-self:stretch;display:flex;align-items:center;padding:0 2px 2px 14px;font-size:22px;font-weight:600;color:var(--ink);pointer-events:none;background:linear-gradient(90deg,transparent,var(--paper) 62%)}
+ .detail-tabs[data-fade=l]{mask-image:linear-gradient(90deg,transparent,#000 40px)!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px)!important}
+ .market-table .asset{min-height:93px}}
+@media(max-width:640px) and (max-height:780px){
+ .guide-compact{padding:8px 10px;margin-bottom:6px}
+ .guide-compact h2{font-size:13.5px;margin:0 0 3px}
+ .guide-compact ol{font-size:11px;line-height:1.3;gap:1px}
+ .checker-main{gap:8px}
+ .checker-verdict{padding:10px 12px}
+ .checker-actions{margin-top:6px}
+}
+
+@media(max-width:768px){
+ .checker-verdict-row{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px}
+ .checker-verdict-row .verdict-line{margin:0;flex:none}
+ .checker-verdict-row h2{min-width:0;font-size:20px;flex:1 1 150px}
+ .guide-compact{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .guide-compact>div:first-child{display:contents}
+ .guide-compact h2{grid-column:1;grid-row:1}
+ .guide-compact .guide-actions{grid-column:2;grid-row:1}
+ .guide-compact ol{grid-column:1/-1;grid-row:2}
+ body[data-view=today]:has(.guide-compact) .hero h1{font-size:22px;line-height:1.15}
+ body[data-view=today]:has(.guide-compact) .guide-compact{padding:8px 12px}
+ body[data-view=today]:has(.guide-compact) .checker-mint-hint{margin-bottom:2px}
+ body[data-view=today]:has(.guide-compact) .checker-search input{height:44px}
+ body[data-view=today]:has(.guide-compact) .checker-chips{margin:4px 0}
+ .checker-card>*{min-width:0}}
+@media(max-width:380px){
+ .checker-amount{grid-template-columns:minmax(72px,1fr) auto;gap:5px 6px}
+ .checker-presets{gap:4px}
+ .checker-presets button{padding:6px 8px}}
+/* GATE20 screenshot review fixes */
+.heat-tile.gap-close{background:color-mix(in srgb,var(--up) 30%,var(--card))}
+.heat-tile.gap-mid{background:color-mix(in srgb,#d97706 34%,var(--card))}
+.heat-tile.gap-far{background:color-mix(in srgb,var(--down) 38%,var(--card))}
+/* Mata M: the box lost its 600px cap at 5806 but the svg kept 560px, so
+   the holder line stopped at ~42% of a full-width card. Fill the box;
+   preserveAspectRatio=none + non-scaling-stroke already handle stretch. */
+.holders-spark svg{width:100%;height:48px}
+@media(max-width:640px){
+ .checker-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;
+  mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);
+  padding-bottom:4px;scrollbar-width:none}
+ .checker-chips button{flex:none;scroll-snap-align:start}
+ .checker-chips button:nth-child(n+5){display:inline-flex}
+}
+.m-range-track{height:6px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.m-range-track i{width:3px;background:var(--ink)}
+@media(max-width:640px) and (max-height:780px){
+ .checker-verdict-row h2{font-size:18px}
+ .checker-card p{margin:6px 0}
+ .checker-meaning{margin:2px 0 6px}
+}
+
+.heat-tile.gap-close{border:1px solid color-mix(in srgb,var(--up) 58%,var(--card))}
+.heat-tile.gap-mid{border:1px solid color-mix(in srgb,#d97706 65%,var(--card))}
+.heat-tile.gap-far{border:1px solid color-mix(in srgb,var(--down) 68%,var(--card))}
+#marketDrop{width:min(360px,calc(100% - 24px))!important}
+.lang-option .opt-name{display:flex;align-items:center;gap:8px;min-width:0}
+.lang-option .opt-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catalog-card .pool-note{padding:8px 12px;margin:6px 0}
+.catalog-card .cat-same-search{background:transparent;padding:0 2px;margin:2px 0 8px}
+.holders-spark svg{max-width:none}
+.mini-logo{background:var(--inset)}
+@media(min-width:769px){.plain-answer{grid-template-columns:minmax(0,1fr) 340px}
+ body[data-view=market] #marketSection .section-head{align-items:center;margin:8px 0}}
+@media(max-width:768px){.menu-scroll{flex:1;display:flex;flex-direction:column}
+ .menu-prefs{margin-top:20px}}
+@media(max-width:768px) and (min-height:760px){
+ .menu-scroll .menu-acc-head{min-height:64px}
+ .menu-scroll .menu-prefs .menu-row{min-height:54px}
+ .menu-prefs .menu-theme{min-height:60px}}
+.skip{z-index:9999}
+.skip:focus{position:fixed;top:12px;left:16px}
+@media(min-width:1100px){.plain-answer{grid-template-columns:minmax(0,1fr) 340px;max-width:1180px}}
+@media(max-width:640px){.checker-chips{mask-image:linear-gradient(90deg,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent)}}
+@media(min-width:769px){body[data-view=market] .head-search{visibility:hidden}}
+.menu-scroll a,.menu-scroll button{min-height:48px}
+
+/* Gate20 screenshot round 2 (copy based on build p) */
+.cat-empty{margin:8px 0 4px;padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+.pool-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.pool-title .badge{margin-left:0;flex:none}
+.pool-main .bar i{min-width:3px}
+.range-out-note{display:block;margin-top:3px;font-size:10.5px;line-height:1.25;color:var(--amber,var(--muted))}
+.holders-spark{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--inset)}
+.holders-spark svg polyline,.holders-spark svg path{vector-effect:non-scaling-stroke}
+.mini-logo{border-radius:50%}
+@media(min-width:769px){
+ /* one Market search: remove the header slot entirely, no invisible hole */
+ body[data-view=market] .head-search{display:none}
+}
+@media(min-width:769px) and (max-width:1023px){
+ .plain-answer{grid-template-columns:minmax(0,1fr) 260px}
+}
+@media(min-width:1024px){
+ #d-summary{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.75fr);gap:12px 16px;align-items:stretch}
+ #d-summary .v-head{grid-column:1/-1}
+ #d-summary .plain-answer{margin:0;max-width:none;grid-template-columns:minmax(0,1fr) 260px}
+ #d-summary .v-status{margin:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
+ #d-summary .thin-line{grid-column:1/-1}
+}
+@media(max-width:640px){
+ .checker-chips{-webkit-mask-image:none!important;mask-image:none!important}
+ .checker-chips[data-fade=r]::after,.checker-chips[data-fade=lr]::after{content:"›";position:sticky;right:0;flex:0 0 auto;align-self:stretch;display:flex;align-items:center;padding:0 4px 2px 18px;font-size:24px;font-weight:600;color:var(--ink);pointer-events:none;background:linear-gradient(90deg,transparent,var(--card) 60%)}
+ .checker-mint-hint{white-space:normal;overflow:visible;text-overflow:clip;font-size:12px;line-height:1.3}
+}
+.m-range{min-width:0}
+.range-out-note{white-space:normal;overflow-wrap:break-word;max-width:100%}
+@media(min-width:1024px){#d-summary .v-status{align-items:center;text-align:center}#d-summary .v-status-copy{flex:none}}
+.market-table .m-range .range-out-note{white-space:normal!important;display:block}
+.holders-spark{max-width:600px}
+
+/* Gate20 ALL-A copy patch: gauge labels actually on the <small>, 44px caret, HP catalog meta not truncated */
+#navCaret{width:44px}
+@media(max-width:768px){.cat-row .asset-name small{white-space:normal;overflow:visible;text-overflow:clip}}
+@media(max-width:900px){
+ .cal-cols{display:none}
+ .cal-row{grid-template-columns:110px minmax(180px,1fr) auto;grid-template-areas:"time event event" "in meta src";gap:0 12px;padding:8px 12px;align-items:center}
+ .cal-time{grid-area:time}.cal-in{grid-area:in;white-space:normal}
+ .cal-event{grid-area:event;min-width:0}
+ .cal-meta{display:flex;grid-area:meta;align-items:center;gap:4px 10px;flex-wrap:wrap;min-width:0}
+ .cal-src{grid-area:src}
+ .fg-legend{flex-wrap:wrap;justify-content:flex-start}
+}
+@media(max-width:860px){#appNav button{white-space:nowrap;font-size:13px;padding:6px 8px;gap:4px}}
+@media(max-width:768px){body[data-view=market] .head-search{display:none}}
+@media(max-width:900px){
+ .hl-note{white-space:normal;overflow:visible}
+ .gap-legend,.fg-legend{display:flex;flex-wrap:wrap;gap:6px 14px}
+ .gap-legend span,.fg-legend span{white-space:nowrap}
+ .cat-row{grid-template-columns:minmax(0,1fr) auto auto}
+ .cat-score{min-width:0}
+}
+@media(max-width:820px){#appNav button svg{display:none}#appNav button{white-space:nowrap}}
+.lang-menu{max-width:calc(100vw - 16px)}
+
+
+/* Gate20 top-tier copy patch (based on build q) */
+/* P0 Agenda <=900: phone two-line rows, never six crushed columns */
+@media(max-width:900px){
+ .cal-cols{display:none}
+ .cal-row{grid-template-columns:120px minmax(180px,1fr) auto;grid-template-areas:"time event event" "in meta src";gap:2px 14px;padding:9px 14px;align-items:center}
+ .cal-time{grid-area:time}.cal-in{grid-area:in;white-space:normal;line-height:1.25}
+ .cal-event{grid-area:event}.cal-why{display:block}
+ .cal-meta{display:flex;grid-area:meta;align-items:center;gap:4px 12px;flex-wrap:wrap;min-width:0}
+ .cal-src{grid-area:src}
+ /* P0 Learn <=900: hero stacks, legend whole */
+ .lr-hero{grid-template-columns:minmax(0,1fr);gap:18px}
+ .lr-scale-labels{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lr-scale-labels button{white-space:nowrap;justify-content:center}
+}
+/* P1 nav 769-900: one line, labels never break */
+@media(min-width:769px) and (max-width:900px){
+ #appNav button{padding:0 8px;gap:5px;font-size:13.5px;white-space:nowrap;flex:none}
+ #appNav .nav-ico .ico,#appNav button svg{width:16px;height:16px}
+ #appNav{overflow-x:auto;scrollbar-width:none}
+}
+/* P1 one Market search on phones too */
+body[data-view=market] .head-search{display:none}
+/* P1 catalog phone: ticker+type, name max 2 lines */
+@media(max-width:640px){
+ .cat-issuer{display:none}
+ .cat-row .asset-name b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .cat-row .asset-name small{white-space:normal;overflow:visible;text-overflow:clip}
+ /* chevron back at the end, none pointing past the last chip */
+ .checker-chips[data-fade=l]::before,.checker-chips[data-fade=lr]::before{content:"‹";position:sticky;left:0;flex:0 0 auto;align-self:stretch;display:flex;align-items:center;padding:0 18px 2px 4px;font-size:24px;font-weight:600;color:var(--ink);pointer-events:none;background:linear-gradient(270deg,transparent,var(--card) 55%);z-index:2}
+}
+/* P1 score: 7 real segments instead of 3 pale dots */
+.v-status .lights{display:none}
+.v-segs{display:flex;gap:4px;margin:6px 0 2px}
+.v-segs i{width:26px;height:8px;border-radius:99px;background:var(--line)}
+.v-segs.calm i.on{background:var(--up)}.v-segs.careful i.on{background:#d97706}.v-segs.wait i.on{background:var(--down)}
+/* P1 meter past its scale says so */
+.why-meter.over .why-track{position:relative}
+.why-meter.over .why-track::after{content:"››";position:absolute;right:5px;color:var(--card);top:50%;transform:translateY(-54%);font-size:13px;font-weight:700;letter-spacing:-3px}
+/* P1 simulator tablet: bounded, not stretched */
+@media(min-width:641px) and (max-width:1023px){
+ #d-simulator{max-width:640px}
+ #d-simulator .presets{flex-wrap:wrap}
+}
+
+
+/* C1 watch/wallet: target sentuh chip contoh/tracking + kartu breadth tidak stretch kosong */
+.daily-tickers button{min-height:44px}
+#breadth .daily-grid{align-items:start}
+
+/* Gate20 visual-138 safe copy patch (build t): focus/contrast, phone
+   regression guard, targets, wrapping, safe areas, print. Appended so the
+   coordinator can review one block; no identity or layout redesign. */
+/* C47-49/113 one solid focus ring; wrappers own the ring for their input */
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,
+.chart-box:focus-visible,summary:focus-visible,:focus-visible{
+ outline:3px solid var(--teal);outline-offset:2px}
+.head-search:focus-within,.search:focus-within,.lr-search:focus-within,
+.swap-field:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.head-search input:focus-visible,.search input:focus-visible,
+.lr-search input:focus-visible,.swap-field input:focus-visible{outline:none}
+/* C48 rails cannot clip the ring */
+:is(.detail-tabs,.mkt-tabs,.market-tools .tabs,.checker-chips,.presets,
+ .tk-tools,.chart-head .seg,#appNav) :focus-visible{outline-offset:-3px}
+/* C26/129 dark selection */
+html[data-theme=dark] ::selection{background:var(--green);color:#06231d}
+/* C53 invalid, C52 loading is not unavailable */
+[aria-invalid=true]{border-color:var(--down)!important;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--down) 28%,transparent)}
+button[aria-busy=true]{cursor:wait;opacity:.72}
+/* C46 a pool without a URL never looks clickable */
+div.pool-row:hover{background:transparent;cursor:default}
+/* C58 heat star hit area stays inside its own tile */
+.heat-tile .w-star::after{inset:0}
+/* C68 long unbroken AI/SEC/news text wraps */
+.ask-a,.ask-ai-text,.filing-rows a,.filing-main,.news-card,.matching-news{
+ overflow-wrap:anywhere}
+/* C76 tooltip wraps and its small/up/down text contrasts with its own seat */
+.chart-tip{width:max-content;max-width:min(280px,calc(100% - 16px));white-space:normal}
+.chart-box{scroll-margin-top:126px}
+.chart-tip small{color:color-mix(in srgb,var(--onink) 80%,var(--ink))}
+html[data-theme=light] .chart-tip .up{color:#4ade80}
+html[data-theme=light] .chart-tip .down{color:#fca5a5}
+html[data-theme=dark] .chart-tip .up{color:#066f45}
+html[data-theme=dark] .chart-tip .down{color:#b91c1c}
+/* C23/82 smallest information text raised, layout unchanged */
+.pill-copy small,.cat-row .cat-gap-lab,.range-out-note{font-size:11.5px}
+.fear-tick{font-size:11px}
+.foot-brand{text-decoration:none}
+.ask-sources a{min-height:44px}
+img.logo-dark-seat{background:#22262e}
+img.logo-light-seat{background:#fff}
+/* C32 history head sticks below header + detail tabs, not under them */
+.history-head{top:110px}
+/* C11 side safe areas (bottom/top already handled) */
+.header-in,main,footer{padding-left:max(24px,env(safe-area-inset-left));
+ padding-right:max(24px,env(safe-area-inset-right))}
+/* C59 tablet nav scroll is visible, not a silent hidden rail */
+@media(min-width:769px) and (max-width:900px){
+ #appNav{scrollbar-width:thin}
+}
+@media(max-width:768px){
+ .header-in{padding-left:max(16px,env(safe-area-inset-left));
+  padding-right:max(16px,env(safe-area-inset-right))}
+ main,footer{padding-left:max(14px,env(safe-area-inset-left));
+  padding-right:max(14px,env(safe-area-inset-right))}
+ body[data-view=ask] .ask-form{left:max(14px,env(safe-area-inset-left));
+  right:max(14px,env(safe-area-inset-right))}
+ /* C9 iOS auto-zoom, C57 44px targets */
+ .m-sort select{font-size:16px}
+ .chart-head .seg-btn{min-height:44px}
+ body[data-view=ask] .ask-more summary{min-height:44px}
+ #appNav button .nav-label{font-size:11.5px}
+ .history-head{top:85px}
+ /* C29 chevron is the cue; a container mask must not fade the chevron */
+ .detail-tabs[data-fade]{-webkit-mask-image:none!important;mask-image:none!important}
+ .detail-tabs[data-fade=l]::before,.detail-tabs[data-fade=lr]::before{
+  content:"‹";position:sticky;left:0;flex:0 0 auto;align-self:stretch;
+  display:flex;align-items:center;padding:0 14px 2px 2px;font-size:22px;
+  font-weight:600;color:var(--ink);pointer-events:none;z-index:2;
+  background:linear-gradient(270deg,transparent,var(--paper) 62%)}
+ /* C1/65 Learn legend is one phone column again (tablet patch was <=900) */
+ .lr-scale-labels{grid-template-columns:minmax(0,1fr)}
+ .lr-scale-labels button{white-space:normal;justify-content:flex-start}
+}
+@media(max-width:599px){
+ #appNav{padding-left:max(4px,env(safe-area-inset-left));
+  padding-right:max(4px,env(safe-area-inset-right))}
+}
+/* C1/65 Agenda phone rows restored exactly to the pre-tablet pattern */
+@media(max-width:680px){
+ .cal-row{grid-template-columns:96px minmax(0,1fr) auto;
+  grid-template-areas:"time event event" "in meta src";
+  gap:0 10px;padding:7px 12px;align-items:center}
+ .cal-why{display:none}
+}
+@media(max-width:360px){
+ .cal-row{grid-template-columns:84px minmax(0,1fr) auto;gap:0 8px}
+}
+@media(max-width:340px){.heat-tile b{font-size:11px}}
+@media(max-width:640px) and (max-height:780px){.guide-compact ol{font-size:12px}}
+/* C115 Windows High Contrast basics */
+@media(forced-colors:active){
+ :focus-visible{outline:3px solid Highlight}
+ .heat-tile,.score-chip,.v-segs i,.dot{border:1px solid CanvasText}
+ header{backdrop-filter:none}
+}
+/* C128 print: content only, light, no fixed bars or menus */
+@media print{
+ header,#appNav,.mini-head,.ask-form,.detail-tabs,.lang-menu,.chip-menu,
+ .hs-box,#appMenu,.skip{display:none!important}
+ body{background:#fff;color:#111}
+ main,footer{max-width:none;padding:0}
+ .history-head{position:static}
+ a{color:#111}
+ main a[href^="http"]::after{content:" (" attr(href) ")";font-size:11px;
+  overflow-wrap:anywhere}
+}
+
+/* Gate20 V group A: checker hits match header search, the 7-day sparkline
+   says its window beside the 24h change, phone preview keeps the pool
+   size it is sorted by instead of an ellipsis. */
+.home-results button{min-height:52px;border-radius:12px}
+.home-results button:hover{background:var(--soft)}
+.home-results .mini-fallback{width:28px;height:28px}
+.preview-spark .spark-lab{display:block;text-align:center;line-height:1.2}
+.preview-current{color:var(--ink);font-weight:700}
+@media(max-width:768px){
+ .preview-row .preview-type{display:none}
+ .preview-row .asset-name small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+}
+
+/* Gate20 P1-9: an open glossary gets the full answer width instead of
+   stretching a 260px side column beside empty space. */
+@media(min-width:769px){
+ #d-summary .plain-answer:has(.terms[open]){grid-template-columns:minmax(0,1fr)}
+ #d-summary .plain-answer:has(.terms[open]) .plain-side{border-left:0;padding-left:0;justify-content:start}
+ #d-summary .plain-answer:has(.terms[open]) .glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+ #d-summary .plain-answer:has(.terms[open]) .plain-side .watch{width:auto;align-self:flex-start}
+}
+@media(min-width:1024px){
+ #d-summary:has(.terms[open]){align-items:start}
+}
+
+/* GATE20 patch V2 (screenshot V-2 P1, copy only) */
+.spark.flat polyline{stroke:var(--faint)}
+/* Skip link lives at the top of the page, not fixed over the footer when
+   focus happens to stay on it while the page scrolls. */
+.skip:focus{position:absolute;top:12px;left:16px}
+/* Picker scroll cue: visible thin scrollbar + sticky chevron while more
+   rows exist below (app.js data-more). */
+.lang-menu,.chip-menu{scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+.lang-menu::-webkit-scrollbar,.chip-menu::-webkit-scrollbar{width:6px}
+.lang-menu::-webkit-scrollbar-thumb,.chip-menu::-webkit-scrollbar-thumb{background:var(--faint);border-radius:99px}
+.lang-menu[data-more="1"]::after,.chip-menu[data-more="1"]::after{
+ content:"⌄";position:sticky;bottom:0;display:block;text-align:center;
+ height:26px;margin-top:-26px;line-height:30px;font-size:18px;font-weight:700;
+ color:var(--ink);pointer-events:none;z-index:3;
+ background:linear-gradient(transparent,var(--card) 55%)}
+/* Simulator gauge: a track you can see, on the labelled 0-4% scale. */
+.pressure-bar{background:var(--line);height:10px}
+.pressure-bar i{min-width:3px}
+.pressure-scale{display:flex;justify-content:space-between;color:var(--muted);
+ font-size:11.5px;margin:3px 0 6px;font-variant-numeric:tabular-nums}
+/* The lowest pool is not good news when it is still far from reference. */
+.best.best-far{background:var(--warnbg)}
+.best.best-far>span{color:var(--warnink)}
+/* Wallet: one plain line, technical detail under it. */
+.wallet-rows .daily-asset{grid-template-columns:minmax(92px,auto) minmax(0,1fr)}
+.wallet-tech{grid-column:2;color:var(--muted);font-size:12px;line-height:1.45}
+/* Logo placeholders keep the seat (initials behind the image). */
+.v-id .v-avatar{width:44px;height:44px;flex-basis:44px}
+.checker-avatar{width:44px;height:44px;flex-basis:44px}
+.missing-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.missing-picks-lab{color:var(--muted);font-size:13px;margin:16px 0 8px}
+.notice.loading-slim{background:var(--inset);color:var(--muted);padding:10px 14px;margin:12px 0}
+.list-page h2.recent-picks-lab{margin:22px 0 10px} /* was losing to .list-page h2 specificity: title hit empty card */
+.list-page .empty-state{max-width:none}
+@media(max-width:768px){
+ .checker-avatar{width:36px;height:36px;flex-basis:36px}
+ /* Chevrons overlay the edge instead of extending the scroll range. */
+ .detail-tabs[data-fade=r]::after,.detail-tabs[data-fade=lr]::after{
+  width:34px;margin-left:-34px;justify-content:flex-end;
+  background:linear-gradient(90deg,transparent,var(--paper) 45%)}
+ .detail-tabs[data-fade=l]::before,.detail-tabs[data-fade=lr]::before{
+  width:34px;margin-right:-34px;
+  background:linear-gradient(270deg,transparent,var(--paper) 45%)}
+}
+@media(max-width:680px){
+ /* Countdown on one line: no dangling "lagi" (V-2 agenda). */
+ .cal-row{grid-template-columns:124px minmax(0,1fr) auto}
+ .cal-in{white-space:nowrap;font-size:11px}
+}
+@media(max-width:360px){
+ .cal-row{grid-template-columns:114px minmax(0,1fr) auto}
+}
+
+/* Gate20 cascade + A11Y, merged onto v+V-P1+V2. Cascade winners named with
+   the specificity that actually wins; Market/catalog are native tables
+   (th scope/aria-sort, star and name are sibling buttons), no redesign. */
+/* C1 breadth: body[data-view=watch] stretch (3482) beat #breadth alone */
+body[data-view=watch] #breadth .daily-grid,
+body[data-view=today] #breadth .daily-grid{align-items:start}
+/* Nav icons: <=820 display:none was never undone (phones lost them too);
+   the 769-900 16px and phone 24px sizes above now apply again */
+#appNav button svg{display:block}
+/* Drawer void: already fixed by V-P1 (20px + tall-screen rhythm above);
+   the A11Y 16px rule is dropped so it cannot override that rhythm. */
+/* Real star button + row open button, same look as the span/row before */
+button.w-star{border:0;background:transparent;padding:0;font:inherit}
+.row-open{border:0;background:none;color:inherit;font:inherit;text-align:left;
+ cursor:pointer;padding:0;min-width:0}
+.row-id{display:flex;align-items:center;gap:12px;flex:1;min-height:44px}
+.row-id .asset-name{min-width:0}
+.heat-open{display:grid;gap:3px;align-content:center;width:100%;min-height:44px}
+tr.asset,.cat-row,.preview-row,.heat-tile{cursor:pointer}
+.preview-row[aria-current=true]{background:var(--soft)}
+.preview-spark .gap-lab{display:block;text-align:center;font-size:11px}
+@media(max-width:768px){
+ #preview .asset-name b,#preview .asset-name small{white-space:normal;
+  overflow:visible;text-overflow:clip;line-height:1.3}}
+/* Checker seat is V2 .checker-avatar (44px/36px phone); results rows: */
+.home-results button{justify-content:flex-start}
+/* Native tables: rows/cells keep table display (grid tracks above no
+   longer apply), column visibility follows the old breakpoints, and the
+   phone 24h/gap line lives in the price cell instead of a stacked cell */
+table.market-table,table.cat-table{width:100%;border-collapse:separate;
+ border-spacing:0;font-variant-numeric:tabular-nums}
+table.market-table tr.market-head,table.market-table tr.asset,
+table.cat-table tr.cat-head,table.cat-table tr.cat-row{display:table-row}
+table.market-table th,table.market-table td,
+table.cat-table th,table.cat-table td{padding:8px 7px;vertical-align:middle}
+table.market-table th:first-child,table.market-table td:first-child{padding-left:18px}
+table.market-table th:last-child,table.market-table td:last-child{padding-right:18px}
+table.cat-table th:first-child,table.cat-table td:first-child{padding-left:2px}
+table.cat-table th:last-child,table.cat-table td:last-child{padding-right:2px}
+table.market-table tbody td{border-bottom:1px solid var(--line2)}
+table.market-table tbody tr:last-child td{border-bottom:0}
+table.cat-table tbody td{border-bottom:1px solid var(--line)}
+table.cat-table tbody tr:last-child td{border-bottom:0}
+table.market-table tr.asset{height:56px}
+table.market-table th,table.cat-table th{text-align:right;font-weight:500}
+table.market-table th:first-child,table.cat-table th:first-child{text-align:left}
+table.cat-table .cat-head{border-bottom:1px solid var(--line)}
+table.market-table td.m-num:has(>.score-chip),
+table.cat-table td.m-num:has(>.score-chip){display:table-cell}
+.m-change-m,.cat-gap-m{display:none}
+@media(min-width:769px){
+ table.market-table thead th{position:sticky;top:65px;z-index:5;background:var(--card)}
+ table.cat-table td.cat-liq{display:table-cell}
+ table.market-table th:nth-child(2){width:124px}table.market-table th:nth-child(3){width:92px}
+ table.market-table th:nth-child(4){width:122px}table.market-table th:nth-child(5){width:92px}
+ table.market-table th:nth-child(6){width:112px}table.market-table th:nth-child(7){width:170px}
+ table.market-table th:nth-child(8){width:120px}table.market-table th:nth-child(9){width:82px}
+ table.cat-table th:nth-child(2){width:130px}table.cat-table th:nth-child(3){width:140px}
+ table.cat-table th:nth-child(4){width:120px}table.cat-table th:nth-child(5){width:110px}
+ table.cat-table th:nth-child(6){width:86px}}
+@media(min-width:769px) and (max-width:1023px){
+ table.market-table th:nth-child(2){width:108px}table.market-table th:nth-child(3){width:82px}
+ table.market-table th:nth-child(4){width:104px}table.market-table th:nth-child(5){width:84px}
+ table.market-table th:nth-child(9){width:76px}
+ table.cat-table th:nth-child(2){width:100px}table.cat-table th:nth-child(3){width:120px}
+ table.cat-table th:nth-child(4){width:100px}table.cat-table th:nth-child(5){width:96px}
+ table.cat-table th:nth-child(6){width:76px}}
+@media(min-width:1400px){
+ table.market-table td.m-range,table.market-table th.range-head{display:table-cell}
+ table.market-table td.m-range small{display:block;margin-top:4px}}
+@media(min-width:720px) and (max-width:768px){
+ table.market-table .market-head>*:nth-child(3),
+ table.market-table .market-head>*:nth-child(4),
+ table.market-table .market-head>*:nth-child(5),
+ table.market-table .asset>*:nth-child(3),
+ table.market-table .asset>*:nth-child(4),
+ table.market-table .asset>*:nth-child(5){display:table-cell!important}
+ table.market-table th:nth-child(2){width:104px}table.market-table th:nth-child(3){width:80px}
+ table.market-table th:nth-child(4){width:100px}table.market-table th:nth-child(5){width:80px}
+ table.market-table th:nth-child(9){width:78px}
+ table.market-table th:nth-child(4) .sort-head,
+ table.market-table th:nth-child(5) .sort-head{display:inline-flex!important}}
+@media(max-width:768px){
+ table.market-table,table.cat-table{table-layout:fixed}
+ table.market-table td,table.cat-table td{overflow:hidden}
+ table.market-table .sort-head{white-space:normal;line-height:1.2}
+ table.cat-table th:nth-child(3){width:110px}table.cat-table th:nth-child(6){width:60px}
+ table.cat-table .row-id{gap:8px}
+ table.cat-table .asset-name{overflow:hidden}
+ table.cat-table .asset-name b,table.cat-table .asset-name small{white-space:normal;overflow-wrap:anywhere}
+ table.cat-table .cat-gap-m{white-space:normal}
+ table.market-table tr.asset{height:93px}
+ table.market-table th,table.market-table td{padding:8px 5px}
+ table.market-table th:first-child,table.market-table td:first-child{padding-left:10px}
+ table.market-table th:last-child,table.market-table td:last-child{padding-right:10px}
+ table.market-table .asset-name small,table.market-table .m-liq{white-space:normal;
+  overflow:visible;text-overflow:clip;line-height:1.3}
+ table.cat-table tr.cat-row{height:73px}
+ table.cat-table .cat-spark-h,table.cat-table .cat-liq-h,
+ table.cat-table .cat-gap-h,table.cat-table td.preview-gap{display:none}
+ .cat-gap-m{display:block;font-size:12px;font-weight:600;margin-top:2px;line-height:1.3}}
+@media(max-width:719px){
+ table.market-table .market-head>*:nth-child(3),
+ table.market-table .asset>*:nth-child(3){display:none!important}
+ .m-change-m{display:block;font-size:12px;font-weight:600;margin-top:2px;white-space:nowrap}
+ .m-7d-m{display:block}
+ table.market-table th:nth-child(2){width:116px}table.market-table th:nth-child(9){width:62px}
+ table.market-table .asset-name small,table.market-table .m-liq{white-space:normal;
+  overflow:visible;text-overflow:clip;line-height:1.3}
+ table.market-table .row-id{gap:8px}}
+
+#marketDrop{position:fixed}
+@media(max-width:768px){
+ table.market-table .meta-seg,table.cat-table .meta-seg{white-space:normal}
+ table.cat-table .thin-badge{white-space:normal;display:inline-block;line-height:1.3;margin-top:2px}}
+
+/* Gate20 logo-seat audit (build w): the checker avatar is a direct span,
+   so ".checker-id span"/".checker-id>span" flex:1 (0,1,1) outranked
+   .avatar and .checker-avatar (0,1,0) and stretched the round seat into
+   an oval. The seat keeps its V2 size; only the text span grows. The
+   tokenLogo initials fallback also keeps the seat its image would have
+   had instead of always rendering 22px. */
+.checker-id>.checker-avatar{flex:0 0 44px;width:44px;height:44px}
+.checker-id>.checker-avatar img{width:100%;height:100%}
+.ask-head>.mini-fallback{width:36px;height:36px}
+.lr-live-top>.mini-fallback{width:44px;height:44px}
+.hs-row>.mini-fallback{width:28px;height:28px}
+.chip-logo-btn>.mini-fallback{width:18px;height:18px}
+@media(max-width:768px){
+ .checker-id>.checker-avatar{flex-basis:36px;width:36px;height:36px}}
+@media(max-width:640px){
+ .hl-row-w .hl-logo{width:26px;height:26px;flex-basis:26px}}
+@media(max-width:560px){
+ .heat-id>.mini-fallback{width:17px;height:17px}}
+
+/* Gate20 why cards, phone: same 14px edge, slightly smaller value so a
+   long IDR/VND amount and the title never touch. */
+@media(max-width:480px){.v-rows li{padding:13px 14px;gap:12px}.why-top{gap:12px}.why-top strong{font-size:15.5px}.why-tile{width:36px;height:36px}}
+
+/* Gate20 screenshot W-1/2/3/4/5 consolidation (on w+logo+icon; polish last).
+   Defects only, no redesign: buried notice, sticky touch hover, scroll cues
+   painting over letters, asymmetric phone pickers, guide button rhythm. */
+/* Degraded/stale/error notice above the Today hero, not after the checker. */
+body[data-view=today] #notice{order:0!important}
+/* A tap must not leave a second row highlighted on touch screens. */
+@media(hover:none){
+ .preview-row:hover,.asset:hover,.cat-row:hover,.crypto-row:hover,
+ a.pool-row:hover,.daily-asset:hover,.hl-row:hover,.rail-row:hover,
+ .ask-row:hover,.watch-main:hover,.menu-row:hover,.lang-option:hover,
+ .home-results button:hover,.history-day summary:hover{background:transparent}
+ .preview-row[aria-current=true]:hover{background:var(--soft)}
+ .heat-tile:hover{filter:none}}
+/* Scroll cues sit at the real edge (tabs have 14px padding) and their zone
+   is opaque, so no half letters show through or beside the chevron. */
+@media(max-width:768px){
+ .detail-tabs[data-fade=r]::after,.detail-tabs[data-fade=lr]::after{
+  right:-14px;background:linear-gradient(90deg,transparent,var(--paper) 38%)}
+ .detail-tabs[data-fade=l]::before,.detail-tabs[data-fade=lr]::before{
+  left:-14px;background:linear-gradient(270deg,transparent,var(--paper) 38%)}
+ /* Phone pickers span the gutters symmetrically instead of hugging right. */
+ #langMenu,#curMenu{left:10px;right:10px;width:auto}}
+.lang-menu[data-more="1"]::after,.chip-menu[data-more="1"]::after{
+ background:var(--card);border-top:1px solid var(--line2)}
+/* Guide actions: one rhythm, no two-line oval beside a small chip. */
+.guide-card .guide-actions{flex:none;flex-direction:column;align-items:stretch}
+.guide-card .guide-actions button{min-height:44px;white-space:nowrap;justify-content:center}
+/* Info address on its own line; holders trend uses the card it is in. */
+.info-mint{display:block;margin-bottom:6px}
+.holders-spark{max-width:none}
+.missing-asset h1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* Range header now names the low-high range it shows; let it wrap cleanly. */
+.range-head{white-space:normal;line-height:1.25}
+table.market-table .m-liq{text-wrap:balance}
+/* Last-price label stays readable over the crosshair point and lines. */
+.chart-box .last-label{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+
+/* Gate20 Owl Score + detail-top composition (build w copy).
+   The old top had three unrelated rhythms: answer text, two controls
+   floating in a 260px middle column (12px terms beside a pill button),
+   and a score card repeating the same number as segments AND a ring in
+   a mostly empty box. Now the answer owns its card with the two actions
+   as one equal bottom row, and the score has one visual: seven segments
+   in real check order, four real group cells, and the way to the detail.
+   Colours are the existing teal/mint/cream/amber tokens; the polish patch
+   may land after this and only retints .v-status/.plain-answer surfaces. */
+#d-summary .plain-answer{display:flex;flex-direction:column;gap:14px}
+#d-summary .plain-main{align-content:start}
+#d-summary .plain-main p{max-width:72ch}
+#d-summary .plain-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;margin-top:auto;padding-top:14px;border-left:0;padding-left:0;
+ border-top:1px solid var(--line2);justify-content:stretch}
+#d-summary .plain-side .terms,#d-summary .plain-side .watch{border-radius:12px;min-height:48px}
+#d-summary .plain-side .terms{display:flex;flex-direction:column;justify-content:center}
+#d-summary .plain-side .terms summary{min-height:46px}
+#d-summary .plain-side .watch{width:100%;margin:0;justify-self:stretch;
+ display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+#d-summary #beforeBuy{background:var(--teal);border-color:var(--teal);color:var(--onteal);font-weight:600}
+#d-summary .plain-answer:has(.terms[open]) .plain-side{grid-template-columns:minmax(0,1fr)}
+#d-summary .plain-answer:has(.terms[open]) .plain-side .watch{width:100%;align-self:stretch}
+#d-summary .v-status{display:flex;flex-direction:column;align-items:stretch;
+ justify-content:flex-start;gap:0;margin-top:12px;padding:16px;border-radius:16px;text-align:left}
+#d-summary .v-status-copy{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0;width:100%}
+.v-score-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.v-score-head .kicker{display:block;color:var(--teal);font-weight:600}
+#d-summary .v-status h2{font-size:19px;line-height:1.25;margin:2px 0 0;color:var(--ink)}
+.v-score-num{flex:none;font-size:38px;line-height:1;font-weight:680;letter-spacing:-.04em;
+ font-variant-numeric:tabular-nums}
+.v-score-num small{font-size:17px;color:var(--muted);font-weight:600}
+.vcard.calm .v-score-num{color:var(--up)}.vcard.careful .v-score-num{color:var(--amber)}
+.vcard.wait .v-score-num{color:var(--down)}
+#d-summary .v-segs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0}
+#d-summary .v-segs i{width:auto;height:9px;border-radius:99px;background:var(--line)}
+/* Mata M 0/7: --line on the mint/inset card is 1.21:1 light, 1.38:1 dark
+   -- the track was there and unreadable. Same pale fill, a --faint edge
+   (4.8-5.9:1 on mint/inset/card), like .lr-seg.fail; on segments untouched. */
+#d-summary .v-segs i.off{box-shadow:inset 0 0 0 1.5px var(--faint)}
+.v-score-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1}
+.v-score-cell{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;
+ border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+.v-score-cell-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v-score-cell-top .v-ico{width:30px;height:30px;display:grid;place-items:center;
+ border-radius:9px;background:var(--mint);color:var(--teal)}
+.v-score-cell.mixed .v-ico{background:var(--warnbg);color:var(--warnink)}
+.v-score-cell.fail .v-ico{background:var(--badbg);color:var(--down)}
+.v-score-cell-top b{font-size:16px;font-variant-numeric:tabular-nums}
+.v-score-lab{font-size:12.5px;font-weight:600;line-height:1.3;overflow-wrap:break-word}
+.v-score-ceiling{color:var(--muted);font-size:12.5px;line-height:1.4}
+@media(min-width:769px) and (max-width:1023px){
+ .v-score-groups{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1024px){
+ #d-summary .v-status{margin-top:0}
+}
+@media(max-width:560px){
+ #d-summary .plain-side{grid-template-columns:minmax(0,1fr)}
+ #d-summary .v-status{padding:14px}
+ .v-score-num{font-size:34px}
+ .v-score-cell{padding:9px 10px}}
+@media(forced-colors:active){
+ .v-score-cell,#d-summary .v-segs i{border:1px solid CanvasText}
+ #d-summary #beforeBuy{forced-color-adjust:auto}}
+
+/* Gate20 angka+jarak (GATE20-NUMBER-SPACING.md): equal cards are not
+   fattened by a long currency (1fr is minmax(auto,1fr) until the item
+   may shrink), no number is clipped by a fixed column, and bar labels
+   stay inside their card. Widths below are from the real Inter tabular
+   advances: "LBP 32.488.500" is 100px at 13px, 112px at 14.5px. */
+.ladder-grid>*,.checks>*,.info-grid>*,.other-grid>*,.ov-grid>*,
+.history-stats>*,.lr-stats>*,.stats-rail>*,.faq-grid>*{min-width:0}
+.ask-stat b,.ov-stat b{white-space:normal;overflow-wrap:anywhere}
+.rung b,.check .big,.best .big,.lr-stats dd,.history-stats b{overflow-wrap:anywhere}
+.m-range small{white-space:normal}
+.range-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.range-labels b{overflow-wrap:anywhere}
+.scale-labels{gap:10px}
+.donut-legend li span{margin-left:auto;text-align:right;white-space:nowrap}
+.pool-head,.pool-row{grid-template-columns:minmax(0,1.15fr) minmax(118px,.95fr)
+ minmax(84px,.7fr) minmax(84px,.7fr) 20px;gap:12px}
+.pool-stat b{font-size:14px;white-space:nowrap}
+@media(max-width:768px){
+ .range-labels{font-size:12px;gap:8px}
+ .range-labels b{font-size:13px}
+ .pool-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 20px}
+ .pool-stat b{font-size:12.5px;white-space:normal}
+ .history-head,.history-row{grid-template-columns:58px minmax(0,1.3fr)
+  minmax(0,.7fr) minmax(0,1fr);gap:8px}
+ .history-row{font-size:12px}
+ .history-stats b{font-size:13px}
+ table.market-table th:first-child,table.market-table td:first-child{padding-left:12px}
+ table.market-table th:last-child,table.market-table td:last-child{padding-right:12px}
+ table.cat-table th:nth-child(3){width:126px}
+ table.cat-table .m-num.price{font-size:13px;letter-spacing:-.01em}
+}
+@media(max-width:719px){
+ table.market-table th:nth-child(2){width:122px}
+}
+
+
+/* Gate20 W-6 real P1s: tablet Owl empty top, Recent tablet, disclaimer
+   void, phone sort value, dropdown cue covering the last row. */
+@media(min-width:641px) and (max-width:1023px){
+ body[data-view=ask] .ask-panel:has(.ask-log:empty){min-height:0}
+ body[data-view=ask] .ask-panel:has(.ask-log:empty) .ask-rail{margin-top:14px}}
+@media(min-width:641px) and (max-width:768px){
+ .list-rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .list-rows:has(>:only-child){grid-template-columns:minmax(0,460px)}}
+@media(min-width:1024px){.fine{max-width:none;columns:2;column-gap:44px}}
+.m-sort-val{display:none}
+@media(max-width:768px){.m-sort-val{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+ .m-sort-val b{color:var(--ink)}}
+.lang-menu[data-more="1"],.chip-menu[data-more="1"]{padding-bottom:34px;scroll-padding-bottom:34px}
+
+
+/* QA-W/W-7: amount input owns its focus ring (wrapper ring removed for
+   swap fields, no double ring); data 10+ minutes old reads amber. */
+.swap-field:focus-within{outline:none}
+.swap-field input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#updated .data-stale b{color:var(--warnink,#9a5b00)}
+
+/* Gate20 visual polish (build w): identity, layout and features unchanged.
+   Light had --paper and --card both pure white, so every card read as a flat
+   outline on a blank page; dark was neutral near-black. This block only
+   retints surfaces toward the existing cream/teal/mint/amber brand, adds one
+   shared elevation, and strengthens verdict/price hierarchy. No size,
+   spacing, alignment or logo/icon seat is touched, so the logo-W and
+   icon-align patches compose with it in any order. */
+:root,html[data-theme=light]{--paper:#f6f3ec;--card:#fffefa;--inset:#f2efe5;
+ --soft:#edeade;--line:#dfdacb;--line2:#eae5d7;--hover:#eef4ef;--grid:#e8e3d3;
+ --headerbg:#f6f3ecf0;--glow-teal:#cfe7dc;--glow-amber:#f2e2c2;
+ --elev:0 1px 2px #2a24140a,0 10px 28px -18px #2a24142e;
+ --elev-strong:0 1px 2px #2a24140d,0 18px 40px -20px #14532d38}
+html[data-theme=dark]{--paper:#0d1214;--card:#161d20;--inset:#11181b;
+ --soft:#1b2327;--line:#283338;--line2:#212a2f;--hover:#1a2529;--grid:#222c31;
+ --headerbg:#0d1214f0;--glow-teal:#12332e;--glow-amber:#2b2110;
+ --elev:inset 0 1px 0 #ffffff09,0 12px 30px -18px #000c;
+ --elev-strong:inset 0 1px 0 #ffffff0d,0 20px 44px -20px #000e}
+/* One quiet brand wash at the top of the page, cream in light and deep
+   teal in dark; content surfaces stay solid and readable above it. */
+body{background:
+ radial-gradient(880px 420px at 12% -140px,var(--glow-teal),transparent 68%),
+ radial-gradient(720px 380px at 96% -160px,var(--glow-amber),transparent 70%),
+ var(--paper)}
+header{box-shadow:0 1px 0 var(--line2)}
+/* Shared elevation instead of identical flat outlines everywhere. */
+:is(.checker-card,.rail-card,.plain-answer,.preview-card,.daily-card,
+ .watch-card,.wallet-card,.guide-card,.hl-card,.overview-card,.heat-card,
+ .history-card,.cal-card,.extras-card,.mint-card,.changed-card,.other-card){
+ background:var(--card);box-shadow:var(--elev)}
+/* The decision is the product: checker and plain answer carry the only
+   strong elevation and a measured teal edge, nothing decorative added. */
+.checker-card{box-shadow:inset 0 3px 0 var(--teal),var(--elev-strong)}
+.plain-answer{box-shadow:var(--elev-strong)}
+.vcard.calm .plain-answer{box-shadow:inset 3px 0 0 var(--up),var(--elev-strong)}
+.vcard.careful .plain-answer{box-shadow:inset 3px 0 0 var(--amber),var(--elev-strong)}
+.vcard.wait .plain-answer{box-shadow:inset 3px 0 0 var(--down),var(--elev-strong)}
+.v-status{background:linear-gradient(150deg,var(--mint),var(--inset) 72%);
+ border-color:var(--mintline);box-shadow:var(--elev)}
+/* Hierarchy: tighter display tracking, firmer numbers, calmer labels. */
+h1,h2,h3{letter-spacing:-.022em}
+.checker-card h2,.plain-answer b,.v-status h2{letter-spacing:-.03em}
+:is(.v-price,.checker-id b,.amount,.lr-live-price b,.m-num,.asset .price){
+ font-variant-numeric:tabular-nums}
+.v-price,.checker-card h2{font-weight:680}
+.kicker,.eyebrow,.section-head .kicker{color:var(--teal)}
+/* Rows and tables sit on card, hover in mint, headers read as labels. */
+table.market-table,table.cat-table{background:var(--card)}
+table.market-table thead th,table.cat-table thead th{
+ font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@media(hover:hover){
+ table.market-table tbody tr.asset:hover,table.cat-table tbody tr.cat-row:hover,
+ .preview-row:hover,.rail-row:hover{background:var(--hover)}
+ :is(.checker-card,.rail-card,.preview-card):hover{border-color:var(--mintline)}
+}
+/* Active states get depth, focus stays the existing visible outline. */
+:is(.tab.on,.preset.on,.checker-chips button.on,.seg button.on){
+ box-shadow:0 6px 16px -8px #0f766e80}
+.checker-detail,.jup{box-shadow:0 8px 20px -10px #0f766e99}
+.score-chip{box-shadow:inset 0 0 0 1px #0000000a}
+/* Chart is a surface, not lines floating on the page. */
+.chart-box{background:linear-gradient(180deg,var(--card),var(--inset));
+ border:1px solid var(--line2);box-shadow:var(--elev)}
+.chart-box .area{fill:#0f766e24}
+html[data-theme=dark] .chart-box .area{fill:#2dd4bf26}
+/* Inputs read as wells in the card; dropdowns/menus float above it. */
+:is(input[type=text],input[type=search],select){background:var(--card)}
+:is(.lang-menu,.chip-menu,.menu-panel,.drawer){box-shadow:var(--shadow)}
+/* Phone: same cream/teal depth, bottom nav separated from the page. */
+@media(max-width:768px){
+ body{background:
+  radial-gradient(520px 300px at 0% -90px,var(--glow-teal),transparent 70%),
+  var(--paper)}
+ #appNav{background:var(--headerbg);box-shadow:0 -1px 0 var(--line),
+  0 -12px 28px -20px #0006;backdrop-filter:blur(12px)}
+ #appNav button.on .nav-ico{color:var(--teal)}}
+@media print{body{background:#fff}
+ :is(.checker-card,.rail-card,.plain-answer,.chart-box){box-shadow:none}}
+
+/* Gate20 KEY-X layout (copy, basis x, public name Owl Assistant).
+   Eye/computed defects from GATE20-KEY-X.md only; no redesign. */
+/* P0: #d-summary .v-segs i (ID) beat .v-segs.careful i.on, so every
+   Detail segment rendered --line in both themes. Same colours, ID scope. */
+#d-summary .v-segs.calm i.on{background:var(--up)}
+#d-summary .v-segs.careful i.on{background:#d97706}
+#d-summary .v-segs.wait i.on{background:var(--down)}
+#d-summary .v-segs i.off{background:var(--line)}
+/* PC empty space: a lone chart tool owns the depth card (venues absent
+   left a .65fr void); wallet core card is its natural height; the plain
+   answer is not stretched to the score card with a hole in its middle. */
+.depth:has(>.tool:only-child){grid-template-columns:minmax(0,1fr)}
+.depth:has(>.tool:only-child) .tool:first-child{border-right:0}
+.wallet-grid>.wallet-core{align-self:start;height:fit-content}
+@media(min-width:1024px){#d-summary{align-items:start}}
+@media(min-width:1200px){
+ /* Why cards two-up beside the seven checks: both columns end together
+    instead of checks finishing halfway down a single tall column. */
+ .v-cols{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr)}
+ .v-why .v-rows{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+}
+/* Composer: new answer scrolls to its end with clearance for the fixed
+   composer + dock, and the last content can always scroll clear of it. */
+@media(max-width:1023px){
+ body[data-view=ask] .ask-a{scroll-margin-bottom:190px}
+ body[data-view=ask] #ask{padding-bottom:190px}
+ body.host-badge[data-view=ask] .ask-a{scroll-margin-bottom:256px}
+ body.host-badge[data-view=ask] #ask{padding-bottom:256px}
+}
+/* Market phone: name wraps instead of ellipsising, price column gives
+   back width, score cell keeps real edge padding, headers one rhythm. */
+@media(max-width:719px){
+ table.market-table th,table.market-table td{padding:8px 4px}
+ table.market-table th:first-child,table.market-table td:first-child{padding-left:10px}
+ table.market-table th:last-child,table.market-table td:last-child{padding-right:10px}
+ table.market-table th:nth-child(2){width:112px}
+ table.market-table th:nth-child(9){width:68px}
+ table.market-table .asset-name b{white-space:normal;overflow:visible;
+  text-overflow:clip;line-height:1.2;overflow-wrap:break-word}
+ table.market-table .m-num.price{font-size:12.5px;letter-spacing:-.01em;
+  white-space:normal;overflow-wrap:anywhere}
+ table.market-table .score-chip{padding:4px 7px}
+ table.market-table thead th{font-size:11px;letter-spacing:.03em;vertical-align:bottom}
+ table.market-table .sort-head{gap:2px}
+ .row-id{gap:7px}
+}
+/* P2 dropdown: cue overlays the last rows, no reserved empty strip. */
+.lang-menu[data-more="1"],.chip-menu[data-more="1"]{padding-bottom:6px;scroll-padding-bottom:6px}
+.lang-menu[data-more="1"]::after,.chip-menu[data-more="1"]::after{
+ height:22px;margin-top:-22px;line-height:24px;
+ background:linear-gradient(transparent,var(--card) 70%);border-top:0}
+/* P2 Learn legend tablet/phone: three across, wrapping labels. */
+@media(max-width:1023px){
+ .lr-scale-labels{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .lr-scale-labels button{flex-wrap:wrap;justify-content:flex-start;
+  white-space:normal;gap:4px 7px;min-width:0}
+ .lr-scale-labels b{font-size:14px}
+}
+/* P2 Agenda: time column never touches the event title. */
+@media(max-width:1023px){.cal-row{column-gap:14px}.cal-time{padding-right:2px}}
+/* P2 chart ranges: all ranges share the row, none flung right or hidden
+   without a cue; readout hint wraps under cleanly on long currencies. */
+@media(min-width:641px) and (max-width:1023px){
+ .chart-head .seg:not(.mode-seg){justify-self:stretch;overflow:visible}
+ .chart-head .seg:not(.mode-seg) .seg-btn{flex:1 1 0;min-width:0;padding:8px 2px}
+}
+@media(max-width:640px){
+ .chart-head .seg:not(.mode-seg){width:100%;overflow:visible}
+ .chart-head .seg:not(.mode-seg) .seg-btn{flex:1 1 0;min-width:0;padding:8px 1px;font-size:11.5px}
+ .chart-read{flex-wrap:wrap;gap:2px 10px}
+ /* Today headline gets its own line under the badge; wallet donut centred. */
+ .checker-verdict-row h2{flex:1 1 100%}
+ .donut-wrap{justify-content:center}
+ .donut{margin-inline:auto}
+}
+/* P2 footer icons: exact centre of the 44px seat (was dx 2.5px). */
+.foot-socials a{display:grid;place-items:center;padding:0}
+.foot-socials .ico{display:block;margin:0}
+/* P2 stat/info orphans and baselines: last lone cell spans, labels reserve
+   two lines so values in a row share a baseline. */
+.ask-stat,.info-row{display:flex;flex-direction:column}
+.ask-stat small,.info-row small{min-height:2.6em;line-height:1.3}
+@media(max-width:768px){
+ .ask-stats>*:last-child:nth-child(odd){grid-column:1/-1}
+ .info-grid>*:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(min-width:769px){
+ /* Header/body right edges: sort arrow space is inside the header cell. */
+ table.market-table thead th .sort-head{justify-content:flex-end;width:100%}
+}
+
+/* Gate20 KEY-X2 layout (copy, basis x+KEY-X). Defects from
+   GATE20-KEY-X2.md only; no feature, no redesign. Selectors below are
+   deliberately at least as specific as the rules they replace -- the
+   KEY-X chart patch lost exactly that fight. */
+/* P1 chart ranges tablet/phone: 4125/4128 use
+   .seg:not(.mode-seg):not(.tf-seg) (the KEY-X patch omitted :not(.tf-seg)
+   and lost), and 5091 .seg:has(>.seg-btn:nth-child(9)) .seg-btn:last-child
+   let "Semua" swallow the tablet row / squeeze to 24px on phones. Same
+   selector here, later in the file; the 9th-button rule repeats 5091's
+   :has() plus both :not()s, so it outranks it instead of tying. All nine
+   ranges share the row (last 1.6x: at 390px the 336px segment gives
+   ~32px to 30m/30H and ~52px to Semua; labels measured 24-36px), no
+   sideways scroll, no fade mask. Candle .tf-seg was clean and is untouched. */
+@media(max-width:768px){
+ .chart-head .seg:not(.mode-seg):not(.tf-seg){width:100%;overflow:visible;
+  gap:2px;padding:3px;-webkit-mask-image:none;mask-image:none}
+ .chart-head .seg:not(.mode-seg):not(.tf-seg)[data-fade]{
+  -webkit-mask-image:none;mask-image:none}
+ .chart-head .seg:not(.mode-seg):not(.tf-seg) .seg-btn{flex:1 1 0;min-width:0;
+  padding:8px 1px;font-size:11.5px}
+ .chart-head .seg:not(.mode-seg):not(.tf-seg):has(>.seg-btn:nth-child(9)) .seg-btn:last-child{flex:1.6 1 0}
+}
+/* P2 Market heads, every width. Three real roots, not padding noise:
+   (1) the sort arrow sat AFTER the label, so the label glyph ended 14-16px
+   short of the body numbers in every sorted column -- arrow first, label
+   glyph now ends on the same padding edge as the numbers/chip;
+   (2) 6095 forced every head right, TOKEN included -- asset head left again
+   with a stronger selector than 6095;
+   (3) .market-head .liq-head{display:inline-flex} (5066) also matches the
+   <th> itself (sortHead puts the class on th and button), taking the
+   liquidity head out of the table grid: th 122px vs td 151.8px on PC.
+   The th is a table cell again; .hide-s!important still hides it on phones. */
+table.market-table thead th .sort-head:not(.asset-head)>span{order:-1}
+table.market-table thead th .sort-head{gap:3px}
+table.market-table thead th .sort-head.asset-head{justify-content:flex-start;text-align:left}
+table.market-table th.liq-head{display:table-cell}
+/* Tablet rows were pinned 93px although the liquidity line is hidden at
+   720-768px (4055); 68px is the two-line identity plus padding. */
+@media(min-width:720px) and (max-width:768px){
+ table.market-table tr.asset{height:68px}
+ table.market-table .asset{min-height:68px}
+}
+/* P1/P2 Market phone: real cell padding (4px failed the gate), and at
+   <=380px the name gets the width instead of break-word alone. 360px was
+   name 150 / price 112 / score 68 with 66px of name text ("Robinhoo/d");
+   price 100 (Rp 8.042.720 is ~84px at 12.5px tabular, cell content 88px),
+   avatar 34->28 and identity gaps 8/7->5/5 give ~89px of name text.
+   Score keeps 68px so OWL SCORE and the chip keep their measured room. */
+@media(max-width:719px){
+ table.market-table th,table.market-table td{padding:8px 6px}
+ table.market-table th:first-child,table.market-table td:first-child{padding-left:10px}
+ table.market-table th:last-child,table.market-table td:last-child{padding-right:10px}
+ table.market-table thead th{padding-top:6px;padding-bottom:6px}
+ table.market-table .m-liq{font-size:11px;text-wrap:pretty}
+ /* The search input inherited a card-white rectangle inside the soft pill
+    (5994 outranked .search input) and stopped 16px short of the edge. */
+ .market-tools .search input{background:transparent;flex:1;min-width:0;width:auto}
+}
+@media(max-width:380px){
+ table.market-table th:nth-child(2){width:100px}
+ table.market-table th:first-child,table.market-table td:first-child{padding-left:8px}
+ table.market-table th:last-child,table.market-table td:last-child{padding-right:8px}
+ table.market-table .asset .avatar{width:28px;height:28px;flex-basis:28px}
+ table.market-table .asset-id{gap:5px}
+ table.market-table .row-id{gap:5px}
+ table.market-table .asset-name b{hyphens:none}
+}
+/* P2 Owl gaps: the empty phone panel pushed suggestions to the composer
+   with a hole under the subtitle (5098-5100; tablet was fixed at 5911) --
+   same selectors, every width under the desktop rail. Stat labels no
+   longer reserve 2.6em: the value sits at the row foot (margin-top:auto
+   in the stretched grid cell), so a one-line label has no hole and a
+   wrapped sibling still shares the value baseline. Info rows untouched. */
+@media(max-width:1023px){
+ body[data-view=ask] .ask-panel:has(.ask-log:empty){min-height:0}
+ body.host-badge[data-view=ask] .ask-panel:has(.ask-log:empty){min-height:0}
+ body[data-view=ask] .ask-panel:has(.ask-log:empty) .ask-rail{margin-top:14px}
+}
+.ask-stat small{min-height:0}
+.ask-stat b{margin-top:auto;padding-top:2px}
+/* P2 dropdown: no fade/chevron painted over the last row (BDT was cut by
+   the cue). The thin scrollbar (5582) is the scroll cue; a half row at
+   the panel edge reads as scrollable instead of covered. Panel height is
+   NOT tuned to one fixture -- suggested count and label height vary by
+   language and data. */
+.lang-menu[data-more="1"]::after,.chip-menu[data-more="1"]::after{content:none}
+/* P2 chart readout phone: date + long IDR price + hint on one line
+   (47px two-line at 14/16px); wrapping stays allowed for longer
+   currencies/languages, nothing is clipped or hidden. */
+@media(max-width:640px){
+ .chart-read{font-size:12.5px;gap:2px 8px}
+ .chart-read b{font-size:14.5px}
+ .chart-read:not(.candle-read) b{white-space:nowrap}
+}
+/* P2 detail PC: answer 257px beside a 340.8px score left an 84px void
+   under the card. Score is a little more compact and both cards share
+   the row height, actions on the card foot (plain-side margin-top:auto
+   already) instead of a hole below the card. */
+@media(min-width:1024px){
+ #d-summary{align-items:stretch}
+ #d-summary .v-status{padding:14px}
+ #d-summary .v-status-copy{gap:9px}
+ #d-summary .v-score-groups{gap:6px}
+ #d-summary .v-score-cell{padding:8px 10px}
+ #d-summary .v-score-cell-top .v-ico{width:26px;height:26px}
+}
+/* P2 wallet PC, filled only: the 20-token core card was 264.8px in a
+   ~606px column beside a 795.6px card. When holdings exist the core is
+   a 340px two-column rail (~10 chip rows) and the holdings get the
+   width; the empty first view keeps its balanced wide core. :has() also
+   outranks the 1360px five-column chip rule. */
+@media(min-width:1181px){
+ .wallet-grid:has(.wallet-rows){grid-template-columns:minmax(0,1fr) 340px}
+ .wallet-grid:has(.wallet-rows) .wallet-core-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .wallet-grid:has(.wallet-rows) .wallet-core-chip{min-height:48px}
+}
+
+/* Gate20 KEY-Y layout (copy, basis 20261214y). The six real P2s from
+   GATE20-KEY-Y.md only; no feature, no redesign, no new copy. Selectors
+   are deliberately at least as specific as the rules they replace, and
+   this block is last in the file. Market phone column widths and cell
+   padding are NOT touched -- the name/price/score room measured in
+   KEY-Y stays exactly as it was, only the glyphs inside it change. */
+/* P2 Market search, every width: the transparent-input fix lived only
+   under max-width:719px, so the 768px tablet (and the desktop pill)
+   still showed a card-white rectangle inside the soft pill. Same
+   selector as that fix, unscoped; it outranks the generic input-well
+   background and the input fills the pill instead of stopping short. */
+.market-tools .search input{background:transparent;flex:1;min-width:0;width:auto}
+/* P2 wallet tops: .wallet-card{margin:14px 0} predates the grid, so in
+   the grid the form card sat exactly 14px below the core card, empty
+   and filled alike. The grid gap owns the spacing now. Heights stay
+   natural -- stretching the empty form to the core card would only
+   move the space inside it, above its bottom-anchored form. */
+.wallet-grid>.wallet-card{margin:0}
+/* P2 Market phone orphans: at 390/360px the identity text is 94/90px,
+   but "HOODx - SAHAM" is ~97px at 12px and "US$1,82 jt di pool"
+   ~94.6px at 11px, so the type and then "pool" each took a line of
+   their own. One step down for the two meta lines only (~89px and
+   ~88.5px by the KEY-Y measurements), name and price untouched at
+   390px. Stale/owned markers can still wrap -- they are extra facts,
+   not the everyday row. */
+@media(max-width:400px){
+ table.market-table .asset-name small{font-size:11px;letter-spacing:-.01em}
+ table.market-table .asset-name small.m-liq{font-size:10.5px}
+}
+/* The 381-389px band (a common 384px phone) has a few px less text
+   than 390px but not yet the compact 360px identity, so its meta
+   lines step down once more instead of wrapping again. */
+@media(min-width:381px) and (max-width:389px){
+ table.market-table .asset-name small{font-size:10.5px}
+ table.market-table .asset-name small.m-liq{font-size:10px}
+}
+/* P2 Market 360px long prices: an eight-digit rupiah price
+   (Rp 10.233.760, 92.7px measured) and the 24h line (89.1px) both
+   ran into the padding of the 88px price content box, so their right
+   edges left the column line the other prices share. The two price
+   lines step down together at this width only (~85px and ~82px);
+   nothing is clipped, abbreviated or hidden, and wrapping stays
+   allowed for still longer currencies. */
+@media(max-width:380px){
+ table.market-table .m-num.price{font-size:11.5px}
+ table.market-table .m-change-m{font-size:11px}
+}
+/* P2 Owl stat orphans, tablet: 641-768px fell between the phone
+   two-column rule and the desktop three-column one, landing on the
+   base four columns -- nine stats became 4+4+one full-width orphan
+   and the three swap stats 2+one. The desktop three columns the nine
+   stats were designed for, and the odd-last span that only made
+   sense in two columns is off here. */
+@media(min-width:641px) and (max-width:768px){
+ .ask-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ask-stats>*:last-child:nth-child(odd){grid-column:auto}
+}
+/* P2 Owl stat orphans, phone: an odd count in two columns always
+   stranded the last stat ("Pool yang dipakai 3", the last swap) on
+   a full-width row. Count-aware instead of a blanket three columns:
+   three stats share one row, and 5/7/9 keep the roomy pairs first
+   with the last three sharing the final row (six tracks, pairs span
+   three, the last three span two -- the pair width is unchanged).
+   Even counts and missing-data counts outside 3/5/7/9 keep today's
+   grid. A slightly tighter column gap and value size keep a long
+   rupiah swap value inside its third at 390/360px. */
+@media(max-width:640px){
+ .ask-stats{column-gap:10px}
+ .ask-stat b{font-size:13px}
+ .ask-stats:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ask-stats:has(>:nth-child(3):last-child)>*{grid-column:auto}
+ .ask-stats:has(>:nth-child(5):last-child),
+ .ask-stats:has(>:nth-child(7):last-child),
+ .ask-stats:has(>:nth-child(9):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+ .ask-stats:has(>:nth-child(5):last-child)>*,
+ .ask-stats:has(>:nth-child(7):last-child)>*,
+ .ask-stats:has(>:nth-child(9):last-child)>*{grid-column:span 3}
+ .ask-stats:has(>:nth-child(5):last-child)>:nth-child(n+3),
+ .ask-stats:has(>:nth-child(7):last-child)>:nth-child(n+5),
+ .ask-stats:has(>:nth-child(9):last-child)>:nth-child(n+7){grid-column:span 2}
+}
+@media(max-width:380px){.ask-stat b{font-size:12.5px}}
+/* P2 detail PC: equal card heights moved the old void under the
+   answer card into it, above the action divider. The answer is the
+   lead card, so it gets the lead rhythm -- real padding, breathing
+   room between its five lines, a headline and body a step up --
+   while the score gives back a little cell padding and icon. By the
+   KEY-Y heights that closes most of the gap; what is left is the
+   normal space above a card-foot action row, and a wrapped body
+   line in another language grows both cards together. */
+@media(min-width:1024px){
+ #d-summary .plain-answer{padding:20px;gap:16px}
+ #d-summary .plain-main{gap:10px}
+ #d-summary .plain-main>b{font-size:27px;line-height:1.25}
+ #d-summary .plain-main p{font-size:15px;line-height:1.6}
+ #d-summary .plain-main small{font-size:13px;line-height:1.5}
+ #d-summary .v-status-copy{gap:8px}
+ #d-summary .v-score-cell{padding:7px 10px}
+ #d-summary .v-score-cell-top .v-ico{width:24px;height:24px}
+}
+/* P2 info baseline: every info value is 14px on a 21px line except
+   the token address, which was 12px monospace on an 18px line, so
+   its first line sat 3px above the value beside it. One line box for
+   all values, and on wider screens -- where the address cell spans
+   two columns with room to spare -- the address takes the same 14px
+   as every other value. Phones keep 12px so the full address still
+   fits its line. */
+.info-row b{line-height:21px}
+.info-row .info-mint{line-height:21px}
+@media(min-width:769px){.info-row .info-mint{font-size:14px}}
+
+/* Gate20 KEY-A layout (copy, basis 20261215a). The measured leftovers
+   from GATE20-KEY-A.md only; no feature, no redesign, no new copy, and
+   no column width or cell padding change. This block is last in the
+   file, and every selector below is at least as specific as the rule
+   it replaces -- a media query adds no specificity, which is exactly
+   how the KEY-Y price rule lost. The open-terms void under the score
+   card is deliberately NOT stretched away here: #d-summary:has(
+   .terms[open]) is align-items:start, and stretching the score would
+   pour the whole ~204px into .v-score-groups (flex:1 inside the flex:1
+   .v-status-copy), moving the void inside the four score cells. */
+/* P2 Market 360px long prices, for real this time. KEY-Y used
+   table.market-table .m-num.price (0-3-1) and lost to the older
+   .market-table .asset .m-num.price{font-size:13px} (0-4-0) under
+   max-width:420px, so the computed size never moved from 13px. The
+   same 0-4-0 selector here, later in the file, wins the tie. The
+   eight-digit rupiah price measured 92.7px at 13px, so 11.5px puts it
+   at ~82.0px in the 88px content box -- a 6px margin, right edge back
+   on the column line. The 24h line (81.7px, already healed) and every
+   width above 380px are untouched; nothing is clipped or abbreviated
+   and wrapping stays allowed for still longer currencies. */
+@media(max-width:380px){
+ .market-table .asset .m-num.price{font-size:11.5px}
+}
+/* P2 Market phone orphans, the two rows KEY-Y never measured. The
+   six-letter ticker "GOOGLx - SAHAM" is ~94.4px at 11px (90px of text
+   at 360px, 94px at 390px) and ~90.2px at 10.5px in the 88px of the
+   381-389px band, so SAHAM took a line of its own at every phone
+   width; and the "rb" pool line ("US$962 rb di pool", ~90.4px at
+   10.5px in 90px) stranded "pool" at 360px. The meta line steps to
+   10px at every phone width (~85.9px: margins 4.2px at 360px, 2.1px
+   in the 384px band, 8.2px at 390px) and the pool line to 10px at
+   360px only (~86.1px, 3.9px margin; the "jt" line goes to ~84.1px).
+   Same selectors as the KEY-Y rules they replace -- 0-2-2 for the
+   meta, 0-3-2 for the pool, so the pool keeps its own size above
+   380px -- later in the file. Name, avatar, columns and padding are
+   untouched; stale/owned markers can still wrap, they are extra
+   facts, not the everyday row. */
+@media(max-width:400px){
+ table.market-table .asset-name small{font-size:10px}
+}
+@media(max-width:380px){
+ table.market-table .asset-name small.m-liq{font-size:10px}
+}
+/* P2 header chip, 381-389px only. The decorative chevron is hidden at
+   <=380px, so 360px keeps the session pill beside the logo, and at
+   390px the full pill just fits -- but in between the chevron returns
+   before the width does, and the pill drops to a second header row
+   (measured at 384px, page starting ~52px lower). No other header
+   rule changes between 384px and 390px, so the deficit is at most
+   6px; dropping the chevron here too (22px + 2px margin + 6px gap,
+   less the 4px of right padding the <=380px rule restores) frees
+   ~26px. Same selectors as that rule: .pill-chev 0-1-0 and
+   #market.market-pill 1-1-0, later in the file. The pill stays a
+   real 44px button with its dot and clock; only the decoration goes,
+   exactly as it already does at 360px. */
+@media(min-width:381px) and (max-width:389px){
+ .pill-chev{display:none}
+ #market.market-pill{padding-right:10px}
+}
+
+/* Fresh-check timestamp: its own quiet line, never a layout jump. */
+.fresh-line{display:block;margin-top:4px;font-size:.8rem;line-height:1.45;font-weight:400;opacity:.82}
+
+/* Gate20 56a: on the desktop Today grid, order:0 cannot put the stale
+   notice first. The hero, checker and rail have explicit rows 1-2, so
+   grid auto-placement sent the full-width notice below them (measured
+   y=1225 in a 1440x1000 viewport), while the phone flex layout was
+   already correct. Give a real notice its own first row and move the
+   existing composition down unchanged. Loading skeletons are not
+   .notice, so normal and loading layouts keep their current rows. */
+@media(min-width:1024px){
+ body[data-view=today] main:has(>#notice>.notice) #notice{grid-row:1}
+ body[data-view=today] main:has(>#notice>.notice) #hero{grid-row:2}
+ body[data-view=today] main:has(>#notice>.notice) .checker-main{grid-row:3}
+ body[data-view=today] main:has(>#notice>.notice) .checker-rail{grid-row:2/4}
+}
+
+/* Loading shell (2026-12-15, small-round CLS 0.21-1.15 on the fixture).
+   Root causes, measured: first paint had no data-view, no nav height and
+   no session pill, and one tall skeleton in #notice pushed the hero and
+   the market table down, then the real notice/content yanked them back.
+   Now the view is set before first paint (index.html), the nav, pill and
+   hero keep the space they will use, #notice carries only a status bar
+   the height of a one-line notice, and each page's skeleton sits in the
+   section its content lands in, tall enough that the fine print and
+   footer start below the fold exactly as they do once loaded. Reserves
+   exist only while main is busy or the control is still empty, so a
+   loaded page keeps no empty hole. */
+#appNav:empty{min-height:51px}
+#langFlag,#curFlag{min-width:22px;min-height:15px}
+#market.pill:empty{display:inline-flex;min-height:44px;width:272px;flex:none;
+ border:1px solid var(--headline,var(--line));border-radius:999px;
+ background:linear-gradient(100deg,var(--soft) 40%,var(--line2,var(--line)) 50%,var(--soft) 60%);
+ background-size:200% 100%;animation:shimmer 1.2s infinite;cursor:default}
+@media(max-width:1100px){#market.pill:empty{width:184px}}
+@media(max-width:768px){
+ #appNav:empty{min-height:61px}
+ #market.pill:empty{width:151px}
+}
+.skeleton.sk-status{position:relative;display:block;margin:14px 0}
+.skeleton.sk-status i.sk-ov{height:48px;border-radius:12px}
+.skeleton.sk-status span{position:absolute;inset:0;display:flex;align-items:center;
+ padding:0 16px;color:var(--muted);font-size:13.5px;font-weight:500}
+.skel-blocks{display:grid;gap:10px;align-content:start}
+.skel-blocks i{display:block;border-radius:14px;
+ background:linear-gradient(100deg,var(--soft) 40%,var(--line2,var(--line)) 50%,var(--soft) 60%);
+ background-size:200% 100%;animation:shimmer 1.2s infinite}
+.skel-blocks .sk-line{height:56px}
+.skel-blocks .sk-search{height:52px}
+.skel-blocks .sk-chips{height:44px}
+.skel-blocks .sk-card{height:320px}
+.skel-blocks .sk-crumb{height:44px;max-width:340px}
+.sk-checker,.sk-detail{min-height:calc(100dvh - 220px)}
+.sk-assets{min-height:calc(100dvh - 320px)}
+.sk-market-head{height:93px;gap:8px}
+.sk-market-head .sk-h1{height:35px;max-width:220px}
+.sk-market-head .sk-tabs{height:50px}
+.sk-rail .sk-card{height:220px}
+body:not([data-view=today]) main[aria-busy=true] #guide{display:none}
+main[aria-busy=true] #marketSection .section-head{min-height:56px}
+body[data-view=today] main[aria-busy=true] #hero{min-height:121px}
+@media(max-width:768px){
+ body[data-view=today] main[aria-busy=true] #hero{min-height:98px}
+ body[data-view=market] .sk-market-head{order:3;height:100px}
+ .skel-blocks .sk-card{height:280px}
+ main[aria-busy=true] #marketSection .section-head{min-height:83px}
+}
+@media(min-width:1024px){
+ /* Same rows as a real notice: status first, composition unchanged. */
+ body[data-view=today] main[aria-busy=true] #notice{grid-row:1}
+ body[data-view=today] main[aria-busy=true] #hero{grid-row:2}
+ body[data-view=today] main[aria-busy=true] .checker-main{grid-row:3}
+ body[data-view=today] main[aria-busy=true] .checker-rail{grid-row:2/4}
+}
+@media(prefers-reduced-motion:reduce){
+ .skel-blocks i,#market.pill:empty{animation:none}
+}
+
+/* A11y/CLS 2026-12-15 (fixture audit, Chromium): light --up/--down were
+   4.47/4.27:1 on --soft (score chips, light pill, preview numbers);
+   opacity on the fresh line and agenda counts took muted text to
+   3.7-3.96:1. Dark theme measured clean and is unchanged. */
+html[data-theme=light]{--up:#097348;--down:#c22626}
+.fresh-line{opacity:1;color:var(--muted)}
+.cal-seg-btn small{opacity:1}
+.sk-page{min-height:calc(100dvh - 200px)}
+@media(forced-colors:active){
+ .v-segs i.on,#d-summary .v-segs:is(.calm,.careful,.wait) i.on{background:CanvasText}
+ .v-segs i.off,#d-summary .v-segs i.off{background:Canvas}
+ #appNav button.on,.mkt-tab.on,.tab.on{text-decoration:underline;text-underline-offset:4px}
+}
+/* #coin had no order in list view, so the loading notice painted first
+   and the loaded list shoved it a full page down (CLS 0.68 phone).
+   Fine print and footer only exist once data lands; showing them under
+   a skeleton and then moving them was the rest of the shift. */
+body[data-view=list] #coin{order:3}
+main[aria-busy=true] .fine{display:none}
+body:has(main[aria-busy=true]) #siteFooter{display:none}
+
+/* Heading levels (2026-12-15 zoom/heading audit): footer nav, watch
+   sections and Owl answer titles are h2 -- news/wallet/watch/ask jumped
+   h1->h3. Sizes/margins already live on the class selectors above; this
+   only undoes the global h1,h2 line-height/text-wrap so the labels keep
+   their measured boxes. */
+.foot-grid h2,.watch-sec,.ask-a h2{line-height:inherit;text-wrap:wrap}
+
+/* QA-H extra (2026-12-15, measured in qa-20261215h, not yet re-measured):
+   C004 844px Today: the auto-layout catalog table ran to 853px -- the
+   769-1023px fixed columns (492px) plus the name cell's min-content beat
+   the 844px viewport and the score chip hung 9px outside it. Fixed layout
+   in that band only, like the phone table already is; the name wraps, the
+   measured column widths stay. C023: the last 10.5px information labels
+   on phone (stats rail, pool stats, strip, fear time/summary, 24h label,
+   heat tile) step to 11px; they sit in minmax(0,1fr) tracks and wrap.
+   The market-table meta lines keep their documented 10px orphan fix. */
+@media(min-width:769px) and (max-width:1023px){
+ table.cat-table{table-layout:fixed}
+ table.cat-table td:first-child{overflow:hidden}
+ table.cat-table .asset-name b,table.cat-table .asset-name small{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:768px){
+ .stats-rail small,.pool-stat small,.gstrip small,.mf-time,.chg-lab,
+ .fg-summary small,.fg-summary em,.heat-tile small,.fear-stats small,
+ .fear-hist span,.ticker-head{font-size:11px}}
+
+/* qa-h-regr 2026-12-15: the <=860px rule above (button padding 6px 8px)
+   silently overrode the phone bar's 1px inline padding, ellipsising
+   "Owl Assistant" at 320px in every view (70>62, zoom 400% audit).
+   The bar keeps its measured phone padding; nothing else moves. */
+@media(max-width:768px){#appNav button{padding:7px 1px 6px}}
+
+/* qa-20261215i final (measured, not yet re-measured): the catalog score
+   column stayed 60px with the full-size chip (59.31px in a 51px content
+   box, overflow hidden) while the market table beside it already had
+   68px and 7px chip padding -- one score column on the page, not two.
+   Owl Assistant: four stats (swaps/holders/GT/last swap) in the desktop
+   three columns stranded one card at 32% of the row; four share the row
+   like the count-aware phone rules above. */
+@media(max-width:768px){
+ table.cat-table th:nth-child(6){width:68px}
+ table.cat-table .score-chip{padding:4px 7px}}
+@media(min-width:641px){
+ .ask-stats:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* QA-I extra (2026-12-15, measured in qa-20261215i, not yet re-measured):
+   C004 844x390 Today still ended at 853px because the QA-H fix targeted
+   table.cat-table, but the overflowing score chip is the Today preview
+   grid: 220+140+130+180+84 tracks + 56px gaps = 810px from x=43, exactly
+   the measured 853. In the 769-1023 band the name track may shrink, the
+   gap label sits above its number, and the fixed tracks total 488px
+   (price keeps its measured minmax(140px,max-content)), so the 687px row
+   at 769px leaves the name 199px. Desktop >=1024 is untouched.
+   C038: the phone pickers are position:fixed, but the header's
+   backdrop-filter made the (static, scrolling) header their containing
+   block, so scrolling 400px left the open language menu at y=-292.
+   A non-sticky phone header gains nothing from the blur; dropping it
+   makes fixed mean the viewport again. */
+@media(min-width:769px) and (max-width:1023px){
+ #preview .preview-row{grid-template-columns:minmax(0,1fr) minmax(140px,max-content) 112px 120px 76px;gap:10px}
+ #preview .preview-gap .gap-lab{display:block}}
+@media(max-width:768px){header{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* QA-J C117: mandatory snap fought the browser's focus scroll -- Tab to
+   Nasdaq-100 ETF on a 390px phone settled at rect 353..490, mostly off
+   screen. Proximity keeps the touch feel; while keyboard focus is in
+   the rail there is no snap at all, so the focused chip is fully shown. */
+.checker-chips:focus-within{scroll-snap-type:none}
+
+/* Mata HP/tablet QA-J (34 PNG, no redesign). One header order on every
+   phone view: the Today-only theme order:7 put the pill before the theme
+   while every other view had theme first. Detail tabs stay one scrolling
+   row (wrapping was rejected before) with tighter seats so the next tab
+   peeks further past the opaque chevron. Three equal detail actions share
+   one row instead of 2+full-width. Tablet Owl questions pair up like
+   desktop instead of full-width phone rows. Market heads share a foot. */
+@media(max-width:768px){
+ body[data-view=today] .theme-btn{order:2}
+ .detail-tabs button{padding:8px 9px!important}
+ .detail-tabs button:first-child{padding-left:2px!important}
+ .v-actions:has(>.v-btn:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .v-actions:has(>.v-btn:nth-child(3):last-child)>.v-btn:last-child{grid-column:auto}
+ .v-actions:has(>.v-btn:nth-child(3):last-child) .v-btn{padding:6px 5px;font-size:12.5px;gap:5px}
+}
+@media(min-width:641px) and (max-width:1023px){
+ body[data-view=ask] .ask-panel{max-width:760px;margin-inline:auto}
+ body[data-view=ask] .ask-beginner-first{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ body[data-view=ask] .ask-chips{grid-template-columns:1fr 1fr}
+ table.market-table thead th{vertical-align:bottom}
+}
+
+/* Mata-J PC 2026-12-15, small deterministic only (no redesign):
+   - the disclaimer is one paragraph; two columns split one sentence
+     across the gutter ("...NYSE terjadwal" / "2026-2028; ...") so it
+     read as two unrelated texts. One readable column again.
+   - a text-only Owl answer was a full-width card for one or two lines;
+     answers carrying stats/rows/tables keep the full width.
+   - the catalog name column swallowed ~40% of a PC screen as void
+     because every other column was fixed; distribute the width.
+   - why-card icons sit with their title, not floating mid-card, and
+     the after-hours caution card keeps one semantic colour: its gap
+     number is ink, never green inside an amber warning. */
+@media(min-width:1024px){
+ .fine{columns:1;max-width:78ch}
+ body[data-view=ask] .ask-a:not(:has(.ask-stats,.ask-rows,table,.ask-news)){max-width:720px}
+ table.cat-table{table-layout:fixed}
+ table.cat-table th:nth-child(1){width:36%}
+ table.cat-table th:nth-child(2){width:16%}
+ table.cat-table th:nth-child(3){width:14%}
+ table.cat-table th:nth-child(4){width:13%}
+ table.cat-table th:nth-child(5){width:12%}
+ table.cat-table th:nth-child(6){width:9%}}
+.v-rows .why-tile{align-self:start}
+.v-after strong{color:var(--ink)}
+
+/* Agenda cue polish (user eye, QA-J screenshot): the next official date
+   was one flat sentence with a grey pill -- no icon, no hierarchy, and
+   high impact tinted green. Calendar tile, kicker + impact, event name,
+   then when/countdown; same words, same button, same destination.
+   Rail/ask agenda rows and notice share the quiet teal edge. */
+.soon-line{grid-template-columns:auto minmax(0,1fr) auto;gap:13px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,var(--mint,var(--inset)),var(--card) 58%);border-color:var(--mintline,var(--line));box-shadow:var(--elev)}
+.soon-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--mintline,var(--line));color:var(--teal);flex:none}
+.soon-ico .ico{width:21px;height:21px}
+.soon-copy{display:grid;gap:2px;min-width:0}
+.soon-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.soon-top em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+.soon-copy b{font-size:15.5px;line-height:1.3;letter-spacing:-.01em}
+.soon-copy small{color:var(--muted);font-size:12.5px;line-height:1.4;font-variant-numeric:tabular-nums}
+.soon-line .impact-pill.medium{color:var(--warnink);background:var(--warnbg);border-color:transparent}
+.soon-line .impact-pill.high{color:var(--warnink);background:var(--warnbg);border:1px solid var(--amber)}
+.soon-line .impact-pill.session{color:var(--teal);background:var(--card)}
+.rail-event{border-left:3px solid var(--mintline,var(--line));padding-left:10px}
+.ask-agenda{border-left:3px solid var(--mintline,var(--line));padding-left:10px}
+.notice{box-shadow:var(--elev)}
+@media(max-width:400px){.soon-line{gap:11px;padding:13px 14px}.soon-ico{width:38px;height:38px}}
+
+/* Polosan QA-J 2026-12-15, cards only (Agenda/chart owned elsewhere).
+   The shared-elevation block above missed Learn, token info/activity,
+   Owl panel, news and empty states, so those stayed flat outlines while
+   neighbouring cards had depth; Learn numbers were muted discs floating
+   mid-card and card kickers were the same grey as body copy. Paint only:
+   no size, spacing, layout or copy change, except the Learn number now
+   sits with its title. Brand teal/mint already in the palette; semantic
+   good/warn/bad cards keep their own colours untouched. */
+:is(.lr-card,.lr-step,.info-card,.activity,.ask-panel,.ask-card,
+ .context-card,.news-card,.empty-state){box-shadow:var(--elev)}
+:is(.activity,.changed-card,.info-card,.history-card) h3{color:var(--teal)}
+.lr-scale{background:linear-gradient(150deg,var(--mint),var(--inset) 74%);
+ border-color:var(--mintline)}
+.lr-why article{align-items:flex-start;background:var(--card);
+ border-color:var(--line);box-shadow:var(--elev)}
+.lr-why-n{background:var(--mint);color:var(--teal);
+ box-shadow:inset 0 0 0 1px var(--mintline)}
+.lr-count{background:var(--mint);color:var(--teal)}
+.guide-card{box-shadow:inset 3px 0 0 var(--teal),var(--elev)}
+.empty-state{box-shadow:inset 3px 0 0 var(--teal),var(--elev)}
+.ask-a{box-shadow:var(--elev)}
+.news-empty{border-style:dashed;border-color:var(--line)}
+.history-day-detail{box-shadow:inset 3px 0 0 var(--mintline)}
+@media(hover:hover){
+ :is(.lr-step,.news-card,.other-card):hover{border-color:var(--mintline)}}
+@media print{:is(.lr-card,.info-card,.activity,.ask-panel){box-shadow:none}}
+
+/* Chart polosan fix: header sparkline depth, same real points */
+.spark-big.up{color:var(--up)}.spark-big.down{color:var(--down)}.spark-big.flat{color:var(--faint)}
+.spark-big .spark-area{fill:currentColor;opacity:.15;stroke:none}
+.spark-big .spark-base{stroke:var(--faint);stroke-width:1;stroke-dasharray:3 4;opacity:.65;vector-effect:non-scaling-stroke}
+.spark-big .spark-end{fill:currentColor;stroke:var(--card);stroke-width:2}
+#d-summary .v-context .spark-big{height:58px}
+#d-summary .v-context-minmax{display:flex;justify-content:space-between;gap:12px}
+#d-summary .v-context-minmax b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:768px){#d-summary .v-context .spark-big{height:52px}}
+
+/* Mata K HP (PNG k, no redesign): catalog name column was star+logo+
+   ~55px of text ("Anthro/pic") because price kept 126px; price needs
+   its number plus the gap line, the name gets the rest and never breaks
+   inside a word. Detail tabs tighten so Riwayat is not cut by the
+   chevron at 390px in the short-label languages; longer languages
+   still scroll with the same cue. Today pill margin-left:auto stranded
+   the theme button mid-header (phone and 768 tablet); brand already
+   pushes the group right. The waiting session pill is labelled. */
+@media(max-width:768px){
+ table.cat-table th:nth-child(3){width:100px}
+ table.cat-table th:nth-child(6){width:68px}
+ table.cat-table thead th:last-child{font-size:10px;letter-spacing:0;white-space:nowrap}
+ table.cat-table .asset-id{gap:4px}
+ table.cat-table .row-id{gap:7px}
+ table.cat-table .avatar{width:34px;height:34px;flex-basis:34px}
+ table.cat-table .asset-name b{font-size:14.5px;overflow-wrap:break-word;word-break:normal;hyphens:none}
+ table.cat-table .asset-name small{overflow-wrap:break-word;word-break:normal}
+ table.cat-table .thin-badge{white-space:normal}
+ .detail-tabs{padding-right:4px!important}
+ .detail-tabs button{padding:8px 5px!important;font-size:12px;letter-spacing:-.01em}
+ .detail-tabs button:first-child{padding-left:2px!important}
+ body[data-view=today] #market.pill{margin-left:0}
+}
+#market.pill-wait{display:inline-flex;align-items:center;gap:7px;min-height:44px;
+ padding:0 12px;border:1px solid var(--headline,var(--line));border-radius:999px;
+ color:var(--muted);font-size:12px;font-weight:500;cursor:default;flex:none}
+#market.pill-wait i{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+@media(max-width:768px){#market.pill-wait{min-width:0}}
+
+/* Mata-K holes (PC+HP reports, 2026-12-15; detail/dropdown/range-bar owned
+   elsewhere). Catalog/preview sparklines fill a wider track instead of a
+   120px line floating after a name void -- same unsmoothed points, stroke
+   stays 2px. Donut legend carries its real share bar. Watch empty is a
+   panel with a star seat and card buttons stop stretching full card width.
+   Disclaimer is two whole-sentence halves, never CSS columns. Agenda
+   soon-card seats why+countdown on wide screens. Phone footer: App (7)
+   spans two columns, Data (4) and About (5) share the next row. */
+.spark polyline{vector-effect:non-scaling-stroke}
+.soon-why,.soon-in{display:none}
+.donut-legend .donut-bar{flex:1 1 60px;min-width:40px;height:6px;border-radius:3px;
+ background:var(--inset);overflow:hidden;margin:0 6px}
+.donut-legend .donut-bar i{display:block;height:100%;border-radius:3px}
+.donut-legend li .donut-val{margin-left:auto;text-align:right;white-space:nowrap}
+.watch-empty-row{gap:14px;padding:20px;border:1px dashed var(--mintline);
+ border-radius:16px;background:linear-gradient(135deg,var(--mint),var(--card) 62%)}
+.watch-empty-row .pool-note{background:transparent;padding:0;font-size:15px}
+.watch-empty-ico{display:grid;place-items:center;width:44px;height:44px;flex:none;
+ border-radius:13px;background:var(--card);border:1px solid var(--mintline);color:var(--teal)}
+.watch-empty-ico .ico{width:22px;height:22px}
+.daily-card .card-go{align-self:flex-start}
+@media(min-width:1024px){
+ table.cat-table th:nth-child(1){width:32%}
+ table.cat-table th:nth-child(2){width:21%}
+ table.cat-table th:nth-child(3){width:13%}
+ table.cat-table th:nth-child(4){width:12%}
+ table.cat-table th:nth-child(5){width:13%}
+ table.cat-table th:nth-child(6){width:9%}
+ .cat-spark .spark{width:100%;height:36px;display:block}
+ #preview .preview-row{grid-template-columns:minmax(220px,330px) minmax(110px,1fr) minmax(130px,max-content) 122px 172px 82px}
+ .preview-spark .spark{width:100%;height:34px;display:block}
+ .fine{columns:1;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 48px}
+ .fine>span:only-child{grid-column:1/-1}
+ body[data-view=ask] .fine{max-width:1000px;margin-inline:auto}
+ .fx-footer{max-width:none}
+ .soon-line{grid-template-columns:auto minmax(0,1fr) auto auto}
+ .soon-line:has(.soon-why){grid-template-columns:auto minmax(220px,1fr) minmax(0,460px) auto auto}
+ .soon-why{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;
+  border-left:1px solid var(--mintline,var(--line));padding-left:16px}
+ .soon-in{display:block;color:var(--teal);font-weight:600;font-size:14px;
+  white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
+ .soon-meta-in{display:none}
+ .donut-wrap{gap:28px;align-items:center}
+ .donut{width:148px;height:148px}
+ .donut-legend{gap:9px}}
+@media(min-width:1280px){
+ table.market-table th:nth-child(8){width:150px}
+ .market-table .m-spark .spark{width:100%;height:36px;display:block}}
+@media(max-width:768px){
+ .watch-empty-row{flex-direction:row;flex-wrap:wrap;align-items:center}
+ .watch-empty-row .pool-note{flex:1 1 200px}
+ .watch-empty-row .ask-chip{width:100%}}
+@media(max-width:560px){
+ .foot-grid nav:nth-of-type(1){grid-column:1/-1;display:grid;
+  grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
+ .foot-grid nav:nth-of-type(1) h2{grid-column:1/-1}
+ .foot-grid nav:last-child{grid-column:auto;display:flex;flex-direction:column}}
+
+
+/* Mata PC k, cacat kecil: range position reads as a position (neutral
+   track, fill only to the real last price, ink marker with a card edge),
+   and picker/search scrollbars reserve their gutter and are visible.
+   No chevron/fade overlay: the old cue covered the last currency row. */
+.range-track{background:var(--line)}
+.range-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--teal)}
+.range-tick{z-index:1;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.range-note{margin:7px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45;text-align:center}
+.lang-menu,.chip-menu,.hs-box{scrollbar-gutter:stable;scrollbar-width:auto;scrollbar-color:var(--muted) var(--inset)}
+.lang-menu::-webkit-scrollbar,.chip-menu::-webkit-scrollbar,.hs-box::-webkit-scrollbar{width:10px}
+.lang-menu::-webkit-scrollbar-track,.chip-menu::-webkit-scrollbar-track,.hs-box::-webkit-scrollbar-track{background:var(--inset);border-radius:99px}
+.lang-menu::-webkit-scrollbar-thumb,.chip-menu::-webkit-scrollbar-thumb,.hs-box::-webkit-scrollbar-thumb{background:var(--muted);border:2px solid var(--inset);border-radius:99px}
+
+/* v-score-affordance (review-integrasi-k risk): the score card is a
+   button to the 7 checks, so it carries a visible chevron disc on every
+   width -- cursor:pointer alone told phones nothing. Check actuals are
+   one tabular chip per metric in the summary; the blank slot on the
+   second row of a pair keeps chevrons on one line without reprinting
+   the value. Theme vars only. */
+.v-score-side{display:flex;align-items:center;gap:10px;flex:none}
+.v-score-chev{display:grid;place-items:center;width:28px;height:28px;flex:none;
+ border:1px solid var(--teal);border-radius:50%;background:var(--card);color:var(--teal)}
+.v-score-chev .ico{width:16px;height:16px}
+#d-summary .v-status[role=button]:active{border-color:var(--teal)}
+.v-check-item summary .v-row-copy{flex:1;min-width:0}
+.v-check-actual{flex:none;min-width:64px;text-align:center;padding:3px 8px;
+ border:1px solid var(--line2);border-radius:999px;background:var(--inset);
+ font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v-check-actual-blank{border-color:transparent;background:transparent}
+@media(max-width:420px){.v-check-actual{min-width:56px;padding:3px 6px;font-size:12.5px}}
+@media(forced-colors:active){.v-score-chev,.v-check-actual{border:1px solid CanvasText}
+ .v-check-actual-blank{border-color:transparent}}
+
+/* Review lubang k: the desktop Agenda soon-card is the one place that
+   event's why sentence appears (table row keeps name/time/impact), and
+   the preview sparkline seat stretches so width:100% has a real track. */
+@media(min-width:1024px){
+ .cal-row.cal-soon-dup .cal-why{display:none}
+ .preview-spark{justify-self:stretch;min-width:0}}
+
+/* Final M mata-k-hp: detail tabs measured scrollW 395 at clientW 390 (id,
+   7 tabs, font already 12px). Fit by seats, not smaller text: gap 2->1,
+   right pad 4->2 and button side pad 5->4 save >=8px even before the
+   min-width:44px tabs give anything back, so scrollW lands <=387 with
+   font-size/min-height/min-width untouched. Longer-label languages still
+   overflow and scroll with the data-fade cue -- no flex shrink to clip
+   them. Phones only; 481px+ already fits. */
+@media(max-width:480px){
+ .detail-tabs{gap:1px;padding-right:2px!important}
+ .detail-tabs button{padding:8px 4px!important}
+ .detail-tabs button:first-child{padding-left:2px!important}
+}
+
+/* fix-katalog-n (2026-12-15, salinan dari freeze m; ukur ulang wajib):
+   gabungan D9 katalog HP + number-spacing m 78/85 (7 cacat).
+   PC: nama katalog >=1024 masih nowrap dan .row-id min-width:auto,
+   jadi "DJ Trump Media & Technology Group Corp. Common Stock" tidak
+   pernah wrap/ellipsis: glyph 426.89 meluber sel 434.55 (tepi kanan
+   500.89 lawan sel 475.55, mepet spark -18.34). Nama wrap seperti
+   band 769-1023, row-id boleh menyusut ke selnya.
+   HP 390: kolom harga 100px isi 86px tidak memuat SATS 100.91px
+   ("1.658.668 SATS", 10 masalah) dan IDR 92.64px ("Rp 13.762.311",
+   tepi kanan 290.64 lawan 284). Usulan D9 harga 92px memperparah
+   keduanya, jadi ruang diambil dari padding kartu katalog
+   16->8px (<=640, tabel +16px), BUKAN dari skor 68px/bintang/font:
+   harga 112px padding 5/5 isi 102px, avatar 34->28 + gap rapat
+   (D9) memberi nama 86->+-101px ("Entertainment" +-98px utuh),
+   clamp 2 baris dilepas (D9, keputusan mata-K). Semua angka tetap
+   satu kolom: tepi kanan glyph = tepi isi sel untuk semua baris.
+   Menu mata uang: "IMF Special Drawing Rights" (XDR) ellipsis tapi
+   glyph utuh mepet kode -4.02px; menu 330->360px dan label wrap
+   utuh, tidak ada nama dipotong. */
+table.cat-table .row-id{min-width:0}
+@media(min-width:1024px){
+ table.cat-table .asset-name b{white-space:normal;overflow:visible;
+  text-overflow:clip;line-height:1.25;overflow-wrap:break-word}}
+@media(max-width:768px){
+ table.cat-table th:nth-child(3){width:112px;padding-left:5px;padding-right:5px}
+ table.cat-table td:nth-child(3){padding-left:5px;padding-right:5px}
+ table.cat-table td:first-child{padding-right:5px}
+ table.cat-table .avatar{width:28px;height:28px;flex-basis:28px}
+ table.cat-table .asset-id{gap:3px}
+ table.cat-table .row-id{gap:5px}}
+@media(max-width:640px){
+ .catalog-card{padding-left:8px;padding-right:8px}
+ .cat-row .asset-name b{display:block;-webkit-line-clamp:none;overflow:visible}}
+#curMenu,.chip-menu{width:min(360px,calc(100vw - 24px))}
+.cur-menu .opt-label,.chip-menu .opt-label{white-space:normal;
+ overflow:visible;text-overflow:clip;line-height:1.3;overflow-wrap:break-word}
+
+/* fix-skip-o (2026-12-15, salinan dari freeze o; ukur ulang wajib):
+   mata pc-skip o: kapsul fokus absolute top:12px/left:16px menimpa
+   logo + brand sampai tersisa "wl". Tautan ini anak body sebelum
+   <header>, jadi saat fokus ia masuk aliran dan mendorong header
+   turun utuh, bukan melayang di atasnya; nol tebakan tinggi header
+   PC/HP/wrap dan nol tumpang brand/nav/isi. Tak fokus tetap aturan
+   lama di luar layar. fit-content + max-width menyisakan margin dua
+   sisi (termasuk safe-area), label panjang membungkus di dalam
+   kapsul; margin 12px memberi ruang cincin fokus 3px+offset 2px.
+   Print tetap display:none!important. */
+.skip:focus{--skip-l:max(16px,env(safe-area-inset-left));
+ --skip-r:max(16px,env(safe-area-inset-right));position:static;
+ display:block;width:fit-content;
+ max-width:calc(100% - var(--skip-l) - var(--skip-r));
+ margin:12px var(--skip-r) 12px var(--skip-l);overflow-wrap:break-word}
+
+/* Mata-O market range head (2026-12-15, copy only; next cycle, not o):
+   at 1440px the 170px column (156px content) wrapped the Indonesian
+   all-issuer range label to three lines ending in a lone "JAM", and the
+   same greedy wrap orphans es/fr/tr. The column exists only at >=1400px
+   and the token name beside it is a short core name with a wide void, so
+   the range takes 40px from that void (210px, 196px content: the longest
+   Latin labels, pt/fr, need ~186px for a two-line break by real Inter
+   advances at 12px/.06em) and balances its lines, which also keeps the
+   English "24H" from taking a line of its own in the wider seat. Same
+   font, tracking, padding and right edge as every other head; the track
+   below simply fills the wider seat. No other column hint changes. */
+@media(min-width:1400px){
+ table.market-table th.range-head{width:210px;text-wrap:balance}}
+
+/* Pool volume header: balance the wrap instead of letting greedy
+   wrapping strand the short unit word ("VOLUME 24 / JAM" at 1280px,
+   same risk es/pt/vi). Column widths, numbers and alignment stay. */
+.pool-head span:nth-child(4){text-wrap:balance;line-height:1.25}
+
+/* Simchip o (1280x420): sticky search header (~70px) + group label left
+   room for one whole 44px row under the 163px cap; the next row was cut
+   at the menu edge. On short PC windows compact the search header/label
+   (~28px) so two whole rows fit the snapped cap; row/input targets stay
+   >=42px. Proximity snap-align:end lets a scrolled picker settle on a
+   whole row at its bottom edge instead of a half row; the stable
+   scrollbar gutter (above) remains the scroll cue. */
+@media(min-width:769px) and (max-height:520px){
+ .cur-search-bar{padding:4px 6px;margin-bottom:0}
+ .cur-search{padding:6px 12px;min-height:42px}
+ .cur-group-label{margin:2px 12px 0}
+}
+.lang-menu,.chip-menu{scroll-snap-type:y proximity}
+.lang-menu .lang-option,.chip-menu .lang-option{scroll-snap-align:end}
+/* Triase simhp o: scroll-padding-bottom:6px lama membuat snapport
+   berakhir 6px di atas tepi dalam menu, jadi snap-align:end yang
+   berhasil pun menyisakan sliver 6px baris berikutnya. Nol di sini
+   hanya untuk snapport; padding-bottom visual tidak diubah. */
+.lang-menu[data-more="1"],.chip-menu[data-more="1"]{scroll-padding-bottom:0}
+
+/* fix-owlhp-preview (2026-12-15, salinan freeze o; hanya siklus p):
+   Preview Hari ini HP: .preview-spark display:none dasar dan baru
+   hidup >=1024px, jadi HP kehilangan sparkline 7 hari yang ada di PC.
+   Spark yang sama (data+label sama) jadi baris kedua selebar baris
+   <=768px, bukan kolom keempat yang menjepit nama/harga/skor.
+   Bagian Pasar patch owlhp SENGAJA tidak digabung: menabrak kontrak
+   padding number-spacing (review-owlhp-o-1156). */
+@media(max-width:768px){
+ #preview .preview-row{grid-template-columns:minmax(0,1fr) auto auto;
+  row-gap:4px}
+ #preview .preview-row>.asset-id{grid-column:1;grid-row:1}
+ #preview .preview-row>.price{grid-column:2;grid-row:1}
+ #preview .preview-row>.cat-score{grid-column:3;grid-row:1}
+ #preview .preview-spark{grid-column:1/-1;grid-row:2;display:flex;
+  align-items:center;gap:8px;min-width:0}
+ #preview .preview-spark .spark{flex:1;min-width:0;width:auto;
+  height:28px;display:block}
+ #preview .preview-spark .spark-lab{flex:none}}
+
+/* fix-chip2-o (2026-12-15, salinan freeze o; hanya siklus p):
+   Kerja ulang review-chip. Chip pasar HP membungkus seperti thin-badge
+   katalog (kursi nama 97/92/52px di 390/360/320 lawan chip id 109px
+   satu baris; nol kolom harga/skor disentuh). Heat tetap 11px --
+   C023 tidak dilonggarkan -- dan padding tile berbingkai tetap 6px
+   (lantai number-spacing), jadi ruang tidak dicuri dari font/padding:
+   <=400px logo 15px+gap 2px (GOOGLx 44,54px lawan kursi nyata
+   termasuk border 48,25 di 390, 46,00 di 381), lalu <=380px grid
+   3 kolom logo 17px+gap 4px (kursi 56,00 di 341, 49,00 di 320).
+   4 kolom <=380 mustahil patuh: 341px hanya memberi kursi 36px. */
+@media(max-width:768px){
+ .m-thin{white-space:normal;overflow:visible;text-overflow:clip;
+  line-height:1.3;text-wrap:balance;overflow-wrap:break-word;
+  border-radius:12px}}
+@media(max-width:400px){
+ .m-thin{padding-inline:5px}
+ .heat-id{gap:2px}
+ .heat-id .mini-logo,.heat-id>.mini-fallback{width:15px;height:15px;
+  flex-basis:15px}}
+@media(max-width:380px){
+ .heat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .heat-id{gap:4px}
+ .heat-id .mini-logo,.heat-id>.mini-fallback{width:17px;height:17px;
+  flex-basis:17px}}
+
+/* triase-geo-tablet (2026-12-15, salinan sesudah bundel p8; hanya
+   siklus p, ukur ulang wajib): fix-katalog-n mengecilkan avatar
+   katalog 34->28px di seluruh <=768px, padahal ukurannya untuk HP
+   390px (harga SATS/IDR + nama) dan padding kartu/clamp-nya sendiri
+   <=640px. Di 768px kolom nama katalog ratusan px (spark/likuiditas/
+   selisih tersembunyi, harga 112 + skor 68), jadi kursi kembali 34px
+   seperti tabel inti. HP naik ke lantai kursi 32px tanpa mencuri lebar
+   nama: avatar +4px dibayar padding kartu 8->7px dua sisi (+2px tabel)
+   dan gap avatar-nama 5->3px (+2px); harga 112, skor 68, font dan
+   padding sel tidak disentuh. Tepi kartu minimum border 1+7+sel 2=10px. */
+@media(min-width:641px) and (max-width:768px){
+ table.cat-table .avatar{width:34px;height:34px;flex-basis:34px}}
+@media(max-width:640px){
+ .catalog-card{padding-left:7px;padding-right:7px}
+ table.cat-table .avatar{width:32px;height:32px;flex-basis:32px}
+ table.cat-table .row-id{gap:3px}}
+
+/* Simchip q (1280x420, mata final-a): the snapped cap was 120px =
+   sticky search bar 55 + group label ~20 + one 44px row, and
+   snap-align:end + proximity settled the wheel scroll with BDT half
+   hidden under the sticky bar (the snapport knew nothing about it).
+   On PC, search pickers snap mandatorily to a row START below the
+   sticky bar (scroll-padding-top = bar height: 69px normal, 55px
+   compact), so no row settles half under the search box. On short PC
+   windows the group label yields its ~20px so two whole 44px rows fit
+   the 163px room (55+88=143); search still finds every currency and
+   the label returns at normal heights. Rows taller than 44px (long
+   names) can still leave a partial next row at the foot -- mandatory
+   start snap only guarantees the top row is whole. Phone untouched.
+   Scrollbar: teal thumb on a line track; the muted-on-inset bar was
+   near-invisible in the q frames (headless also hides scrollbars in
+   ordinary runs, so the visible run must re-prove it). */
+.lang-menu,.chip-menu,.hs-box{scrollbar-color:var(--teal) var(--line)}
+.lang-menu::-webkit-scrollbar-track,.chip-menu::-webkit-scrollbar-track,.hs-box::-webkit-scrollbar-track{background:var(--line)}
+.lang-menu::-webkit-scrollbar-thumb,.chip-menu::-webkit-scrollbar-thumb,.hs-box::-webkit-scrollbar-thumb{background:var(--teal);border-color:var(--line)}
+@media(min-width:769px){
+ .lang-menu:has(>.cur-search-bar),.chip-menu:has(>.cur-search-bar){
+  scroll-snap-type:y mandatory;scroll-padding-top:69px}
+ .lang-menu:has(>.cur-search-bar) .lang-option,
+ .chip-menu:has(>.cur-search-bar) .lang-option{scroll-snap-align:start}
+}
+@media(min-width:769px) and (max-height:520px){
+ .lang-menu:has(>.cur-search-bar),.chip-menu:has(>.cur-search-bar){scroll-padding-top:55px}
+ .cur-group-label{display:none}
+}

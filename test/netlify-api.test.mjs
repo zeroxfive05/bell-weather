@@ -112,7 +112,7 @@ test('fx rates derive from CoinGecko exchange_rates and simple/price',async()=>{
 ...Array.from({length:85},(_,i)=>({id:'coin-'+(i+16),symbol:'c'+(i+16),name:'Coin '+(i+16),current_price:10+i,price_change_percentage_1h_in_currency:.1,price_change_percentage_24h_in_currency:1,price_change_percentage_7d_in_currency:-2,market_cap:1e9-i*1e6,total_volume:1e7,sparkline_in_7d:{price:Array.from({length:168},(_,j)=>10+j/100)},market_cap_rank:16+i,image:'https://coin-images.coingecko.com/coins/images/'+(100+i)+'/large/x.png',last_updated:'2026-12-12T09:48:56Z'})),{id:'figure-heloc',symbol:'figr',name:'Figure Heloc',current_price:1.048,price_change_percentage_24h:null,market_cap_rank:8}]);
     if(u.pathname.endsWith('/rwas/markets'))return jsonResponse([]);
     return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));};
-  const data=JSON.parse((await createApi({key:'dummy',fetchImpl,publicPaceMs:0}).handle('/api/assets')).body);
+  const data=JSON.parse((await createApi({key:'dummy',fetchImpl,publicPaceMs:0,legacyRoutes:true}).handle('/api/assets')).body); // context/overview are legacy-gated
   assert.equal(data.assets.length,20);
   assert.equal(data.fx.rates.IDR,16650);assert.equal(data.fx.rates.EUR,.92);
   assert.equal(data.fx.rates.SOL,.005);assert.equal(data.fx.rates.USDC,1);
@@ -271,7 +271,7 @@ test('global overview is cached context and survives a chart 429',async()=>{
     if(u.pathname.endsWith('/rwas/markets'))return jsonResponse([]);
     if(u.pathname.endsWith('/coins/markets'))return jsonResponse([]);
     return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));};
-  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0});
+  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0,legacyRoutes:true}); // context/overview are legacy-gated
   const d=JSON.parse((await api.handle('/api/assets')).body);
   assert.equal(d.overview.btcDominance,54.3577);
   assert.deepEqual(d.overview.marketCapChart,[]); // 429 chart omitted, stats kept
@@ -343,7 +343,7 @@ test('coin detail is internal, cached, validated, and has no verdict',async()=>{
     if(u.pathname.endsWith('/coins/bitcoin/ohlc')){ohlcUrls.push(u);return jsonResponse(
       Array.from({length:40},(_,i)=>[1700000000000+i*86400000,40000+i*100,40500+i*100,39800+i*100,40200+i*100]))}
     return jsonResponse({});};
-  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0});
+  const api=createApi({legacyRoutes:true,key:'dummy',fetchImpl,publicPaceMs:0});
   const r=await api.handle('/api/coin',new URLSearchParams({id:'bitcoin',range:'30d'}));
   assert.equal(r.statusCode,200);
   const d=JSON.parse(r.body);
@@ -399,7 +399,8 @@ test('image proxy serves only the two CoinGecko image hosts, cached',async()=>{
   const good='https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1';
   const r=await api.handle('/api/img',new URLSearchParams({u:good}));
   assert.equal(r.statusCode,200);assert.equal(r.headers['content-type'],'image/png');
-  assert.match(r.headers['cache-control'],/max-age=604800/);
+  assert.match(r.headers['cache-control'],/max-age=86400/);
+  assert.match(r.headers['netlify-cdn-cache-control'],/durable, s-maxage=86400/,'images keep a one-day CDN cache (Terms 6.1)');
   assert.equal(r.headers['x-content-type-options'],'nosniff');
   assert.deepEqual([...r.body],[137,80,78,71]);
   await api.handle('/api/img',new URLSearchParams({u:good}));
@@ -425,11 +426,11 @@ test('cold assets stay in one bounded upstream lane, core first',async()=>{
   const d=JSON.parse(res.body);
   assert.equal(d.assets.length,20);
   assert.ok(d.assets.every(a=>a.summary?.main?.price===100));
-  assert.equal(calls,32); // 2 references + 20 pools + 2 fx + 1 context + 7 overview, no depth ids
+  assert.equal(calls,24); // 2 references + 20 pools + 2 fx; legacy context/overview (8 calls) not fetched, no depth ids
   assert.ok(max<=3,`max concurrent upstream ${max}`);
   assert.ok(order[0].endsWith('/rwas/markets')&&order[2].endsWith('/pools'),'verdict core submitted first');
   assert.deepEqual(d.degraded,[]);
-  assert.match(res.headers['netlify-cdn-cache-control'],/durable, s-maxage=60, stale-while-revalidate=180/);
+  assert.equal(res.headers['netlify-cdn-cache-control'],undefined,'API data is never CDN-cached');
 });
 
 test('a hanging optional section degrades by name instead of holding the verdict',async()=>{
@@ -438,7 +439,7 @@ test('a hanging optional section degrades by name instead of holding the verdict
     if(u.pathname.endsWith('/pools'))return jsonResponse(poolPayload(u.pathname.split('/').at(-2)));
     if(u.pathname.endsWith('/rwas/markets')||u.pathname.endsWith('/coins/markets'))return jsonResponse([]);
     return jsonResponse({});};
-  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0,assetsBudgetMs:250});
+  const api=createApi({key:'dummy',fetchImpl,publicPaceMs:0,assetsBudgetMs:250,legacyRoutes:true}); // optional legacy section
   const t0=Date.now(), res=await api.handle('/api/assets'), elapsed=Date.now()-t0;
   const d=JSON.parse(res.body);
   assert.ok(elapsed<3000,`returned in ${elapsed}ms`);
@@ -446,6 +447,6 @@ test('a hanging optional section degrades by name instead of holding the verdict
   assert.ok(d.assets.every(a=>a.summary?.main?.price===100),'verdict intact');
   assert.equal(d.overview,null);
   assert.deepEqual(d.degraded,['overview']);
-  assert.equal(res.headers['cache-control'],'no-store'); // never CDN-store a degraded snapshot
+  assert.equal(res.headers['cache-control'],'no-store'); // degraded snapshot unstored
   assert.equal(res.headers['netlify-cdn-cache-control'],undefined);
 });

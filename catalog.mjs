@@ -1,6 +1,6 @@
 // Lazy Solana stock/ETF catalog candidates — NOT the curated core in lib.mjs.
 //
-// Provenance (hidden_files/catalog-audit-20261213.md/.json, snapshot
+// Provenance (catalog audit, 2026-12-13; snapshot
 // 2026-12-12T17:47:27Z): 2,153 Jupiter-verified Solana "stocks" tokens were
 // screened (xStocks 1,543, Ondo 487, Backpack 96, PreStocks 15, Shift 8,
 // Tessera 3, other 1). 83 tokens passed, 44 were thin-labelled, 2,026 were
@@ -8,6 +8,10 @@
 // in the 20-asset core: 51 audit-passed + 32 thin-labelled (the two thin
 // preferred/variable-rate units STRC/CHAD are deliberately left out, as are
 // private/pre-IPO, leveraged/inverse/VIX, non-US, empty and unchecked rows).
+// ANT is not an exception: Anthropic, PBC, Nasdaq ANT, SEC CIK 2130357,
+// trading since 2026-11-19 (SEC pricing FWP 2026-11-18); its private
+// PreStocks unit was excluded in the same audit. No exchange field is
+// carried per row, so listing status here is the dated audit's claim.
 //
 // Honest limits of that audit: mint + total GeckoTerminal reserve + a
 // GeckoTerminal-vs-Jupiter price sanity check were proven; per-mint pool

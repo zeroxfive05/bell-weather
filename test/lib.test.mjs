@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {marketStatus,summarizePools,sizePressure,lightSizeLimit,summarizeVenues,summarizeChart,formatNewYorkEvent,plainDexName} from '../lib.mjs';
+import {marketStatus,summarizePools,sizePressure,lightSizeLimit,summarizeVenues,summarizeChart,formatNewYorkEvent,plainDexName,marketBoundaryMs} from '../lib.mjs';
 test('regular US hours',()=>{assert.equal(marketStatus(new Date('2026-12-14T15:00:00Z')).open,true);assert.equal(marketStatus(new Date('2026-12-12T15:00:00Z')).open,false)});
 test('scheduled NYSE holiday and early close',()=>{
  const holiday=marketStatus(new Date('2026-12-25T15:00:00Z'));
@@ -59,7 +59,7 @@ test('DEX names lose mechanism jargon',()=>{
  assert.equal(plainDexName('Meteora DLMM'),'Meteora');
 });
 test('closed US market caps the score at 6 of 7',()=>{
- const perfect=summarizePools([{price:100,reserve:1000000,volume24h:5}],100,{open:false});
+ const perfect=summarizePools([{price:100,reserve:1000000,volume24h:5},{price:100.2,reserve:500000,volume24h:5}],100,{open:false});
  assert.equal(perfect.points,6);
  assert.equal(perfect.checks.find(c=>c.id==='market_open_check').pass,false);
 });
@@ -265,7 +265,7 @@ test('display prices: two decimals at or above one, significant below',async()=>
   assert.equal(formatDisplayAmount(NaN,'en-US'),'');
 });
 
-test('Owl AI matches real assets and topics, never predicts or invents',async()=>{
+test('Owl matches real assets and topics, never predicts or invents',async()=>{
   const {matchAskQuery}=await import('../lib.mjs');
   const assets=[{id:'tsla',token:'TSLAx',symbol:'TSLA',name:'Tesla'},
     {id:'coin',token:'COINx',symbol:'COIN',name:'Coinbase'},{id:'gld',token:'GLDx',symbol:'GLD',name:'SPDR Gold Shares'}];
@@ -311,4 +311,23 @@ test('light size limit is the exact inverse of size pressure at 0.5%',()=>{
  assert.ok(Math.abs(lightSizeLimit(3000)-7.537688442211055)<1e-12); // thin pool: dollars, not $0
  for(const bad of [0,-5,null,undefined,NaN]) assert.equal(lightSizeLimit(bad),null);
  assert.equal(lightSizeLimit(1000,0),null); assert.equal(lightSizeLimit(1000,100),null);
+});
+
+test('09:30 New York transition: status flips, boundary caps every cache',()=>{
+ // Monday 2026-12-14, EST: 09:30 New York = 14:30Z (screenshot V-2 day).
+ const before=marketStatus(new Date('2026-12-14T14:29:30Z'));
+ assert.equal(before.open,false);assert.equal(before.nextEvent.kind,'open');
+ assert.equal(before.nextEvent.at,'2026-12-14T14:30:00.000Z');
+ assert.equal(marketStatus(new Date('2026-12-14T14:30:00Z')).open,true);
+ assert.equal(marketStatus(new Date('2026-12-14T14:34:00Z')).open,true); // 09:34 shot
+ assert.equal(marketBoundaryMs(before,Date.parse('2026-12-14T14:29:30Z')),30000);
+ assert.ok(marketBoundaryMs(before,Date.parse('2026-12-14T14:34:00Z'))<0); // stale snapshot: no cache may serve it
+ assert.equal(marketBoundaryMs(null),Infinity);assert.equal(marketBoundaryMs({}),Infinity);
+ // Close and early close are boundaries too.
+ const open=marketStatus(new Date('2026-12-14T20:59:00Z'));
+ assert.equal(open.open,true);assert.equal(open.nextEvent.at,'2026-12-14T21:00:00.000Z');
+ assert.equal(marketStatus(new Date('2026-12-24T17:59:00Z')).nextEvent.at,'2026-12-24T18:00:00.000Z');
+ // DST: July 09:30 New York = 13:30Z.
+ assert.equal(marketStatus(new Date('2026-07-13T13:29:00Z')).open,false);
+ assert.equal(marketStatus(new Date('2026-07-13T13:30:00Z')).open,true);
 });

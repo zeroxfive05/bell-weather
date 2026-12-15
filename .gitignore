@@ -1,4 +1,16 @@
 .env
+.env.*
+!.env.example
 node_modules/
 dist/
+*.orig
+*.rej
+*.bak
+*~
+*.swp
+*.log
+*.map
+*.zip
+*.tmp
+.DS_Store
 .netlify/

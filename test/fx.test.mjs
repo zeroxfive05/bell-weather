@@ -27,7 +27,7 @@ async function call(api,qs){
 
 test('ECB daily forex: direct EUR/USD, calculated cross rate, missing leg dropped',async()=>{
   const calls=[];
-  const api=createApi({fetchImpl:async url=>{calls.push(String(url));return textResponse(ecbCsv())}});
+  const api=createApi({legacyRoutes:true,fetchImpl:async url=>{calls.push(String(url));return textResponse(ecbCsv())}});
   const eur=await call(api,'pair=EURUSD&range=90d');
   assert.equal(eur.status,200);
   assert.equal(eur.body.kind,'daily_reference');
@@ -58,7 +58,7 @@ test('Frankfurter metals keep weekend rows and say what they are',async()=>{
   const rows=[];
   for(let i=60;i>=1;i--) rows.push({date:day(-i),base:'xau',quote:'usd',rate:3700+(60-i)});
   rows.push({date:day(-1),base:'xag',quote:'usd',rate:45}); // wrong base, ignored
-  const api=createApi({fetchImpl:async()=>textResponse(JSON.stringify(rows))});
+  const api=createApi({legacyRoutes:true,fetchImpl:async()=>textResponse(JSON.stringify(rows))});
   const xau=await call(api,'pair=XAUUSD&range=90d');
   assert.equal(xau.status,200);
   assert.equal(xau.body.points.length,60);
@@ -70,7 +70,7 @@ test('Frankfurter metals keep weekend rows and say what they are',async()=>{
 
 test('fx allowlist, default range, upstream failure and stale fallback',async()=>{
   let fail=false;
-  const api=createApi({fetchImpl:async()=>{
+  const api=createApi({legacyRoutes:true,fetchImpl:async()=>{
     if(fail) return textResponse('slow down',429);
     return textResponse(ecbCsv());
   }});
