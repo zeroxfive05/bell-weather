@@ -21,7 +21,7 @@ test('checker mini simulation gone total: markup, wiring, strings, css',()=>{
   assert.ok(app.includes('class="watch checker-sim" id="homeSim"><span>${esc(t.amount)}</span>'));
   assert.match(app,/homeSim'\).onclick=\(\)=>\{selected=a\.id;[^}]*goView\('asset',false\);\s+requestAnimationFrame\(\(\)=>document\.querySelector\('\[data-anchor="d-simulator"\]'\)\?\.click\(\)\)\}/);
   assert.match(css,/\.checker-sim\{[^}]*min-height:48px/);
-  assert.equal([...html.matchAll(/20261215aj/g)].length,2);
+  assert.equal([...html.matchAll(/20261215ak/g)].length,2);
 });
 test('detail simulator + Jupiter route check untouched, only amount surface',()=>{
   assert.ok(app.includes('id="d-simulator"')&&app.includes('id="amountNumber"'));

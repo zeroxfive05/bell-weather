@@ -571,7 +571,7 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
     // truly depends on the reference ids. Keyless public mode keeps its
     // sequential, paced pool loop below.
     const refsPromise=rateLimited?Promise.resolve({})
-      : rwaReferences().catch(e=>{refError=String(e.message||e);
+      : rwaReferences().catch(e=>{refError='references unavailable right now'; // generic only: never upstream error text, headers or key
           rateLimited=e.status===429; if(KEY)degraded.push('references'); return {}});
     const poolsPromise=KEY&&!rateLimited
       ? Promise.all(ASSETS.map(async a=>{
@@ -634,7 +634,8 @@ export function createApi({key='',fetchImpl=fetch,publicPaceMs=2500,profile=fals
       }catch(e){
         rateLimited=e.status===429;
         const old=lastGoodRow(asset.id);
-        assets.push(old?{...old,stale:true,error:String(e.message||e)}:{...asset,summary:null,rwa:null,stale:false,error:String(e.message||e)});
+        const generic=e.status===429?'Upstream rate limited':'data unavailable right now'; // generic only: never upstream error text, headers or key
+        assets.push(old?{...old,stale:true,error:generic}:{...asset,summary:null,rwa:null,stale:false,error:generic});
       }
       if(!KEY&&!rateLimited&&index<ASSETS.length-1) await new Promise(r=>setTimeout(r,publicPaceMs));
     }

@@ -86,7 +86,7 @@ test('Owl free stub: prompt answers concepts, numbers server-only, off-topic sho
   }
   assert.equal(calls.length,4);
   const system=calls[0].messages[0].content;
-  for(const rule of ['You are Owl inside TickerOwl','only examples','IN SCOPE',
+  for(const rule of ['You are Owl Assistant inside TickerOwl','only examples','IN SCOPE',
       'never say the loaded data does not show it','NUMBERS ONLY FROM DATA',
       'must appear in the DATA JSON','HOW TO BUY STOCKS','broker regulated',
       'not a share in a broker account','TickerOwl sells nothing','OUT OF SCOPE',

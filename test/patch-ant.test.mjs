@@ -11,5 +11,5 @@ test('patch ant: gap map is core only, ANT stays in catalog',()=>{
   assert.ok(CATALOG.some(a=>a.id==='ant'),'ANT must stay searchable in catalog');
   // Catalog rows merged into data.assets carry catalog:true; tiles exclude them.
   assert.match(app,/const tiles=data\.assets\.filter\(a=>!a\.catalog&&a\.summary&&hasOutsideRef\(a\.summary\)\)/);
-  assert.equal([...html.matchAll(/20261215aj/g)].length,2);
+  assert.equal([...html.matchAll(/20261215ak/g)].length,2);
 });
